@@ -279,7 +279,8 @@ rules:
     requirement: mandatory
     title: Overlays must identify their target
     note: |
-      [ORD Overlays](../../spec-v1/interfaces/OrdOverlay.md) MUST always provide a [`target.ordId`](../../spec-v1/interfaces/OrdOverlay.md#overlay-target_ordid) to identify the ORD resource being patched.
+      Standalone [Overlay Resources](../../spec-v1/interfaces/Document.md#overlay) MUST identify the input through their required [`targets`](../../spec-v1/interfaces/Document.md#overlay-resource-target) entry, including explicit input visibility.
+      Legacy attached [ORD Overlays](../../spec-v1/interfaces/OrdOverlay.md) MUST identify the resource being patched through the overlay file's [`target.ordId`](../../spec-v1/interfaces/OrdOverlay.md#overlay-target).
 
   - id: overlay.ord-overlay-type
     scope: definition
