@@ -84,7 +84,7 @@ properties:
       Optional [base URL](../index.md#base-url) of the ORD provider system instance that serves this document.
 
       Used to resolve relative URLs to [resource definition](../index.md#resource-definition) files and resource definition metadata file
-      references within this document (e.g., `resourceDefinitions[].url`, `overlayDefinitions[].url`, `File.url`).
+      references within this document (e.g., `resourceDefinitions[].url`, `overlays[].definitions[].url`, `File.url`).
       This differs from `describedSystemInstance.baseUrl`, which is used for entry point URLs.
 
       It may differ from `describedSystemInstance.baseUrl` when an ORD provider describes another system on its behalf.
@@ -305,8 +305,8 @@ properties:
       An ORD Overlay resource is a standalone, versioned resource that references an overlay document which patches
       resource definitions (e.g. OpenAPI, AsyncAPI, OData CSDL) without modifying the originals.
 
-      For overlays that are tightly coupled to a single API or Event resource, consider attaching them directly
-      as a `resourceDefinitions` entry with `type: ord:overlay:v1` instead.
+      New overlay publications SHOULD use standalone Overlay Resources with patch files referenced through `definitions`.
+      Attaching overlays as API or Event resource definitions is deprecated; existing publications remain valid.
     x-introduced-in-version: "1.15.0"
     x-feature-status: alpha
     items:
@@ -1386,12 +1386,12 @@ definitions:
             description: |-
               [SOAP](https://en.wikipedia.org/wiki/SOAP) API that provides inbound interfaces.
               An API Resource definition of type `wsdl-v2` (RECOMMENDED) or `wsdl-v1` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: soap-outbound
             description: |-
               [SOAP](https://en.wikipedia.org/wiki/SOAP) API that provides/describes outbound interfaces for async communication.
               An API Resource definition of type `wsdl-v2` (RECOMMENDED) or `wsdl-v1` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: mcp
             description: |-
               [MCP](https://modelcontextprotocol.io) is an open protocol that standardizes how applications provide context to LLMs, based on JSON-RPC message format.
@@ -1402,7 +1402,7 @@ definitions:
             description: |-
               Generic [WebSocket](https://datatracker.ietf.org/doc/html/rfc6455) Protocol.
               Since WebSocket is very generic, it is important to also define or least describe which semantics are concretely used, e.g. via an `implementationStandard`.
-              The API Resource definitions `type` MUST ONLY be set to `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              The API Resource definitions `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: a2a
             x-introduced-in-version: "1.12.2"
             description: |-
@@ -1415,7 +1415,7 @@ definitions:
               [SAP RFC](https://help.sap.com/viewer/753088fc00704d0a80e7fbd6803c8adb/202009.000/en-US/4888068ad9134076e10000000a42189d.html) (Remote Function Call)  is the standard SAP interface for communication between SAP systems.
               RFC calls a function to be executed in a remote system.
               An API Resource definition of type `sap-rfc-metadata-v1` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `sap-rfc-metadata-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `sap-rfc-metadata-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: sap-sql-api-v1
             x-introduced-in-version: "1.9.2"
             description: |-
@@ -2878,9 +2878,16 @@ definitions:
           - const: sap-csn-interop-effective-v1
             description: |-
               [CSN Interop Effective](https://sap.github.io/csn-interop-specification/) is a standardized and interoperable [CSN](https://cap.cloud.sap/docs/cds/csn) export, used to describe [CDS](https://cap.cloud.sap/docs/cds/) models.
-              The `mediaType` MUST be be set to `application/json`.
+              This definition MAY be provided as complementary metadata for any `apiProtocol` that permits API Resource definitions.
+              It describes the same underlying API Resource and complements any definition required by that protocol; those requirements still apply.
+              Protocols that prohibit API Resource definitions, such as `sap-ina-api-v1`, remain excluded.
+              The `mediaType` MUST be set to `application/json`.
             x-introduced-in-version: "1.9.4"
           - const: ord:overlay:v1
+            x-deprecated-in-version: "1.17.2"
+            x-deprecation-text: |-
+              New publications SHOULD reference this file through an Overlay Resource in `overlays[].definitions[]`.
+              Existing attached resource definitions remain valid and supported.
             x-feature-status: alpha
             x-introduced-in-version: "1.15.0"
             description: |-
@@ -2888,6 +2895,10 @@ definitions:
               For details, see [ORD Overlay](../../spec-v1/interfaces/OrdOverlay).
               The `mediaType` MUST be set to `application/json`.
           - const: oas-overlay-v1
+            x-deprecated-in-version: "1.17.2"
+            x-deprecation-text: |-
+              New publications SHOULD reference this file through an Overlay Resource in `overlays[].definitions[]`.
+              Existing attached resource definitions remain valid and supported.
             x-introduced-in-version: "1.17.0"
             description: |-
               [OpenAPI Overlay v1.0.0](https://spec.openapis.org/overlay/v1.0.0.html) document for patching an OpenAPI definition.
@@ -3045,6 +3056,10 @@ definitions:
 
               The `mediaType` MUST be be set to `application/json`.
           - const: ord:overlay:v1
+            x-deprecated-in-version: "1.17.2"
+            x-deprecation-text: |-
+              New publications SHOULD reference this file through an Overlay Resource in `overlays[].definitions[]`.
+              Existing attached resource definitions remain valid and supported.
             x-feature-status: alpha
             x-introduced-in-version: "1.15.0"
             description: |-
@@ -3297,8 +3312,9 @@ definitions:
       An Overlay Resource is a standalone, versioned resource that references a metadata patch file.
       Overlays enrich / patch resource definition files (e.g. OpenAPI) without modifying the originals, e.g. to add AI-optimized descriptions, apply governance annotations, or adapt definitions for a specific audience / purpose.
 
-      Use an Overlay Resource for overlays that serve a different concern or audience than the original metadata — such as AI enrichment, governance annotations, or audience-specific adaptations — and are managed independently or applied across multiple resources.
-      For producer-owned overlays that belong to a single resource, they SHOULD instead be attached directly as a `resourceDefinitions` entry with `type: ord:overlay:v1`.
+      Use an Overlay Resource for independently managed enrichment, governance annotations, or audience-specific adaptations.
+      New overlay publications SHOULD use an Overlay Resource, including producer-owned overlays that patch a single resource.
+      Attaching overlays as API or Event resource definitions is deprecated; existing publications remain valid.
     properties:
       ordId:
         <<: *ordId
@@ -3325,34 +3341,54 @@ definitions:
       visibility:
         <<: *visibility
 
+      purpose:
+        <<: *resourceDefinitionPurpose
+        x-introduced-in-version: "1.17.2"
+        description: |-
+          Optional purpose of the resource definition produced by applying this overlay.
+          This describes the output; `targets[].resourceDefinition.purpose` selects the input.
+          If omitted, the output definition has no purpose.
+
       releaseStatus:
         <<: *releaseStatus
+
+      targets:
+        type: array
+        minItems: 1
+        maxItems: 1
+        x-introduced-in-version: "1.17.2"
+        description: |-
+          Required explicit selection of the input resource definition patched by the referenced overlay files.
+          MUST contain exactly one target so consumers can resolve the input from the ORD Document.
+          If an overlay file also provides target metadata, it MUST identify the same input.
+        items:
+          $ref: "#/definitions/OverlayResourceTarget"
 
       relatedApiResources:
         <<: *relatedApiResources
         x-introduced-in-version: "1.15.0"
+        x-deprecated-in-version: "1.17.2"
+        x-deprecation-text: |-
+          Use `targets` for explicit input-definition selection in new publications.
+          Existing related-resource lists remain valid.
         description: |-
-          Optional list of API Resources whose definition files this overlay patches.
-
-          SHOULD be provided when the target resource is described in an ORD document accessible to the same aggregator,
-          as it enables efficient indexing without requiring the aggregator to parse each overlay file.
+          Optional legacy list of API Resources whose definition files this overlay patches.
+          Consumers use the required `targets` entry for input-definition selection.
+          Existing related-resource lists remain valid but do not replace that selection.
           Use `relationType: ord:patches` to express the patching relationship.
-
-          May be omitted when the target resource is not described in an accessible ORD document,
-          or when the overlay is cross-cutting and patches resources from multiple providers.
 
       relatedEventResources:
         <<: *relatedEventResources
         x-introduced-in-version: "1.15.0"
+        x-deprecated-in-version: "1.17.2"
+        x-deprecation-text: |-
+          Use `targets` for explicit input-definition selection in new publications.
+          Existing related-resource lists remain valid.
         description: |-
-          Optional list of Event Resources whose definition files this overlay patches.
-
-          SHOULD be provided when the target resource is described in an ORD document accessible to the same aggregator,
-          as it enables efficient indexing without requiring the aggregator to parse each overlay file.
+          Optional legacy list of Event Resources whose definition files this overlay patches.
+          Consumers use the required `targets` entry for input-definition selection.
+          Existing related-resource lists remain valid but do not replace that selection.
           Use `relationType: ord:patches` to express the patching relationship.
-
-          May be omitted when the target resource is not described in an accessible ORD document,
-          or when the overlay is cross-cutting and patches resources from multiple providers.
 
       definitions:
         type: array
@@ -3374,6 +3410,7 @@ definitions:
       - version
       - releaseStatus
       - visibility
+      - targets
     x-recommended:
       - lastUpdate
 
@@ -3420,15 +3457,96 @@ definitions:
 
       visibility:
         <<: *definitionVisibility
-
-      purpose:
-        <<: *resourceDefinitionPurpose
+        x-deprecated-in-version: "1.17.2"
+        x-deprecation-text: |-
+          Prefer the containing Overlay Resource's `visibility` in new publications.
+          Existing definition-level visibility continues to apply, including its inheritance and restriction rules.
 
     additionalProperties: false
     required:
       - type
       - mediaType
       - url
+
+  ############################################################################################################
+
+  OverlayResourceTarget:
+    type: object
+    title: Overlay Resource Target
+    x-ums-type: embedded
+    x-introduced-in-version: "1.17.2"
+    description: |-
+      Selects one ORD resource and one concrete input resource definition in the aggregation context.
+      Consumers MUST resolve exactly one input definition; zero or multiple matches MUST report an error.
+      This selection does not change the target resource's identity or the overlay's output visibility and purpose.
+    additionalProperties: false
+    properties:
+      ordId:
+        <<: *ordId
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+        description: ORD ID of the resource whose definition is patched.
+        x-introduced-in-version: "1.17.2"
+      resourceDefinition:
+        $ref: "#/definitions/OverlayTargetResourceDefinition"
+        x-introduced-in-version: "1.17.2"
+    required:
+      - ordId
+      - resourceDefinition
+
+  OverlayTargetResourceDefinition:
+    type: object
+    title: Overlay Target Resource Definition
+    x-ums-type: embedded
+    x-introduced-in-version: "1.17.2"
+    description: |-
+      Exact matching criteria for the input definition, independent of the overlay's output visibility and purpose.
+      `type`, `mediaType`, and effective `visibility` MUST match the input definition.
+      Effective visibility includes visibility inherited from the target resource.
+      If `purpose` is omitted, select the primary definition without a purpose; omission is not a wildcard.
+      For legacy input definitions with `type: custom`, match `type` against the input's `customType`.
+    additionalProperties: false
+    properties:
+      type:
+        type: string
+        description: Type of the input resource definition, using its resource-definition type vocabulary.
+        x-introduced-in-version: "1.17.2"
+        anyOf:
+          - type: string
+            pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+          - const: openapi-v2
+          - const: openapi-v3
+          - const: openapi-v3.1+
+          - const: raml-v1
+          - const: edmx
+          - const: csdl-json
+          - const: graphql-sdl
+          - const: wsdl-v1
+          - const: wsdl-v2
+          - const: a2a-agent-card
+          - const: sap-rfc-metadata-v1
+          - const: sap-sql-api-definition-v1
+          - const: sap-csn-interop-effective-v1
+          - const: asyncapi-v2
+          - const: sap.mdo:mdi-capability-definition:v1
+          - const: oas-overlay-v1
+          - const: arazzo-v1
+      mediaType:
+        <<: *mediaType
+        x-introduced-in-version: "1.17.2"
+      visibility:
+        <<: *visibility
+        x-introduced-in-version: "1.17.2"
+        description: |-
+          Required effective visibility of the input definition, including inheritance from its resource.
+          MUST be provided explicitly; there is no default visibility for target selection.
+      purpose:
+        <<: *resourceDefinitionPurpose
+        description: Optional purpose of the input definition; omit to select a definition without a purpose.
+        x-introduced-in-version: "1.17.2"
+    required:
+      - type
+      - mediaType
+      - visibility
 
   ############################################################################################################
 
@@ -4398,8 +4516,11 @@ definitions:
         x-introduced-in-version: "1.17.1"
 
       partners:
-        # Note: It's a bit unclear how and whether we actually use this
         type: array
+        x-deprecated-in-version: "1.17.2"
+        x-deprecation-text: |-
+          Deprecated without replacement. New ORD documents SHOULD omit this property. Partner relationships are typically managed outside the scope of ORD. If you need to make the relationships discoverable, make sure the vendor ORD-ID or `correlationIds` point allow to reach the correct record in the partnership management systems.
+          Existing documents using `partners` remain valid.
         description: |-
           Optional list of partner vendors, referenced through their ORD ID.
 
@@ -5103,10 +5224,9 @@ definitions:
       If multiple parties rely on the existence of certain label information,
       standardization through ORD SHOULD be preferred.
 
-      All labels attached to a `Package` will be inherited to the resources they contain.
-      Duplicate labels will be merged by the ORD aggregator according to the following rules:
-      * Values of the same label key will be merged.
-      * Duplicate values of the same label key will be removed.
+      Labels apply only to the ORD object on which they are published.
+      An ORD aggregator MUST NOT inherit labels attached to a `Package` to the resources it contains.
+      To apply a label to a resource, the provider must publish it directly on that resource.
 
       **RECOMMENDATION**: Use a [Concept ID](../concepts/identifiers.md#concept-id) as the label key to indicate ownership and avoid naming conflicts.
       The namespace in the Concept ID clearly identifies who owns and defines the label's semantics.

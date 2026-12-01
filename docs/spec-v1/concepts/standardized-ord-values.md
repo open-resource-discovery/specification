@@ -14,13 +14,14 @@ An identifier is not standardized merely because it uses the `ord:` namespace.
 
 General namespace, Vendor, and Product registration belongs in separate registries.
 This page covers only specification-defined identifiers and reserved entries, including `customer:vendor:Customer:`.
+Vendor-specific labels are defined by their namespace owners and are outside this registry.
 
 ## Concept IDs
 
 | Property | Value | Meaning |
 | --- | --- | --- |
-| Resource definition `purpose` | `ord:ai-enrichment` | An AI-enriched representation of the same underlying resource. |
-| Resource definition `purpose` | `ord:agent-security-permissions` | A representation containing agent security permission information for the same underlying resource. |
+| Resource definition or Overlay `purpose` | `ord:ai-enrichment` | An AI-enriched representation of the same underlying resource. |
+| Resource definition or Overlay `purpose` | `ord:agent-security-permissions` | Security permissions an AI agent requires to access the resource. |
 | `relationType` | `ord:orchestrates` | A workflow Capability orchestrates the target API Resource as part of a multi-step workflow. |
 | `relationType` | `ord:patches` | The source ORD Overlay patches the related resource. |
 
@@ -33,7 +34,7 @@ Future standardized label keys MUST be registered on this page before providers 
 
 | Property | Value | Meaning |
 | --- | --- | --- |
-| Resource definition `type` | `ord:overlay:v1` | An ORD Overlay document. |
+| Resource definition or Overlay definition `type` | `ord:overlay:v1` | An ORD Overlay document. |
 
 ## Group Types
 
