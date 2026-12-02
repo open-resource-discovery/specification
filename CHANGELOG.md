@@ -10,6 +10,11 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Fixed
+
+- Fixed contradictory `partOfProducts` inheritance wording in the Package and Data Product descriptions.
+  This is a bugfix clarification of the existing aggregation rule: resource-level assignments MUST be merged with inherited Package assignments without duplicates.
+
 ## [[1.17.2](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.2)] - 2026-11-27
 
 ### Added
