@@ -10,6 +10,10 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Added
+
+- Added a policy-level switcher to the ORD Document reference, with shareable selections and inherited SAP policy requirements displayed alongside the base specification.
+
 ## [[1.17.2](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.2)] - 2026-11-27
 
 ### Added
