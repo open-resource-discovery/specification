@@ -1383,7 +1383,7 @@ definitions:
               For each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
               For delta-sharing APIs the resource definition MAY be omitted, as the protocol itself allows for metadata discovery at runtime.
           - const: opensharing
-            x-introduced-in-version: "1.18.0"
+            x-introduced-in-version: "1.17.3"
             description: |-
               [OpenSharing](https://opensharing.io) Protocol, where one API Resource corresponds to a share.
 

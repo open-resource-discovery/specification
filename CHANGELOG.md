@@ -12,8 +12,8 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ### Added
 
-- Added `opensharing` as an `apiProtocol` ([OpenSharing](https://opensharing.io), an open standard under the Linux Foundation AI & Data).
-  OpenSharing is the vendor-neutral successor to Delta Sharing and a superset of its protocol.
+- Added `opensharing` as an `apiProtocol` for [OpenSharing](https://opensharing.io) shares.
+  Existing Delta Sharing publications remain valid.
 
 ## [[1.17.2](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.2)] - 2026-11-27
 
