@@ -301,6 +301,17 @@ rules:
 
       The existing ORD restriction that a resource definition's `visibility` MUST NOT be less restrictive than the `visibility` of its containing resource continues to apply.
 
+  - id: capability.workflow-arazzo
+    scope: property
+    section: Context Specific Policies
+    targets:
+      - capability_definitions
+    requirement: recommended
+    appliesWhen: a workflow capability published by an SAP application or service provides definitions
+    title: Workflow Capabilities
+    note: |
+      For workflow capabilities published by SAP applications and services, if the `definitions` property is provided, it SHOULD contain at least one definition with `type: "arazzo-v1"`.
+
   - id: correlation-ids.registered-types
     scope: general
     section: Context Specific Policies

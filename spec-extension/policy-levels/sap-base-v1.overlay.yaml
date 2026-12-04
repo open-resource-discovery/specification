@@ -71,14 +71,3 @@ rules:
 
       - The SAP `Vendor` MUST NOT be defined by any SAP application or service, as this is done centrally.
       - The correct value for a SAP vendor reference is `sap:vendor:SAP:`.
-
-  - id: capability.workflow-arazzo
-    scope: property
-    section: Capabilities
-    targets:
-      - capability_definitions
-    requirement: recommended
-    appliesWhen: a workflow capability published by an SAP application or service provides definitions
-    title: Workflow Capabilities
-    note: |
-      For workflow capabilities published by SAP applications and services, if the `definitions` property is provided, it SHOULD contain at least one definition with `type: "arazzo-v1"`.
