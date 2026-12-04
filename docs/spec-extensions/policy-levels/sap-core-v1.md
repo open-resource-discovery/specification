@@ -112,6 +112,10 @@ This recommendation does not invalidate documents that conform to an older suppo
       - Consequently, the producing application cannot describe how they are eventually consumed.
 - SAP Event Catalogs SHOULD be validated via the SAP API Metadata Validator, using `sap:core:v1` compliance level.
 
+### Workflow Capabilities
+
+For workflow capabilities published by SAP applications and services, if the `definitions` property is provided, it SHOULD contain at least one definition with `type: "arazzo-v1"`.
+
 ### Entity Type
 
 - For [Entity Types](../../spec-v1/interfaces/Document.md#entity-type):
