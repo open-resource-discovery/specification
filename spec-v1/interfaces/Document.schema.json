@@ -1277,6 +1277,11 @@
               "description": "[Delta Sharing](https://github.com/delta-io/delta-sharing/blob/main/PROTOCOL.md) Protocol, where one API Resource corresponds to a share.\nFor each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).\nFor delta-sharing APIs the resource definition MAY be omitted, as the protocol itself allows for metadata discovery at runtime."
             },
             {
+              "const": "opensharing",
+              "x-introduced-in-version": "1.17.3",
+              "description": "[OpenSharing](https://opensharing.io) Protocol, where one API Resource corresponds to a share.\n\nOpenSharing is the vendor-neutral successor to [Delta Sharing](https://github.com/delta-io/delta-sharing/blob/main/PROTOCOL.md). The Linux Foundation AI & Data governs it as an open standard (Apache 2.0).\nOpenSharing is a superset of Delta Sharing and remains compatible with existing Delta Sharing clients.\nOpenSharing additionally covers AI asset types (volumes, models, agent skills) beyond structured tables.\n\nFor each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id)."
+            },
+            {
               "const": "soap-inbound",
               "description": "[SOAP](https://en.wikipedia.org/wiki/SOAP) API that provides inbound interfaces.\nAn API Resource definition of type `wsdl-v2` (RECOMMENDED) or `wsdl-v1` MUST be provided.\nFor each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id)."
             },
