@@ -14,6 +14,12 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 - Added `opensharing` as an `apiProtocol` for [OpenSharing](https://opensharing.io) shares.
   Existing Delta Sharing publications remain valid.
+- Added the [Standardized ORD Identifiers](https://open-resource-discovery.org/spec-v1/concepts/standardized-ord-values) registry, listing the identifiers and keys that the ORD specification standardizes or reserves in the `ord:` namespace and the reserved Vendor entries.
+
+### Fixed
+
+- Fixed contradictory `partOfProducts` inheritance wording in the Package and Data Product descriptions.
+  This is a bugfix clarification of the existing aggregation rule: resource-level assignments MUST be merged with inherited Package assignments without duplicates.
 
 ## [[1.17.2](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.2)] - 2026-11-27
 
