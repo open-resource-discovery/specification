@@ -12,6 +12,8 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ### Added
 
+- Added `opensharing` as an `apiProtocol` for [OpenSharing](https://opensharing.io) shares.
+  Existing Delta Sharing publications remain valid.
 - Added the [Standardized ORD Identifiers](https://open-resource-discovery.org/spec-v1/concepts/standardized-ord-values) registry, listing the identifiers and keys that the ORD specification standardizes or reserves in the `ord:` namespace and the reserved Vendor entries.
 
 ### Fixed
