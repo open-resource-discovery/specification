@@ -10,6 +10,10 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Added
+
+- Added the [Standardized ORD Identifiers](https://open-resource-discovery.org/spec-v1/concepts/standardized-ord-values) registry, listing the identifiers and keys that the ORD specification standardizes or reserves in the `ord:` namespace and the reserved Vendor entries.
+
 ### Fixed
 
 - Fixed contradictory `partOfProducts` inheritance wording in the Package and Data Product descriptions.
