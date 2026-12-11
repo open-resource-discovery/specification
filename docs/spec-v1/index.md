@@ -456,11 +456,8 @@ ORD does not aim to replace these standards. Instead, it discovers and transport
 
 ##### One resource, one definition set
 
-Every ORD resource that carries machine-readable definitions (API Resource, Event Resource, Capability, Entity Type, Agent) describes exactly one logical resource.
+Every ORD resource that carries machine-readable definitions (API Resource, Event Resource, Capability, Entity Type, [Agent](./concepts/ai-agents-and-protocols.md#agent-definitions)) describes exactly one logical resource.
 Its definitions list (`resourceDefinitions`, or `definitions` on Capability, Entity Type, and Agent) is NOT a bundling mechanism: multiple distinct resources (different feature areas, endpoint groups, or lifecycles) MUST each be modelled as their own ORD resource, so ORD-level properties like `version`, `visibility`, `releaseStatus`, ownership, and taxonomy stay meaningful.
-
-[Agent definitions](./concepts/ai-agents-and-protocols.md#agent-definitions) describe protocol-independent aspects of the same Agent, such as business KPIs and test cases.
-A2A Agent Cards describe the exposed interaction API and belong to the API Resource's `resourceDefinitions`.
 
 Within a single resource, the list MAY still hold several entries, but they must all describe the same underlying resource. Additional entries beyond the default exist to carry complementary artifacts (overlays, AI-enriched variants, agent-security-permissions views, …) and, where supported, are distinguished via the `purpose` property.
 

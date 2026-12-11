@@ -50,7 +50,8 @@ Skills and plugins can also declare their own requirements, such as reading orde
 
 The central Integration Dependency box represents the shared concept.
 The JSON examples below use separate dependencies for the Agent and the skill/plugin. Each provider describes its own integration requirements.
-All snippets are excerpts from the [complete example documents](#example). After the Agent example, repeated generic metadata is omitted to focus on each relationship.
+The JSON examples are based on the [complete example documents](#example).
+After the Agent example, repeated generic metadata is omitted to focus on each relationship.
 
 ```json
 {
@@ -67,6 +68,14 @@ All snippets are excerpts from the [complete example documents](#example). After
       "partOfProducts": ["sap.foo:product:Fulfillment:"],
       "relatedEntityTypes": ["foo.orders:entityType:Order:v1"],
       "exposedApiResources": [{"ordId": "sap.foo:apiResource:FulfillmentAgent:v1"}],
+      "definitions": [
+        {
+          "type": "sap.ai:business-kpis:v1",
+          "mediaType": "application/json",
+          "url": "/agents/fulfillment/business-kpis.json",
+          "visibility": "internal"
+        }
+      ],
       "integrationDependencies": [
         "sap.foo:integrationDependency:OrderProcessing:v1",
         "sap.foo:integrationDependency:OrderAssistance:v1"
@@ -86,54 +95,13 @@ Key aspects of this example:
 - **`relatedEntityTypes`**: Documents which domain business entities the agent operates on
 - **`labels`**: Extensible key-value pairs for additional metadata like LLM models used
 
+## Agent Definitions
+
+An Agent MAY use `definitions` to link machine-readable information describing the Agent itself, independently of its exposed API protocols.
+Each `type` is a [Specification ID](./identifiers.md#specification-id).
+The example uses `sap.ai:business-kpis:v1` as a proposed SAP-internal definition type; ORD does not standardize its content.
+
 ## Connectivity & Protocols
-
-### Agent Definitions
-
-An Agent MAY link machine-readable definitions through `definitions` to describe protocol-independent aspects of the Agent, such as business KPIs and test cases.
-Different definition types can describe complementary aspects of the same Agent.
-Each `type` is a [Specification ID](./identifiers.md#specification-id) identifying the specification of the linked artifact.
-ORD standardizes the link metadata and does not prescribe the content of custom definition specifications.
-
-For example, proposed SAP-internal definition specifications could use `sap.ai:business-kpis:v1` and `sap.ai:test-cases:v1`.
-These illustrate custom definition types and are not ORD-standardized specifications.
-The URLs and JSON serialization below are illustrative; each definition specification determines its supported content and serialization.
-
-```json
-{
-  "agents": [
-    {
-      "ordId": "sap.foo:agent:fulfillmentAgent:v1",
-      "definitions": [
-        {
-          "type": "sap.ai:business-kpis:v1",
-          "mediaType": "application/json",
-          "url": "/agents/fulfillment/business-kpis.json",
-          "visibility": "internal"
-        },
-        {
-          "type": "sap.ai:test-cases:v1",
-          "mediaType": "application/json",
-          "url": "/agents/fulfillment/test-cases.json",
-          "visibility": "internal"
-        }
-      ],
-      "exposedApiResources": [{"ordId": "sap.foo:apiResource:FulfillmentAgent:v1"}]
-    }
-  ]
-}
-```
-
-This excerpt extends the Fulfillment Agent example above.
-The definition visibility can restrict access to internal consumers even when the Agent is public.
-If `visibility` is omitted, it inherits the Agent's visibility.
-Different definition types do not imply different Agents or separate lifecycles; the definitions belong to the same Agent and follow its versioning.
-
-A2A Agent Cards describe the interaction API and MUST be attached to its API Resource through `resourceDefinitions`, as shown [below](#exposing-capabilities-interaction).
-The Agent links to that API Resource through `exposedApiResources`.
-Agent Cards MUST NOT be published through `Agent.definitions`.
-
-### Relationship Model
 
 The ORD Agent resource acts as a central hub that connects to other ORD concepts to define how to interact with it and what it needs to function.
 
@@ -180,6 +148,7 @@ Here's an example of an A2A API Resource linked to an agent:
 ```
 
 The `resourceDefinitions` with type `a2a-agent-card` points to the full A2A Agent Card, which contains detailed capability information like skills, input/output modes, and security schemes.
+A2A Agent Cards MUST NOT be attached directly through `Agent.definitions`.
 
 ### Consuming Capabilities (Dependencies)
 

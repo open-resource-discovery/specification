@@ -23,10 +23,20 @@ const agent = example.agents[0];
 
 describe("Agent definitions", () => {
   it("accepts complementary KPI and test-case definitions alongside an exposed A2A API", () => {
-    assert.ok(validate(agent), JSON.stringify(validate.errors));
-    assert.deepEqual(
-      agent.definitions.map((definition: { type: string }) => definition.type),
-      ["sap.ai:business-kpis:v1", "sap.ai:test-cases:v1"],
+    assert.ok(
+      validate({
+        ...agent,
+        definitions: [
+          ...agent.definitions,
+          {
+            type: "sap.ai:test-cases:v1",
+            mediaType: "application/json",
+            url: "/agents/fulfillment/test-cases.json",
+            visibility: "internal",
+          },
+        ],
+      }),
+      JSON.stringify(validate.errors),
     );
     const api = example.apiResources.find(
       (resource: { ordId: string }) =>

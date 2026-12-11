@@ -3508,17 +3508,14 @@ export interface Agent {
    */
   integrationDependencies?: string[];
   /**
-   * Optional list of machine-readable definitions that describe protocol-independent aspects of this Agent, such as business KPIs or test cases.
-   * Every entry MUST describe the same Agent; different definition types MAY describe complementary aspects of that Agent.
-   * The same definition type MUST NOT be provided more than once, except with a different visibility.
+   * Optional list of machine-readable definitions that describe the Agent itself, independently of its exposed API protocols.
+   * All entries MUST describe the same Agent; different types MAY provide complementary information.
+   * The combination of `type` and effective `visibility` MUST be unique within the list.
    *
-   * A2A Agent Cards describe the interaction API and MUST be provided through the exposed API Resource's `resourceDefinitions`, not through `Agent.definitions`.
-   * The Agent references that API Resource through `exposedApiResources`.
+   * A2A Agent Cards MUST be provided through the exposed API Resource's `resourceDefinitions`.
    *
-   * If pre-delivered definitions are added or changed, the Agent's `version` MUST be incremented.
-   * An ORD aggregator MAY only (re)fetch pre-delivered definitions again when the `version` was incremented.
-   * Runtime customizations MUST update `lastUpdate` and MUST NOT increment `version`, except that a SemVer build-metadata suffix MAY be added or incremented.
-   * See [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md#the-version-field).
+   * Changes to pre-delivered definitions MUST increment the Agent's `version`.
+   * Runtime customizations follow [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md#the-version-field).
    */
   definitions?: AgentDefinition[];
   /**
@@ -3549,15 +3546,11 @@ export interface ExposedAPIResource {
   ordId: string;
 }
 /**
- * Link and categorization of a machine-readable definition of a protocol-independent aspect of an Agent.
- * Definition types identify the specification of the linked artifact; ORD does not standardize the artifact's content.
- * A2A Agent Cards belong to the exposed API Resource's `resourceDefinitions`.
+ * Reference to machine-readable information describing the Agent itself, independently of its exposed API protocols.
  */
 export interface AgentDefinition {
   /**
-   * Type of the Agent definition.
-   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
-   * The examples illustrate proposed SAP-internal definition specifications, not ORD-standardized definition types.
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id) identifying the Agent definition format.
    */
   type: string;
   /**

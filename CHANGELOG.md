@@ -12,7 +12,7 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ### Added
 
-- Added optional `Agent.definitions` and the beta `AgentDefinition` object for machine-readable, protocol-independent Agent metadata, such as business KPIs and test cases.
+- Added optional `Agent.definitions` and the beta `AgentDefinition` object for machine-readable information describing the Agent itself, independently of its exposed API protocols.
   Definition types use Specification IDs; A2A Agent Cards remain definitions of the Agent's exposed API Resource.
 
 ## [[1.17.3](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.3)] - 2026-12-04

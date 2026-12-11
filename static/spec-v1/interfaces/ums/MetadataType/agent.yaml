@@ -145,7 +145,7 @@ spec:
       type: 'custom'
       customTypeName: 'AgentDefinition'
       array: true
-      description: "Optional list of machine-readable definitions that describe protocol-independent aspects of this Agent, such as business KPIs or test cases.\nEvery entry MUST describe the same Agent; different definition types MAY describe complementary aspects of that Agent.\nThe same definition type MUST NOT be provided more than once, except with a different visibility.\n\nA2A Agent Cards describe the interaction API and MUST be provided through the exposed API Resource's `resourceDefinitions`, not through `Agent.definitions`.\nThe Agent references that API Resource through `exposedApiResources`.\n\nIf pre-delivered definitions are added or changed, the Agent's `version` MUST be incremented.\nAn ORD aggregator MAY only (re)fetch pre-delivered definitions again when the `version` was incremented.\nRuntime customizations MUST update `lastUpdate` and MUST NOT increment `version`, except that a SemVer build-metadata suffix MAY be added or incremented.\nSee [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md#the-version-field)."
+      description: "Optional list of machine-readable definitions that describe the Agent itself, independently of its exposed API protocols.\nAll entries MUST describe the same Agent; different types MAY provide complementary information.\nThe combination of `type` and effective `visibility` MUST be unique within the list.\n\nA2A Agent Cards MUST be provided through the exposed API Resource's `resourceDefinitions`.\n\nChanges to pre-delivered definitions MUST increment the Agent's `version`.\nRuntime customizations follow [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md#the-version-field)."
     - name: 'links'
       type: 'custom'
       customTypeName: 'Link'
@@ -192,7 +192,7 @@ spec:
       metadataProperties:
         - name: 'type'
           type: 'string'
-          description: "Type of the Agent definition.\nMUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).\nThe examples illustrate proposed SAP-internal definition specifications, not ORD-standardized definition types."
+          description: 'MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id) identifying the Agent definition format.'
           mandatory: true
           constraints:
             pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$'

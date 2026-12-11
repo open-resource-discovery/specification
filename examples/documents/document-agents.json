@@ -69,12 +69,6 @@
           "mediaType": "application/json",
           "url": "/agents/fulfillment/business-kpis.json",
           "visibility": "internal"
-        },
-        {
-          "type": "sap.ai:test-cases:v1",
-          "mediaType": "application/json",
-          "url": "/agents/fulfillment/test-cases.json",
-          "visibility": "internal"
         }
       ],
       "partOfGroups": [
