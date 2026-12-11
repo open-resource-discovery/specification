@@ -8,7 +8,7 @@ sidebar_position: 2
 
 ## Description
 
-This policy level (aka compliance level) `sap:core:v1` is based on the [`sap:base:v1`](./sap-base-v1.md) policy level and inherits all its expectations.
+This policy level `sap:core:v1` is based on the [`sap:base:v1`](./sap-base-v1.md) and [`sap:documentation:v1`](./sap-documentation-v1.md) policy levels and inherits all its expectations.
 
 It MUST be fulfilled by all SAP applications and services.
 Exceptions are only allowed on a case by case basis.
@@ -16,7 +16,7 @@ Exceptions are only allowed on a case by case basis.
 This policy level is based on various SAP guidelines and rules - most of them which are already established.
 It defines the core rules and guidelines that are shared across SAP, although more specific rules and guidelines MAY be applied on top.
 
-**All constraints of the ORD specification itself still apply (valid ORD document). The constraints described here come on top.**
+**All constraints of the ORD specification itself still apply (valid ORD document). The constraints described here come on top and may be stricter than the base spec where the base spec intentionally leaves room for exceptional use cases.**
 
 ## General Policies
 
@@ -34,6 +34,10 @@ It defines the core rules and guidelines that are shared across SAP, although mo
 - All SAP [namespaces](../../spec-v1/index.md#namespaces) MUST be registered in the SAP namespace-registry.
   - All SAP applications MUST use the `sap` vendor namespace.
 
+### Perspectives
+
+- SAP applications and services MUST publish at least one applicable static perspective (`system-type`, `system-version`, or both).
+
 ### ID Constraints
 
 IF the resources have already been published to the public [SAP Business Accelerator Hub](https://api.sap.com/) we MUST somehow keep a correlation between their ORD ID and already existing Business Hub ID. This is necessary to keep existing URLs stable and to ensure we update the existing entries, not create new ones.
@@ -41,86 +45,10 @@ IF the resources have already been published to the public [SAP Business Acceler
 - **Preferred Approach**:
   - Get in touch with the Business Hub colleagues, to clarify which existing packages need to be associated with the registered [namespace](../../spec-v1/index.md#namespaces) (from step above).
   - Keep the `<resourceId>` fragment of the [ORD ID](../../spec-v1/index.md#ord-id) identical to the ID that was previously published on the Business Accelerator Hub.
-  <!-- - Alternatively, add a [Correlation ID](../../spec-v1/index.md#correlation-id) to the resource:
+  - Alternatively, add a [Correlation ID](../../spec-v1/index.md#correlation-id) to the resource:
     - Add a `correlationIds` entry, that starts with `sap.businesshub` namespace and then the Business Accelerator Hub concept name (that is also part of the Old URL), e.g. `api` or `package`
     - Package Example: `{ "ordId": "sap.s4:package:SomeName:v1", "correlationIds": ["sap.businesshub:package:SAPS4HANACloud"] }`
-    - API Example: `{ "ordId": "sap.s4:apiResource:AccountingDocumentRead:v1", "correlationIds": ["sap.businesshub:api:API_OPLACCTGDOCITEMCUBE_SRV"] }` -->
-
-### Title Constraints
-
-The following constraints apply in addition to the constraints defined in the [ORD Document](https://open-resource-discovery.org/spec-v1/interfaces/Document/).
-
-- All `title` values (except link titles) MUST NOT exceed 120 characters, as per SAP API Style Guide and SAP Business Accelerator Hub guideline recommendations.
-- All `title` values (except link titles) MUST NOT contain the term "Deprecated" or "Decommissioned". Use `releaseStatus` to indicate this instead, if available.
-- All `title` values (except link titles) SHOULD use the following charset:
-
-  | Chars        | Description       |
-  | ------------ | ----------------- |
-  | `A-Z`, `a-z` | Latin letters     |
-  | `0-9`        | Numbers           |
-  | ` `          | Space             |
-  | `-` `—` `–`  | Different hyphens |
-  | `,`          | Comma             |
-  | `(` `)`      | Parentheses       |
-
-- **package** `title` values MAY use the following additional characters:
-
-  | Char | Description   |
-  | ---- | ------------- |
-  | `/`  | Forward slash |
-
-- All `title` values (except link titles) SHOULD NOT contain the following terms:
-
-  | Term                                          | Description     |
-  | --------------------------------------------- | --------------- |
-  | `create`<br/>`read`<br/>`delete`<br/>`update` | Operation words |
-  | `v1`, `v2`, etc.                              | Versions        |
-
-- All `title` values (except link titles) MAY use the following specially approved terms:
-
-  | Approved Term                         | Description                            |
-  | ------------------------------------- | -------------------------------------- |
-  | `S/4HANA`                             | Approved product name                  |
-  | `country/region`<br/>`Country/Region` | Approved name                          |
-  | `G/L`                                 | General ledger. Approved abbreviation. |
-
-### Description Constraints
-
-The following constraints apply in addition to the constraints defined in the [ORD Document](https://open-resource-discovery.org/spec-v1/interfaces/Document/).
-
-- All `description` values MUST NOT contain the short description.
-  They are complementary to the short description and should not just be a longer replacement.
-- The `description` MUST NOT exceed 4000 characters.
-  In general, more extensive documentation SHOULD NOT be put into the `description` but instead be added as (typed) links.
-
-### Short Description Constraints
-
-The following constraints apply in addition to the constraints defined in the [ORD Document](https://open-resource-discovery.org/spec-v1/interfaces/Document/).
-
-- All `shortDescription` values SHOULD NOT exceed 180 characters.
-- All `shortDescription` values MUST NOT repeat or start with the object name.
-- All `shortDescription` values SHOULD use the following charset:
-
-  | Chars        | Description                                                            |
-  | ------------ | ---------------------------------------------------------------------- |
-  | `A-Z`, `a-z` | Latin letters                                                          |
-  | `0-9`        | Numbers                                                                |
-  | ` `          | Space                                                                  |
-  | `_`          | Underscores                                                            |
-  | `-` `—` `–`  | Different hyphens                                                      |
-  | `.`          | Fullstop (Period)                                                      |
-  | `,`          | Comma                                                                  |
-  | `(` `)`      | Parentheses                                                            |
-  | `'s`         | Possessive apostrophe for nouns                                        |
-  | `s'`         | Possessive apostrophe is added to plural proper nouns that ends in `s` |
-
-- All `shortDescription` values MAY use the following specially approved terms:
-
-  | Approved Name                         | Description                            |
-  | ------------------------------------- | -------------------------------------- |
-  | `S/4HANA`                             | Approved product name                  |
-  | `country/region`<br/>`Country/Region` | Approved name                          |
-  | `G/L`                                 | General ledger. Approved abbreviation. |
+    - API Example: `{ "ordId": "sap.s4:apiResource:AccountingDocumentRead:v1", "correlationIds": ["sap.businesshub:api:API_OPLACCTGDOCITEMCUBE_SRV"] }`
 
 ### Misc Constraints
 
@@ -133,6 +61,12 @@ The following constraints apply in addition to the constraints defined in the [O
   - The correct value for a SAP vendor reference is `sap:vendor:SAP:`.
 - For OpenAPI documents which are already published on Business Accelerator Hub, the existing `x-sap-` extension properties MUST be kept even if the information is now also in the ORD Document. This is to not break end-consumers that only have access to the OpenAPI file. We MAY remove this requirement in the future, by automatically post-processing the ORD information into the OpenAPI files centrally (feature request).
 
+### ORD Specification Version
+
+ORD documents SHOULD use a recent ORD specification version in `openResourceDiscovery`.
+Validators SHOULD report a warning when the declared version is more than three minor versions behind the latest ORD version they support.
+This recommendation does not invalidate documents that conform to an older supported ORD version.
+
 ## Context Specific Policies
 
 ### Package
@@ -141,8 +75,8 @@ The following constraints apply in addition to the constraints defined in the [O
   - This includes current limitations:
     - Packages MUST NOT be shared by multiple provider (source) systems
     - Packages MUST NOT contain mixed resource types. E.g., a Package must only contain either APIs or Events, but never both together.
-    - Packages MUST NOT contain content of mixed `visibility`
-- The vendor of a Package MUST be set and be equal to one of the allowed values: `sap:vendor:SAP:`, `customer:vendor:Customer:`.
+- A Package can contain resources with different visibility values. Each resource and its definitions remain subject to their existing visibility rules.
+- The vendor of a Package MUST be set to `sap:vendor:SAP:`, `customer:vendor:Customer:`, or the registered Vendor of the partner to which ownership is attributed.
 
 ### Consumption Bundle
 
@@ -170,13 +104,22 @@ The following constraints apply in addition to the constraints defined in the [O
 - The `extensible` property MUST be provided.
 - For Event Resources with `visibility`: "public" or "internal":
   - Resource definitions MUST be provided.
-  - CloudEvents MUST have a resource definition of `"type": "asyncapi-v2"` (see [AsyncAPI specification 2.0](https://www.asyncapi.com/docs/specifications/2.0.0)).
+  - CloudEvents MUST have a resource definition of `"type": "asyncapi-v2"` (see [AsyncAPI specification 2.0](https://www.asyncapi.com/docs/reference/specification/v2.0.0)).
   - SAP Business Events (that conform to the SAP Event Specification:
     - MUST use the SAP Event Catalog standard, which is compatible to AsyncAPI 2.0 (`"type": "asyncapi-v2"`).
     - MUST NOT be part of a Consumption Bundle.
       - Events can only be consumed at an intermediary, i.e., the SAP Event Mesh.
       - Consequently, the producing application cannot describe how they are eventually consumed.
 - SAP Event Catalogs SHOULD be validated via the SAP API Metadata Validator, using `sap:core:v1` compliance level.
+
+### Workflow Capabilities
+
+For workflow capabilities published by SAP applications and services, if the `definitions` property is provided, it SHOULD contain at least one definition with `type: "arazzo-v1"`.
+
+### Entity Type
+
+- For [Entity Types](../../spec-v1/interfaces/Document.md#entity-type):
+  - Entity Type definitions MUST have `visibility` set to either `private` or `internal` (stricter than the base spec, which permits `public` for exceptional open-standardization cases).
 
 ### Extensible
 
@@ -185,9 +128,21 @@ The following constraints apply in addition to the constraints defined in the [O
 ### Integration Dependencies
 
 - If an Integration Dependency is used to indicate Subscription Content for the [SAP Event Broker](https://help.sap.com/docs/event-broker/event-broker-service-guide/what-is):
-  - Each [EventResourceIntegrationAspect](../../spec-v1/interfaces/Document.md#eventresourceintegrationaspect) MUST provide exactly one `systemTypeRestriction` application namespace.
+  - Each [EventResourceIntegrationAspect](../../spec-v1/interfaces/Document.md#event-resource-integration-aspect) MUST provide exactly one `systemTypeRestriction` application namespace.
     The value of the `systemTypeRestriction` MUST always be the same within an integration dependency.
     These limitation MAY be reconsidered in the future.
+
+### ORD Overlays
+
+- Standalone [Overlay Resources](../../spec-v1/interfaces/Document.md#overlay) MUST identify the input through their required [`targets`](../../spec-v1/interfaces/Document.md#overlay-resource-target) entry, including explicit input visibility.
+  Legacy attached [ORD Overlays](../../spec-v1/interfaces/OrdOverlay.md) MUST identify the resource being patched through the overlay file's [`target.ordId`](../../spec-v1/interfaces/OrdOverlay.md#overlay-target).
+- SAP applications and services MUST use `type: "ord:overlay:v1"` as the overlay format for all published overlays. The `oas-overlay-v1` type is supported by the ORD specification for interoperability with the OpenAPI Initiative Overlay ecosystem, but within SAP we standardize on ORD Overlay because it works uniformly across all metadata formats we publish (OpenAPI, AsyncAPI, OData EDMX/CSDL, A2A, MCP, CSN Interop) and integrates with ORD identifiers, `purpose`, and `visibility`.
+
+- All ORD Overlays governed by this policy MUST have an effective `visibility`
+  of `internal` or `private`, regardless of their purpose or publishing mechanism.
+
+  The existing ORD restriction that a resource definition's `visibility` MUST NOT
+  be less restrictive than the `visibility` of its containing resource continues to apply.
 
 ### Correlation IDs
 

@@ -8,10 +8,12 @@ title: Data Product
 
 > 🚧 Please note that the [Data Products](../interfaces/Document#data-product) concept is still in development and contains <span className="feature-status-beta">BETA</span> properties and will get further extended.
 
+> **Visual walkthrough:** See [Data Product ownership, lineage, and ports](https://open-resource-discovery.github.io/presentation/data-products) in the ORD presentation.
+
 ## Definition
 
 > A [Data Product](../interfaces/Document#data-product) is a **data set** exposed for consumption via APIs or Events.
-> They are described through high quality **metadata** that can be accessed through the Data Product Directory ([ORD Aggregator](../#ord-aggregator)).
+> They are described through high quality **metadata** that can be accessed through the Data Product Directory ([ORD Aggregator](../index.md#ord-aggregator)).
 
 The Data Product concept is based on [Data Mesh Principles](https://martinfowler.com/articles/data-mesh-principles.html) (see also [this book](https://www.thoughtworks.com/en-de/insights/books/data-mesh)).
 
@@ -37,12 +39,16 @@ The following aspects of the definition are essential: (1) [data](#data-aspect),
 > **Note:** Throughout this document, "API" refers to both APIs and Events for readability, as Events are treated as a specialized API form.
 
 - Data Products are consumed via APIs and Events, which are expected to be described via [metadata](#metadata-aspect) for machine- and human-readable documentation.
-- For Data Products only certain types of API Protocols and qualities (performant mass read) are adequate. E.g. SAP uses [Delta Sharing](https://github.com/delta-io/delta-sharing/blob/main/PROTOCOL.md), which we additionally describe with [CSN Interop](https://sap.github.io/csn-interop-specification/) for richer metadata.
+- Data Products need API Protocols that support efficient bulk reads.
+  For example, SAP uses [Delta Sharing](https://github.com/delta-io/delta-sharing/blob/main/PROTOCOL.md) and its vendor-neutral successor, [OpenSharing](https://opensharing.io).
+  We additionally describe these APIs with [CSN Interop](https://sap.github.io/csn-interop-specification/) for richer metadata.
+  OpenSharing is a superset of Delta Sharing, so existing Delta Sharing clients remain compatible.
 - Data Products are also expected to describe their data lineage. This is done via Data Product input ports, which are described in details as an ORD [Integration Dependency](../interfaces/Document#integration-dependency)
 
 ### Metadata Aspect
 
-- A data product is described by the producer via ORD, which fulfills the role as its discoverability API / port. Through this, the discoverability of a Data Product is decentralized and therefore "shifted left": It's the data products responsibility to describe itself. The [ORD Aggregators](../#ord-aggregator)(s) take on the responsibility of the Data Product Directory.
+- A data product is described by the producer via ORD, which fulfills the role as its discoverability API / port. Through this, the discoverability of a Data Product is decentralized and therefore "shifted left": It's the data products responsibility to describe itself. The [ORD Aggregators](../index.md#ord-aggregator)(s) take on the responsibility of the Data Product Directory.
+- A [data product](../interfaces/Document#data-product) can use `relatedDataProducts` to reference other data products. The optional `relationType` is a [Concept ID](./identifiers.md#concept-id) that expresses the relationship's meaning; omit it when only a generic association is known.
 - Please note that ORD is only used to describe Data Products on (slow changing) metadata level. It is not intended as an active control API or as an API to fetch fast moving runtime data (e.g. log metrics)
   - However, those can be added to the Data Product as dedicated APIs, which follow a standardized [SPI](https://en.wikipedia.org/wiki/Service_provider_interface) contract and be marked as such via the ORD `implementationStandard`. This way, such APIs can still be discovered via API, but are treated as a separate concern.
 
@@ -60,7 +66,11 @@ The following aspects of the definition are essential: (1) [data](#data-aspect),
 
 ### Model
 
+<div className="img-box" style={{aspectRatio: "682/361"}}>
+
 ![Data Product Model Overview](/img/data-product-model.drawio.svg "Data Product Model Overview")
+
+</div>
 
 The diagram is not a complete ER model, but highlights the most important relationships from Data Product perspective.
 
@@ -70,7 +80,7 @@ Data Products are exposed by **Producers** so that they can be used by **Consume
 
 - Data Product Producers are applications or services that expose data via one or more APIs and describe relevant contracts and information via metadata. Note that there are various types of producers.
 - Data Product Consumers are applications or services that access and use the data from Data Products. Consumers can be of various types and cover both transactional and analytical applications. An application that processes operational data can be as Data Product consumer, as can analytical products like SAP Datasphere and SAP Analytics Cloud (SAC).
-- The Data Product Directory ([ORD Aggregator](../#ord-aggregator)) is used by Consumers to find and discover available Data Products.
+- The Data Product Directory ([ORD Aggregator](../index.md#ord-aggregator)) is used by Consumers to find and discover available Data Products.
 
 ## Current Status
 

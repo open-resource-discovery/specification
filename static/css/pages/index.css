@@ -3,6 +3,8 @@
  - Hero area and layout
  - Primary/secondary buttons
  - Features grid
+ - Overview grid (diagram + text)
+ - Landing page section typography
  - Global doc tweaks for LP context
  - Light theme specifics for LP
 */
@@ -12,7 +14,8 @@
   --ifm-footer-background-color: var(--lp-c-bg);
   background-color: var(--lp-c-bg);
   border-top: 1px solid var(--lp-c-divider);
-  padding: 16px 0 0;
+  box-shadow: 0 -2px 12px rgba(4, 13, 18, 0.06);
+  padding: 16px 0 12px;
   margin-top: 16px;
 }
 .footer--dark .footer__copyright {
@@ -26,36 +29,94 @@
 .footer--dark svg {
   display: none;
 }
-.footer-funding {
+.footer-partners {
   display: flex;
-  flex-wrap: wrap;
-  flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: 0;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 64px);
+  min-height: 136px;
+  padding: 4px 0 24px;
+  border-bottom: 1px solid var(--lp-c-divider);
 }
-.footer-funding__image img {
-  max-width: 300px;
+.footer-partner-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  opacity: 0.82;
+  transition: opacity 0.2s ease;
+}
+.footer-partner-link:hover {
+  opacity: 1;
+}
+.footer-partner-link--funding {
+  width: 230px;
+}
+.footer-partner-link:focus-visible {
+  outline: 2px solid var(--lp-c-brand-1);
+  outline-offset: 6px;
+}
+.footer-partner-logo {
   height: auto;
   display: block;
 }
-.footer-funding__text {
-  flex: 1;
-  min-width: 280px;
-  font-size: 12px;
+.footer-partner-logo--funding {
+  width: min(230px, 100%);
+}
+.footer-partner-logo--neonephos {
+  width: auto;
+  height: 22px;
+}
+.footer-partner-logo--linux-foundation {
+  width: auto;
+  height: 28px;
+}
+.footer-partner-logo--apeirora {
+  width: auto;
+  height: 24px;
+}
+html[data-theme="light"] .footer-partner-logo--linux-foundation {
+  filter: invert(1);
+}
+.footer-partners__divider {
+  align-self: stretch;
+  width: 1px;
+  background: var(--lp-c-divider);
+}
+.footer-governance {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.footer-governance__divider {
+  width: 1px;
+  height: 22px;
+  background: var(--lp-c-divider);
+}
+.footer-copy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
   color: var(--lp-c-text-2);
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 24px;
   text-align: left;
 }
-.footer-funding__text p {
-  color: var(--lp-c-text-3);
+.footer-copy p {
+  color: var(--lp-c-text-2);
   margin: 0;
   font-size: 12px;
   text-align: left;
 }
-.footer-funding__text strong {
-  color: var(--lp-c-text-3);
+.footer-copy p + p {
+  margin-top: 16px;
+}
+.footer-copy strong {
+  color: var(--lp-c-text-1);
   font-weight: 600;
+}
+.footer-funding__text {
+  min-width: 0;
 }
 .footer-funding__text a {
   color: var(--c-accent);
@@ -66,34 +127,12 @@
   text-decoration: underline;
 }
 .footer-copyright {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid var(--lp-c-divider);
+  min-width: 0;
 }
 .footer-container {
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
-.neonephos-logos {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 20px 0;
-}
-.neonephos-link {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-.neonephos-logo {
-  height: 60px;
-  width: auto;
-  opacity: 0.8;
-  transition: opacity 0.2s ease;
-}
-.neonephos-link:hover .neonephos-logo {
-  opacity: 1;
 }
 .neonephos-logo--light {
   display: none;
@@ -128,26 +167,35 @@ html[data-theme="light"] .neonephos-logo--light {
   color: var(--lp-c-text-3);
   opacity: 0.5;
 }
-@media (max-width: 649px) {
-  .footer-funding {
+@media (max-width: 759px) {
+  .footer-partners {
     flex-direction: column;
-    gap: 24px;
-    width: 100%;
+    gap: 16px;
+    min-height: 0;
   }
-  .footer-funding__image {
-    align-self: flex-start;
+  .footer-partners__divider {
+    align-self: auto;
+    width: min(420px, 100%);
+    height: 1px;
+  }
+  .footer-governance {
+    gap: 10px;
+  }
+  .footer-partner-logo--linux-foundation {
+    height: 18px;
+  }
+  .footer-partner-logo--neonephos {
+    height: 16px;
+  }
+  .footer-partner-logo--apeirora {
+    height: 17px;
+  }
+  .footer-copy {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 }
 @media (min-width: 650px) and (max-width: 768px) {
-  .footer-funding {
-    flex-direction: row;
-    gap: 24px;
-    width: 100%;
-    flex-wrap: unset;
-  }
-  .footer-funding__image img {
-    max-height: 200px;
-  }
   .footer-legal-links {
     flex-wrap: wrap;
     justify-content: center;
@@ -156,21 +204,10 @@ html[data-theme="light"] .neonephos-logo--light {
     margin: 0 8px;
   }
 }
-@media (min-width: 769px) {
-  .footer-funding {
-    flex-direction: row;
-    gap: 24px;
-    width: 100%;
-    flex-wrap: wrap;
-  }
-  .footer-funding__image {
-    align-self: flex-start;
-  }
-}
-
 /* Hero area and layout */
 .lp-home {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   background: var(--lp-c-bg);
   min-height: 100vh;
   gap: 24px;
@@ -178,6 +215,8 @@ html[data-theme="light"] .neonephos-logo--light {
 }
 .lp-home .container {
   display: flex;
+  min-width: 0;
+  width: 100%;
   margin: 0 auto;
   max-width: 1152px;
   flex-direction: column;
@@ -270,8 +309,11 @@ html[data-theme="light"] .neonephos-logo--light {
 .videoContainer {
   position: relative;
   width: 100%;
+  max-width: 800px;
   height: 0;
   padding-bottom: min(56.25%, 454px);
+  margin-left: auto;
+  margin-right: auto;
 }
 .videoIframe {
   position: absolute;
@@ -279,7 +321,6 @@ html[data-theme="light"] .neonephos-logo--light {
   left: 0;
   width: 100%;
   height: 100%;
-  max-width: 800px;
 }
 @media (max-width: 480px) {
   .lp-home {
@@ -294,7 +335,7 @@ html[data-theme="light"] .neonephos-logo--light {
   }
   .lp-home .actions {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     width: 100%;
   }
@@ -312,9 +353,14 @@ html[data-theme="light"] .neonephos-logo--light {
     padding: 60px 24px 0 !important;
   }
 }
+@media (max-width: 959px) {
+  .lp-home .image {
+    display: none;
+  }
+}
 @media (min-width: 768px) {
   .lp-home .name {
-    font-size: 56px;
+    font-size: 75px;
   }
   .lp-home .text {
     font-size: 48px;
@@ -331,25 +377,27 @@ html[data-theme="light"] .neonephos-logo--light {
 }
 @media (min-width: 960px) {
   .lp-home .name {
-    font-size: 64px;
+    font-size: 77px;
   }
   .lp-home {
-    padding: 120px 64px 0 !important;
+    padding: 100px 64px 0 !important;
   }
-  .lp-home .container {
+  .lp-home .container.lp-hero {
     flex-direction: row;
+    align-items: flex-start;
     text-align: left;
     gap: 64px;
   }
   .lp-home .main {
-    flex: 1 1 50%;
+    flex: 1 1 70%;
     order: 1;
   }
   .lp-home .text {
-    font-size: 56px;
+    font-size: 46px;
   }
   .lp-home .tagline {
     margin: 0 0 32px;
+    max-width: none;
   }
   .lp-home .definition {
     margin: 24px 0 32px;
@@ -424,42 +472,47 @@ html[data-theme="light"] .neonephos-logo--light {
 }
 .lp-home .actions {
   gap: 10px;
+  margin-bottom: 16px;
 }
 
 /* Features grid */
+.lp-home .lp-benefits-container {
+  gap: 16px;
+  text-align: left;
+}
+.lp-benefits-container h2 {
+  margin: 0;
+  color: var(--lp-c-text-1);
+  font-size: 1.8rem;
+  font-weight: 600;
+}
 .lp-features h3 {
   font-size: 16px;
+  line-height: 1.35;
+  margin: 0;
 }
 .lp-features {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 14px;
+  width: 100%;
   max-width: 1152px;
   margin-left: auto;
   margin-right: auto;
   align-items: stretch;
   align-content: start;
   height: max-content;
-  cursor: pointer;
 }
 .lp-feature-card {
   color: #dfdfd6;
   padding: 16px 28px 20px;
-  transition: all 0.25s ease;
   display: flex;
   flex-direction: column;
   height: 100%;
   background: #202126;
   box-shadow: none;
   background-clip: padding-box;
-}
-.lp-feature-card:hover {
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  transform: translateY(-1px);
-}
-.lp-feature-card:active {
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
-  transform: translateY(0);
+  border-radius: 8px;
 }
 .lp-feature-card p {
   margin: 10px 0 0;
@@ -468,11 +521,21 @@ html[data-theme="light"] .neonephos-logo--light {
   line-height: 1.6;
   font-size: 14px;
 }
-@media (min-width: 481px) and (max-width: 959px) {
+@media (min-width: 481px) and (max-width: 639px) {
+  .lp-features {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+@media (min-width: 640px) and (max-width: 959px) {
   .lp-features {
     grid-template-columns: repeat(2, 1fr);
     gap: 20px;
-    width: 100%;
+  }
+}
+@media (min-width: 640px) {
+  .lp-feature-card h3 {
+    min-height: 2.7em;
   }
 }
 @media (max-width: 480px) {
@@ -486,6 +549,158 @@ html[data-theme="light"] .neonephos-logo--light {
   }
 }
 
+/* Overview grid (diagram + text) */
+.lp-overview-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+  align-items: start;
+  max-width: 1152px;
+  margin: 0 auto;
+  text-align: left;
+}
+.lp-overview-text {
+  color: var(--lp-c-text-2);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.lp-overview-text h2 {
+  margin: 0 0 16px;
+  color: var(--lp-c-text-1);
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.lp-overview-text p {
+  margin: 0 0 14px;
+}
+.lp-overview-text p:last-child {
+  margin-bottom: 0;
+}
+.lp-home .ord-provider-diagram {
+  width: 100%;
+  margin: 0;
+  text-align: left;
+}
+.lp-overview-diagram {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.lp-overview-diagram img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  padding: 4px;
+  background: var(--lp-c-bg-soft);
+}
+@media (max-width: 959px) {
+  .lp-overview-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .lp-overview-diagram {
+    order: -1;
+  }
+}
+@media (min-width: 960px) {
+  .lp-overview-grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(520px, 1.1fr);
+    align-items: start;
+  }
+}
+
+/* Landing page section typography */
+.lp-quickstart-container h2,
+.lp-usecases-container h2,
+.lp-learnmore-container h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: var(--lp-c-text-1);
+}
+.lp-quickstart-container ol,
+.lp-usecases-container ul,
+.lp-usecases-container p {
+  color: var(--lp-c-text-2);
+  font-size: 1rem;
+  line-height: 1.7;
+  padding-left: 1.4rem;
+  margin: 0;
+}
+.lp-usecases-container p {
+  padding-left: 0;
+  margin-bottom: 12px;
+}
+.lp-quickstart-container li,
+.lp-usecases-container li {
+  margin-bottom: 4px;
+}
+.lp-learnmore-container ul {
+  color: var(--lp-c-text-2);
+  font-size: 1rem;
+  line-height: 1.7;
+  padding-left: 1.4rem;
+  margin: 0 0 16px;
+}
+.lp-learnmore-container > p {
+  max-width: 760px;
+  margin: 0 0 20px;
+  color: var(--lp-c-text-2);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.lp-learnmore-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lp-home .lp-quickstart-container,
+.lp-home .lp-usecases-container,
+.lp-home .lp-learnmore-container {
+  max-width: 1152px;
+  width: 100%;
+  text-align: left;
+  gap: 0;
+}
+
+/* Design Goals / Non-Goals cards */
+.lp-home .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: 100%;
+}
+.lp-home .row .col {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.lp-home .card {
+  background: var(--lp-c-bg-elv);
+  border: 1px solid var(--lp-c-border);
+  border-radius: 8px;
+  height: 100%;
+}
+.lp-home .card__header h3 {
+  color: var(--lp-c-text-1);
+  font-size: 1.25rem;
+  margin-bottom: 0;
+}
+.lp-home .card__body {
+  color: var(--lp-c-text-2);
+  font-size: 1rem;
+  line-height: 1.7;
+  text-align: left;
+}
+.lp-home .card__body ul {
+  padding-left: 1.2rem;
+  margin: 0;
+}
+.lp-home .card__body li {
+  margin-bottom: 6px;
+}
+
 /* Global doc tweaks for LP context */
 .theme-edit-this-page,
 .docusaurus-mt-lg.pagination-nav,
@@ -497,8 +712,8 @@ html[data-theme="light"] .neonephos-logo--light {
 }
 .theme-doc-sidebar-menu .menu__link--active {
   color: var(--c-accent) !important;
-  border-left: 5px solid var(--c-accent);
-  padding-left: calc(var(--ifm-menu-link-padding-horizontal) - 5px);
+  border-left: 3px solid var(--c-accent);
+  padding-left: calc(var(--ifm-menu-link-padding-horizontal) - 3px);
 }
 .breadcrumbs .breadcrumbs__link:hover,
 .table-of-contents .table-of-contents__link:hover {
@@ -508,8 +723,8 @@ html[data-theme="light"] .neonephos-logo--light {
   color: var(--c-accent) !important;
   font-weight: 500;
 }
-.container {
-  color: #1b1b1f;
+.lp-home .container {
+  color: var(--lp-c-text-2);
 }
 @media (max-width: 400px) {
   #__docusaurus:is(:not(:not(:has(.ord-home-flag)))) .container .row .col {
@@ -535,7 +750,7 @@ html[data-theme="light"] .lp-home {
 html[data-theme="light"] .lp-home .heading .name {
   color: var(--lp-c-text-1);
 }
-html[data-theme="light"] .lp-home .heading .text,
+html[data-theme="light"] .lp-home .text,
 html[data-theme="light"] .lp-home .tagline {
   color: var(--lp-c-text-2);
 }
@@ -558,16 +773,6 @@ html[data-theme="light"] .lp-home .lp-feature-card h3 {
 html[data-theme="light"] .lp-features .lp-feature-card {
   background: var(--lp-c-bg-soft);
   box-shadow: none;
-  transition: all 0.25s ease;
-}
-html[data-theme="light"] .lp-features .lp-feature-card:hover {
-  background: var(--lp-c-bg-soft);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
-}
-html[data-theme="light"] .lp-features .lp-feature-card:active {
-  background: var(--lp-c-bg-soft);
-  transform: translateY(2px);
 }
 @media (min-width: 481px) and (max-width: 959px) {
   html[data-theme="light"] .lp-features {
@@ -623,17 +828,6 @@ html[data-theme="light"] .lp-home .actions .action:active {
   transform: translateY(2px);
   box-shadow: none;
 }
-html[data-theme="light"] .footer-funding__text p {
-  color: #b0b5ba;
-  margin: 0;
-  font-size: 12px;
-  text-align: left;
-}
-html[data-theme="light"] .footer-funding__text strong {
-  color: #b0b5ba;
-  font-weight: 600;
-}
-
 html[data-theme="dark"] .lp-home .actions .action a {
   color: var(--c-text-strong) !important;
 }

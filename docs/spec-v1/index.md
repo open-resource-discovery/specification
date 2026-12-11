@@ -3,60 +3,47 @@ sidebar_position: 0
 title: ORD Specification
 ---
 
-# Open Resource Discovery Specification 1.14
+import {
+  DataModelDiagram,
+  DiscoveryFlowDiagram,
+  PerspectivesDiagram,
+  ProviderDiagram,
+  PullSequenceDiagram,
+  RolesDiagram,
+  SpecificationMap,
+} from "@site/src/components/OrdDiagrams";
+
+# Open Resource Discovery Specification 1.17
+
+Open Resource Discovery (ORD) is an open protocol that enables applications and services to publish a machine-readable description of their resources and capabilities.
+This document defines the normative information model, provider interfaces, and aggregation behavior for ORD 1.17.
+
+If you are new to ORD, start with the [ORD Introduction](../introduction.mdx) or use the [visual presentation](https://open-resource-discovery.github.io/presentation/) for a guided walkthrough.
+The [presentation source](https://github.com/open-resource-discovery/presentation) is available on GitHub.
+
+## Specification Overview
+
+The specification is organized around four questions.
+Use this map to go directly to the normative section you need.
+
+<SpecificationMap />
+
+## Applying the Specification
+
+The most common way to apply ORD is to describe the resources and capabilities of an application or service.
+Start with static metadata, then decide whether publishing a runtime-specific view provides additional value.
+
+1. **Identify what the application exposes and requires.** Describe its APIs, Events, Data Products, Capabilities, Agents, and Integration Dependencies, and link their native resource definitions where applicable.
+2. **Publish a static description first.** Choose the appropriate `system-type` or `system-version` [perspective](./concepts/perspectives.md#static-perspective), then expose the ORD configuration, ORD documents, and referenced definitions by following [Implementing ORD Natively](./guides/implementing-ord-natively.md#start-simple-static-ord).
+3. **Evaluate whether a system-instance view adds value.** Add `system-instance` publishing when resources or metadata differ at runtime because of tenant configuration, feature activation, extensions, user-created resources, or dynamic endpoints.
+   A published `system-instance` perspective is a complete description of that instance, not a patch over the static baseline.
+4. **Add structure and lifecycle guidance as needed.** Use the [System Landscape Model](./concepts/system-landscape-model.md), [Grouping and Bundling](./concepts/grouping-and-bundling.md), [Shared Taxonomy, Resources and Contracts](./concepts/shared-resources.md), and [Versioning, Compatibility, and Lifecycle](./concepts/versioning-and-lifecycle.md) to refine the description.
+
+The normative requirements remain in the specification sections and the generated [interfaces and schemas](/spec-v1/interfaces/).
 
 ## Notational Conventions
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://tools.ietf.org/html/rfc2119).
-
-## Specification Overview
-
-The following diagram provides a high-level overview of how the ORD specification is structured.
-Click on the elements to navigate to the corresponding sections.
-
-```mermaid
-flowchart TB
-    subgraph Roles["ORD Roles"]
-        Provider["ORD Provider"]
-        Aggregator["ORD Aggregator"]
-        Consumer["ORD Consumer"]
-    end
-
-    subgraph Parts["ORD Parts"]
-        ProviderAPI["ORD Provider API"]
-        Config["ORD Config"]
-        Document["ORD Document"]
-        Definitions["Resource Definitions"]
-        DiscoveryAPI["ORD Discovery API"]
-    end
-
-    subgraph Content["Document Content"]
-        Resources["ORD Resources<br/>(API, Event, ...)"]
-        Taxonomy["ORD Taxonomy<br/>(Package, Product, ...)"]
-    end
-
-    Provider -->|exposes| ProviderAPI
-    ProviderAPI -->|serves| Config
-    ProviderAPI -->|serves| Document
-    ProviderAPI -->|serves| Definitions
-    Document -->|contains| Resources
-    Document -->|contains| Taxonomy
-    Aggregator -->|fetches from| ProviderAPI
-    Aggregator -->|provides| DiscoveryAPI
-    Consumer -->|consumes| DiscoveryAPI
-    Consumer -.->|or directly| ProviderAPI
-
-    click Provider "#ord-provider"
-    click Aggregator "#ord-aggregator"
-    click Consumer "#ord-consumer"
-    click ProviderAPI "#ord-provider-api"
-    click Config "#ord-configuration-endpoint"
-    click Document "#ord-document"
-    click Definitions "#resource-definitions"
-    click DiscoveryAPI "#ord-discovery-api"
-    click Resources "#ord-resource"
-    click Taxonomy "#ord-taxonomy"
-```
 
 ## ORD Roles
 
@@ -65,6 +52,8 @@ Depending on the role of the adopter, only some parts of the specification are r
 
 Please note that ORD roles are not exclusive.
 A [system type](#system-type) can implement multiple roles, e.g. an ORD Consumer MAY also be an ORD Provider.
+
+<RolesDiagram />
 
 ### ORD Provider
 
@@ -82,7 +71,7 @@ An ORD provider MUST use one of the standardized [ORD transport modes](#ord-tran
 
 > 📖 See also: [How To Adopt ORD as a Provider](../help/faq/adopt-ord-as-provider.md).
 
-![ORD Provider Role](/img/ord-role-provider.svg "ORD Provider Role")
+<ProviderDiagram />
 
 ### ORD Aggregator
 
@@ -91,6 +80,8 @@ It reflects the combined information on the ORD providers that it aggregates.
 The aggregator itself MAY represent a [static perspective](#static-perspective) or a [dynamic perspective](#dynamic-perspective), or both.
 
 The ORD information MUST be made available to [ORD Consumers](#ord-consumer) through a higher-quality API, for example via an [ORD Discovery API](#ord-discovery-api) that allows for more advanced consumption patterns.
+Consumers MUST NOT be required to understand how an ORD provider distributes metadata across perspectives.
+The aggregator MUST expose an effective view by selecting a complete `system-instance` perspective or by composing the applicable static layers by ORD ID.
 
 An ORD aggregator MUST ensure that information that has `visibility` of `private` or `internal` is not made available to consumers that don't have the corresponding permissions to get such information (e.g. external consumers). If ORD consumers get private or internal information, they inherit the responsibility of protecting it.
 
@@ -98,16 +89,19 @@ There are [aggregation rules](#aggregation-rules) and [validation rules](#valida
 
 It MUST support all [ORD transport modes](#ord-transport-modes) that are used by the systems it aggregates.
 
+When serving static perspective requests (`system-type` or `system-version`), the aggregator MUST follow the [static perspective resolution](./concepts/perspectives.md#static-perspective-resolution) algorithm.
+
 In case of an ORD aggregator that supports the [dynamic perspective](#dynamic-perspective):
 
 - the aggregator MUST support [system-instance-aware](#system-instance-aware) information and MAY support further [system instance](#system-instance) grouping concepts, such as accounts etc.
 - If it needs to reflect system-instance-aware information it MUST be system-instance-aware itself.
-- In the ORD Discovery API for accessing `system-instance` perspective information, the aggregator MUST implement a fallback to the static perspective.
-  - Concretely: If an ORD Provider describes an ORD resource only via perspective: `system-version` and not via `system-instance`, the aggregator still needs to return the static ORD resource description, even when the request was to learn about the state of a specific system instance. The reason is that the ORD Discovery consumer should not need to understand whether the information is currently static or system-instance-aware. Consumers should also not have to consult two APIs and ask for both the static and dynamic perspective and be forced to merge both together.
-  - See chapter on [perspectives](#perspectives).
+- In the ORD Discovery API for accessing `system-instance` perspective information, the aggregator MUST determine whether a `system-instance` perspective is published for the tenant before filtering for an ORD ID.
+  - When a complete `system-instance` perspective is published, it replaces the effective static view and an omitted resource MUST NOT be inherited from static metadata.
+  - If the `system-instance` perspective omits the requested ORD ID, the resource is not available on that tenant.
+  - Only when no `system-instance` perspective is published may the aggregator fall back to the effective static view.
+  - The aggregator performs this resolution so consumers do not have to query and compose perspectives themselves.
+- See chapter on [perspectives](#perspectives) and the [perspectives concept page](./concepts/perspectives.md) for details.
 - It SHOULD support the proposed optimizations for the transport modes, e.g. make use of `perspectives` (replaces deprecated `systemInstanceAware`), `lastUpdate` properties and support the proposed HTTP cache mechanisms. This has the potential to significantly reduce overall TCO.
-
-![ORD Aggregator Role](/img/ord-role-aggregator.svg "ORD Aggregator Role")
 
 ### ORD Consumer
 
@@ -124,8 +118,6 @@ An ORD consumer that receives information with a `visibility` of `private` or `i
 The ORD consumer MUST ensure that private and internal information is not exposed to consumers without the corresponding permissions.
 If the ORD consumer only needs public information, it SHOULD only request those from the ORD aggregator in the first place.
 
-![ORD Consumer Role](/img/ord-role-consumer.svg "ORD Consumer Role")
-
 ## ORD Transport Modes
 
 The specification makes a distinction between how [ORD information](#ord-information) is expressed (say, as an [ORD document](#ord-document)) and how it is transported.
@@ -138,6 +130,8 @@ If the ORD information is [system-instance-aware](#system-instance-aware), the i
 In pull transport mode, [ORD information](#ord-information) is made available through a simple REST API that exposes [ORD documents](#ord-document) via `GET` endpoints.
 
 This is implemented by providing an [ORD Provider API](#ord-provider-api).
+
+<DiscoveryFlowDiagram />
 
 ##### Pull Transport - Pros
 
@@ -154,31 +148,7 @@ This is implemented by providing an [ORD Provider API](#ord-provider-api).
 
 ##### Pull Transport Sequence Diagram
 
-```mermaid
-sequenceDiagram
-    participant Aggregator as ORD Aggregator
-    participant Provider as ORD Provider
-    participant Landscape as System Landscape
-
-    Provider->>Landscape: Register system instance
-    Aggregator->>Landscape: Discover system instances
-    Landscape-->>Aggregator:
-
-    loop once per discovered system instance
-        Aggregator->>Provider: Request ORD configuration
-        Provider-->>Aggregator:
-
-        loop once per ORD document
-            Aggregator->>Provider: Request ORD document (using an access strategy)
-            Provider-->>Aggregator:
-
-            loop once per resource definition
-                Aggregator->>Provider: Request resource definition file
-                Provider-->>Aggregator:
-            end
-        end
-    end
-```
+<PullSequenceDiagram />
 
 ### Other Modes of Transport
 
@@ -187,28 +157,24 @@ They are only listed here to outline potential modes that we anticipate.
 
 #### Import Transport
 
-Manual import of the [ORD document](#ord-document) as a JSON file into an interested system or tool (offline mode):
+Import transport transfers ORD metadata as a set of files into an interested system or tool (offline mode).
+The file set can be a repository or directory tree, a ZIP archive, or another file bundle containing one or more [ORD documents](#ord-document) and their referenced metadata files.
+Document-relative URL references resolve as relative file paths within the transferred file set, following the [Relative URL Resolution](#relative-url-resolution) rules.
 
 - The system instances do not need to know each other or be integrated in any way
-- The ORD document alone is sufficient for this type of consumption
-- All URLs in the document MUST be resolvable (e.g. through `baseUrl` or full URLs)
+- The transferred file set contains the metadata needed for this type of consumption
+- All URLs in each ORD document MUST be resolvable, for example as document-relative file paths, through the document root `baseUrl`, through `describedSystemInstance.baseUrl`, or as full absolute URLs
 
 #### Push Transport
 
-> 🚧 The specification currently does not cover this mode.
+> 🚧 Push transport is not part of the released specification.
+> [PR #187](https://github.com/open-resource-discovery/specification/pull/187) is the current proposal to add it.
 
 The Document can be pushed to the interested ORD aggregator, e.g. via a webhook, a known HTTP POST endpoint, or via file upload.
 
 - Every system instance needs to know where the ORD documents need to be pushed to.
 - An ORD aggregator might provide a dedicated HTTP POST endpoint for this.
 - Changes can be pushed faster and more efficiently compared to the [pull transport](#pull-transport).
-- The specification currently does not cover this mode.
-
-#### Event-Driven Transport
-
-> 🚧 The specification currently does not cover this mode.
-
-Event-driven transport uses a publish/subscribe or a distributed log pattern.
 
 ## ORD Parts
 
@@ -228,7 +194,7 @@ The ORD document MUST be a valid [JSON](https://www.json.org/json-en.html) docum
 It MUST NOT exceed 2MB in size to ensure efficient transport and processing.
 If content exceeds this limit, split the information into multiple ORD documents.
 
-The interfaces are described in [ORD document interface](./interfaces/Document.md), including [examples](./interfaces/Document.md#examples).
+The interfaces are described in [ORD document interface](./interfaces/Document.md), including [examples](spec-v1/examples/).
 
 An ORD document MUST be compliant with the following [JSON Schema](https://json-schema.org/) definition: [Document.schema.json](https://open-resource-discovery.org/spec-v1/interfaces/Document.schema.json).
 
@@ -237,7 +203,7 @@ It is therefore RECOMMENDED to use American English for human-readable titles an
 
 #### ORD Document Data Model (Simplified)
 
-![High-Level ORD Entities (simplified)](/img/ord-high-level-data-model.drawio.svg "High-Level ORD Entities (simplified)")
+<DataModelDiagram />
 
 #### Considerations on the ORD Content
 
@@ -245,9 +211,8 @@ The ORD documents MUST describe the current state of a concrete, running [system
 
 All resources that are described within one document MUST describe the same system instance.
 
-The described information MUST not be duplicated within or across ORD documents.
-If some information like Package or Consumption Bundle is needed across multiple documents they can either be put in one of the documents or be moved to a separate document for shared information.
-This also applies across ORD Providers, which is ensured through the correct use of namespaces and namespace ownerships.
+An ORD ID MUST NOT be described more than once within or across ORD documents that belong to the same [perspective](./concepts/perspectives.md#identifying-a-perspective), including documents exposed by different ORD Providers.
+See [Shared Taxonomy, Resources and Contracts](./concepts/shared-resources.md) for content reused across perspectives or systems.
 
 The [validation rules](#validation-rules) MUST be considered.
 
@@ -262,11 +227,11 @@ For example, a configuration could explicitly disable an API. In this case, the 
 Some systems are even extensible in a way that customers can add new APIs or alter existing APIs at run-time.
 Those changes MUST be documented via ORD.
 Please note that some changes only affect the referenced [resource definitions](#resource-definition) and not the ORD document itself.
-However, the change in the resource definition MUST be indicated through a version increment (see [Version and Lifecycle](#version-and-lifecycle)).
+However, the change in the resource definition MUST be indicated through a version increment (see [Versioning and Lifecycle](./concepts/versioning-and-lifecycle.md)).
 
 #### Considerations on the Granularity of ORD Documents
 
-- MUST be split if multiple [system namespaces](#system-namespace) or even system instances are described.
+- MUST be split if multiple [system namespaces](./concepts/identifiers.md#system-namespace) or even system instances are described.
   At least one ORD document MUST be created for each, as the ORD document is scoped to describe a specific system type (static) or instance (dynamic).
 - MUST be split if different [perspectives](#perspectives) are described, as one document can only describe one perspective.
 - MUST be split when they become too big in size (MUST not exceed 2 MB).
@@ -283,7 +248,7 @@ Which attributes support information reuse and how it works is described in the 
 ##### Document Level Inheritance
 
 Some ORD information is described on the document root level and applies to all information that the ORD Document contains.
-In some cases (like `policyLevel`), it is also possible to override the values locally.
+In some cases (like `policyLevels`), it is also possible to override the values locally.
 
 ##### Package Level Inheritance
 
@@ -305,6 +270,79 @@ Additional information or categorization can be added through the generic `Label
 If such custom values or labels are relied upon by more than one application or team, they SHOULD be standardized through ORD.
 Please [create an issue](https://github.com/open-resource-discovery/specification/issues) to request this.
 
+#### Relative URL Resolution
+
+ORD documents may contain both absolute and relative URLs.
+ORD aggregators MUST resolve all relative URLs to absolute URLs before exposing them to ORD consumers.
+
+##### URL Reference Types
+
+ORD recognizes three types of URL references:
+
+| Pattern | Type | Resolved against |
+|---|---|---|
+| `https://example.com/path` | Absolute URL | Used as-is — no resolution needed |
+| `/path/file.json` | Base-URL-relative (leading slash) | The applicable **base URL** (see below) |
+| `./path/file.json`, `../path/file.json`, `path/file.json` | Document-relative | The URL/location of the **current document** |
+
+**Base-URL-relative URLs** (leading slash) are resolved by appending the reference path to the applicable base URL: `baseUrl + "/" + ref_path_without_leading_slash`.
+For example, if `baseUrl` is `https://provider.com/api/v1`, then `/metadata/schema.json` resolves to `https://provider.com/api/v1/metadata/schema.json`.
+
+If no base URL is known through any other means, it is derived from the [ORD configuration endpoint](#ord-configuration-endpoint) URL by stripping the `/.well-known/open-resource-discovery` suffix — consistent with how the ORD Configuration's implicit `baseUrl` is defined. For example, if the config endpoint is `https://provider.com/api/v1/.well-known/open-resource-discovery`, the derived base URL is `https://provider.com/api/v1`.
+
+**Document-relative URLs** (with `./`, `../`, or bare path without leading slash) are resolved per [RFC 3986 Section 5](https://datatracker.ietf.org/doc/html/rfc3986#section-5) against the URL from which the current document was retrieved.
+For example, if a document was fetched from `https://provider.com/ord/v1/documents/apis.json`, then `./schemas.json` resolves to `https://provider.com/ord/v1/documents/schemas.json`.
+This pattern is particularly useful for static ORD providers serving files from a file system or git repository, where relative references remain valid regardless of where the directory tree is hosted.
+
+> **Note:** Per RFC 3986, `path/file.json` (no leading slash, no dot prefix) is equivalent to `./path/file.json` — both are document-relative.
+
+##### Base URL for Base-URL-Relative URLs
+
+The base URL used for resolving base-URL-relative URLs (leading slash) depends on **what** the URL references, because two different systems may be involved:
+
+| URL type | Resolved against | Declared via |
+|---|---|---|
+| **Metadata files**: `resourceDefinitions[].url`, `overlays[].definitions[].url`, `File.url`, `APIEventResourceLink.url`, `DataProductLink.url` | Provider base URL | Document root `baseUrl` |
+| **Entry points**: `entryPoints[]` | Described system base URL | `describedSystemInstance.baseUrl` |
+
+This distinction matters when the ORD provider and the described system differ (e.g., a central aggregator describing multiple systems on its behalf).
+In the common case where the provider *is* the described system, both base URLs are identical and the distinction has no practical effect.
+
+##### Provider Base URL (metadata files)
+
+Metadata files such as resource definitions and document links are physically hosted by the **ORD provider** — the system that serves the ORD document.
+Their base-URL-relative URLs are resolved against the provider base URL using the following order (applied by ORD aggregators):
+
+1. **Document root `baseUrl`** — takes precedence when explicitly set in the document.
+2. **Fetch context URL** (pull scenarios only) — the URL the ORD document was fetched from.
+3. **`describedSystemInstance.baseUrl`** — backward-compatibility fallback for documents predating version 1.15 that do not set the document root `baseUrl`. In the common case where provider and described system are the same, this yields the same result.
+4. **ORD configuration endpoint URL** — if the aggregator knows the provider's `/.well-known/open-resource-discovery` endpoint, the base URL is derived by stripping that suffix. This ensures consistent fallback behavior with how `Configuration.baseUrl` is implicitly computed when omitted.
+
+##### Described System Base URL (entry points)
+
+Entry points are runtime endpoints on the **described system** — the system being documented.
+Their base-URL-relative URLs are resolved against the described system base URL:
+
+1. **Aggregator-authoritative URL** — ORD aggregators that hold authoritative knowledge of the described system's base URL (e.g., from landscape configuration or service discovery) MAY prefer that over the document-provided value. This is an aggregator decision, appropriate when the aggregator has more reliable or up-to-date information than the provider.
+2. **`describedSystemInstance.baseUrl`** — the value declared in the document.
+
+> **The asymmetry is intentional.** Aggregators commonly have landscape authority over the systems they describe (rule 1 above), but not over the system that merely *serves* ORD documents. For the described system, deferring to the aggregator's landscape knowledge is appropriate; for the provider, the document is the authoritative source, especially in push scenarios where no fetch context exists.
+
+##### Resolution Examples
+
+Given:
+- Document root `baseUrl`: `https://provider.com/api/v1`
+- `describedSystemInstance.baseUrl`: `https://system.com`
+- Document fetched from: `https://provider.com/api/v1/ord/documents/apis.json`
+
+| Reference in document | Context | Resolves to |
+|---|---|---|
+| `https://cdn.example.com/schema.json` | Any | `https://cdn.example.com/schema.json` |
+| `/metadata/schema.json` | Metadata file | `https://provider.com/api/v1/metadata/schema.json` |
+| `/v1/orders` | Entry point | `https://system.com/v1/orders` |
+| `./related/events.json` | Any | `https://provider.com/api/v1/ord/documents/related/events.json` |
+| `../shared/types.json` | Any | `https://provider.com/api/v1/ord/shared/types.json` |
+
 ### ORD Provider API
 
 This section details how an [ORD Provider](#ord-provider) exposes one or multiple [ORD documents](#ord-document) for the [pull transport mode](#pull-transport).
@@ -324,6 +362,7 @@ The motivation behind the ORD configuration endpoint is to:
 - Define where and how the ORD information can be accessed
   - Which transport mode is available (URLs to ORD document(s) indicate the [pull transport mode](#pull-transport))
   - Which [access strategies](../spec-extensions/access-strategies/index.mdx) are available
+- Discover Overlay Resources through the referenced ORD Documents' `overlays` arrays (see [ORD Overlay](./interfaces/OrdOverlay.md))
 
 The idea behind the configuration endpoint is inspired by the [well-known URI](https://datatracker.ietf.org/doc/html/rfc8615) discovery mechanism.
 
@@ -341,7 +380,7 @@ The response MUST be a valid UTF-8 encoded [JSON](https://www.json.org/json-en.h
 
 - The response MUST not contain any sensitive information or leak tenant-specific information.
 - It MUST be compliant with the following [JSON Schema](https://json-schema.org/) definition: [Configuration.schema.json](https://open-resource-discovery.org/spec-v1/interfaces/Configuration.schema.json).
-- Please refer to the [interface documentation](./interfaces/Configuration.md) for more details and [examples](./interfaces/Configuration.md#complete-examples).
+- Please refer to the [interface documentation](./interfaces/Configuration.md) for more details.
 
 All of the [common REST characteristics](#common-rest-characteristics) MUST be met.
 The rules on [ORD Provider Cache Handling](#ord-provider-cache-handling) apply.
@@ -378,7 +417,7 @@ For more details, please see the [considerations on the ORD content](#considerat
 
 The rules for [ORD Provider Cache Handling](#ord-provider-cache-handling) apply.
 
-###### `select` Parameter
+###### Select Parameter
 
 The ORD Provider API MAY implement an optional `?select` HTTP query parameter, that the ORD Aggregator can pass to reduce the result set of the ORD Config and ORD Documents requests / aggregation run.
 
@@ -415,6 +454,32 @@ The response contains the requested resource and MAY include related ORD informa
 
 ORD does not aim to replace these standards. Instead, it discovers and transports them alongside shared metadata. The ORD layer adds common properties (like `version`, `visibility`, `releaseStatus`), [taxonomy](#ord-taxonomy) (via `Package`, `Product`, etc.), and relationships between resources.
 
+##### One resource, one definition set
+
+Every ORD resource that carries machine-readable definitions (API Resource, Event Resource, Capability, Entity Type, Agent) describes exactly one logical resource.
+Its definitions list (`resourceDefinitions`, or `definitions` on Capability, Entity Type, and Agent) is NOT a bundling mechanism: multiple distinct resources (different feature areas, endpoint groups, or lifecycles) MUST each be modelled as their own ORD resource, so ORD-level properties like `version`, `visibility`, `releaseStatus`, ownership, and taxonomy stay meaningful.
+
+[Agent definitions](./concepts/ai-agents-and-protocols.md#agent-definitions) describe protocol-independent aspects of the same Agent, such as business KPIs and test cases.
+A2A Agent Cards describe the exposed interaction API and belong to the API Resource's `resourceDefinitions`.
+
+Within a single resource, the list MAY still hold several entries, but they must all describe the same underlying resource. Additional entries beyond the default exist to carry complementary artifacts (overlays, AI-enriched variants, agent-security-permissions views, …) and, where supported, are distinguished via the `purpose` property.
+
+The entry *without* a `purpose` is the primary / default definition, and there SHOULD be exactly one per `(type, visibility)` combination. Consumers that don't explicitly ask for a specific `purpose` MUST fall back to the default entry with the highest `visibility` they are entitled to see. Values under the `ord:` namespace are reserved for the ORD specification; custom purposes MUST use their own namespace prefix.
+
+New overlay publications SHOULD use standalone [Overlay Resources](./interfaces/Document.md#overlay) in an ORD Document's `overlays` array, with patch files referenced through `definitions`.
+Attaching `ord:overlay:v1` or `oas-overlay-v1` files as API or Event resource definitions is deprecated; existing publications remain valid and supported.
+This deprecation changes the recommended publication model; the ORD Overlay file format and its optional metadata remain unchanged.
+For publication guidance and existing attached examples, see [ORD Overlay](./interfaces/OrdOverlay.md#publishing).
+
+An Overlay Resource in an ORD Document MUST provide exactly one `targets` entry identifying the input definition by ORD ID, definition type, media type, explicit effective visibility (including inheritance from its resource), and optional purpose.
+Omitting the input purpose selects the primary definition without a purpose, not every purpose.
+Consumers MUST resolve exactly one input definition and report an error for zero or multiple matches.
+If the overlay file also declares target metadata, it MUST identify the same input.
+
+The Overlay Resource's `visibility` governs access to the overlay and the merged output, subject to a `definitions[].visibility` override.
+Output `purpose` belongs on the Overlay Resource; different output purposes require separate Overlay Resources.
+For field details, see [Overlay Resource](./interfaces/Document.md#overlay) and [Overlay Resource Target](./interfaces/Document.md#overlay-resource-target).
+
 For details on how resource definitions are referenced, see the `resourceDefinitions` property on [API Resource](./interfaces/Document.md#api-resource) and [Event Resource](./interfaces/Document.md#event-resource) in the interface documentation.
 When consumed via an [ORD aggregator](#ord-aggregator), the aggregator may [host the resource definitions](#hosting-resource-definitions) for easier access.
 
@@ -434,23 +499,35 @@ The most important rules are:
 
 ##### ORD Provider Cache Handling
 
-The GET endpoints MUST provide a [`Cache-Control`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control) HTTP header defining the caching behavior.
-It is RECOMMENDED to also provide an [`ETag`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/ETag) HTTP header with the corresponding [`304`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/304) (Not Modified) response behavior.
+ORD providers SHOULD use the HTTP caching and conditional request mechanisms defined by [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html) and [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-conditional-requests).
+They SHOULD provide a [`Cache-Control`](https://www.rfc-editor.org/rfc/rfc9111.html#name-cache-control) header and an HTTP validator such as [`ETag`](https://www.rfc-editor.org/rfc/rfc9110.html#name-etag) when caching or revalidation is useful.
+When ORD metadata may be stored but must be revalidated before reuse, providers SHOULD use `Cache-Control: no-cache` together with an HTTP validator such as an ETag.
 
-If an ORD resource, or any of its referenced resource definitions, has changed, the `version` of the affected resource MUST be updated/incremented.
-The `ETag` header value on the document REST response will implicitly be updated as a consequence.
+If a response depends on the user, system instance / tenant, or other request context, the provider MUST prevent a shared cache from reusing it in a different context.
+The provider can prohibit shared storage, for example with `Cache-Control: private`, or deliberately allow it by following the authenticated-response and [`Vary`](https://www.rfc-editor.org/rfc/rfc9111.html#name-calculating-cache-keys-with) requirements of RFC 9111.
+In the latter case, `Vary` MUST list every request header that selects the representation.
+If the selection context cannot be represented completely in the shared cache key, the provider MUST prohibit shared caching for that response.
+`Vary: *` indicates that a stored response cannot be reused for a subsequent request.
+
+When an ORD resource or any of its referenced resource definitions changes, either the `version` or the `lastUpdate` of the affected resource MUST be updated to let the ORD aggregator know that the resource definitions need to be re-fetched (see [Versioning](./concepts/versioning-and-lifecycle.md#versioning)).
+HTTP validators apply to the complete selected representation and are independent of these ORD-level change signals.
 
 ##### ORD Consumer Cache Handling
 
 An arbitrary [ORD consumer](#ord-consumer) MAY implement the following cache handling rules to optimize frequent access.
-An [ORD aggregator](#ord-aggregator) MUST implement the cache handling rules in order to reduce unnecessary load on the ORD providers.
+An [ORD aggregator](#ord-aggregator) SHOULD implement the cache handling rules in order to reduce unnecessary load on the ORD providers.
 
-The `Cache-Control` and `ETag` headers (as described in [ORD Provider Cache Handling](#ord-provider-cache-handling)) MUST be respected and correctly implemented from the client's side.
+If a provider supplies HTTP caching metadata or validators, the consumer SHOULD process them according to RFC 9110 and RFC 9111.
 
-Referenced definition files MUST only be fetched if they have not been retrieved yet or the `version` has been incremented since the last retrieval.
+When determining whether a resource changed, the aggregator SHOULD compare every available change signal, including both `version` and `lastUpdate`.
+Referenced definition files MUST be fetched or revalidated if they have not been retrieved yet or if either signal changed since the last retrieval.
+The aggregator MAY skip reprocessing and refetching only when none of the available signals changed, but MAY revalidate a definition independently at any time.
 
-ORD documents and ORD resources that have been marked as [system-instance-aware](#system-instance-aware) MUST each be fetched per tenant.
-If they are [system-instance-unaware](#system-instance-unaware) they SHOULD only be fetched once per system.
+Documents and resources published through a `system-instance` perspective MUST be fetched and cached separately for each system instance / tenant.
+Documents and resources from static perspectives SHOULD be fetched once per applicable system type or system version scope, while `system-independent` information SHOULD be fetched once globally.
+
+For its own metadata cache, an aggregator MUST scope entries by the document or resource identity, the authoritative perspective scope, and every part of the request context that selects the representation.
+For its HTTP cache, it MUST also honor `Vary`; a response with `Vary: *` cannot satisfy a subsequent request.
 
 ### ORD Aggregation
 
@@ -463,49 +540,22 @@ This section covers the aggregation rules and validations for [ORD aggregators](
 One of the responsibilities of an [ORD aggregator](#ord-aggregator) is to combine the ORD information from multiple system instances.
 When information from many different system instances comes together, some situations may arise that need to be resolved through clearly defined rules.
 
-##### Merging ORD information
+##### ORD ID Uniqueness and Aggregation
 
-This section outlines the rules of how ORD information is merged and - if conflicts arise - how they are resolved.
+The document [perspective](./concepts/perspectives.md) applies to every ORD entry, regardless of whether the entry is an ORD resource or taxonomy.
+ORD documents [belong to the same perspective](./concepts/perspectives.md#identifying-a-perspective) according to their `perspective` value and the system type, exact system version, or system instance that they describe.
 
-First, the distinction between [ORD taxonomy](#ord-taxonomy) and [ORD resource](#ord-resource) information must be understood.
+Within the same perspective, an ORD ID MUST be described at most once across all ORD Documents and ORD Providers.
+A duplicate is a validation error and MUST NOT be resolved by combining properties or selecting a description based on its resource version, publication time or retrieval time.
+If the descriptions are equivalent, an aggregator MAY retain one as a recovery step, but it MUST still report the duplicate.
 
-ORD taxonomy is independent of specific <a href="#product">products</a> or <a href="#system-type">system types</a>. In contrast, [ORD resources](#ord-resource) may be either [system-instance-aware](#system-instance-aware) (varying per instance) or [system-instance-unaware](#system-instance-unaware) (static across instances).
-
-###### Merging ORD Taxonomy
-
-This applies currently to the `Package` and `Product` [ORD taxonomy](#ord-taxonomy) interfaces.
-
-The information is [system-instance-unaware](#system-instance-unaware) and therefore MUST not be stored for each [system instance](#system-instance).
-If multiple systems/system instances describe the same ORD taxonomy instance, the following merging rules MUST be followed:
-
-- Instances with the same [ORD ID](#ord-id) are considered to be the same and MUST be merged.
-- If there is a conflict, the instance with the higher `version` according to the [Semantic Versioning](https://semver.org/) rules takes precedence.
-- If both instances have the same version but different content, the most recent information takes precedence.
-  This case SHOULD be avoided and the aggregator MUST indicate this problem as part of the [validation rules](#validation-rules).
-- If a breaking change was introduced to a taxonomy entity (e.g. the meaning changed), a new major version of it MUST be introduced.
-  See [Versioning and Lifecycle](#version-and-lifecycle).
-
-###### Merging ORD Resources
-
-This applies currently to the `APIResource` and `EventResource` [ORD resource](#ord-resource) interfaces.
-
-The information MAY be [system-instance-aware](#system-instance-aware).
-Therefore, the information MUST be retrieved and stored for each [system instance](#system-instance) individually.
-In this case, an ORD resource with the same [ORD ID](#ord-id) will exist exactly once for each system instance.
-Therefore, the ORD ID MUST be further qualified by a system instance ID when stored by the aggregator.
-If a [system landscape](#system-landscape) view needs to be supported, the information about the landscape assignment/zone information MUST be enriched and considered by the aggregator.
-
-If the same system instances describe the same ORD resource, the following merging rules MUST be followed:
-
-- Instances with the same ORD ID from the same system instance are considered to be the same and MUST be merged.
-- Instances with the same ORD ID from different system instances MUST not be merged.
-  If the aggregator knows for sure that the information is [system-instance-unaware](#system-instance-unaware) it MAY only retrieve and store some of the information once for optimization purposes.
-  However, the aggregator MUST store the information about which system instances (system instance IDs) the resource is available on.
-- If there is a conflict, the instance with the higher `version` according to [Semantic Versioning](https://semver.org/) rules takes precedence.
-- If both instances have the same version but different content, the most recent information takes precedence.
-  This case SHOULD be avoided and the aggregator MUST indicate this problem as part of the [validation rules](#validation-rules).
-- If a breaking change was introduced to an ORD resource, a new major version of it MUST be introduced.
-  See [Versioning and Lifecycle](#version-and-lifecycle).
+The same ORD ID appearing in different perspectives is not a duplicate.
+Complete descriptions in different perspectives MAY differ.
+The aggregator MUST preserve each complete description as part of its perspective and MUST NOT combine properties from different perspectives.
+For system-scoped perspectives, the selection of an effective description follows the [perspective resolution](./concepts/perspectives.md#how-perspectives-relate-to-each-other) rules and replaces complete descriptions without merging their properties.
+This specification does not mandate a physical storage model.
+An aggregator MAY normalize information internally only if it preserves every perspective and complete description.
+For modeling taxonomy or resources that are shared or reused across systems, see [Shared Taxonomy, Resources and Contracts](./concepts/shared-resources.md).
 
 ##### Content Enrichment and Preservation
 
@@ -521,17 +571,13 @@ The following rules need to be implemented by ORD aggregators:
   - This ensures that consumers can rely on `lastUpdate` to be always available and to understand if a change happened, even if the ORD Provider did not update it at the source
   - Ideally this situation doesn't happen and the ORD Providers update `lastUpdate`. Then the date can also better reflect the time when the change happened, not when it was detected.
 - The aggregator MUST apply all defined inheritances from root document properties to all the ORD information that it contains.
-  - `policyLevel` (and the corresponding `customPolicyLevel`) MUST be inherited to the resource / Package level, with the latter taking precedence.
+  - `policyLevels` MUST be inherited to the resource / Package level, with the latter taking precedence.
 - The aggregator MUST apply all defined inheritances from `Package` properties to all the ORD resources that it contains.
   - `vendor`, `partOfProducts`, `tags`, `countries`, `industry`, and `lineOfBusiness` MUST be merged without duplicates.
-  - `labels` MUST be merged without duplicated values.
-    - Values of the same label key will be merged.
-    - Duplicate values of the same label key will be removed.
+- Labels apply only to the ORD object on which they are published. The aggregator MUST NOT inherit `labels` from a `Package` to the resources it contains.
 - The aggregator MUST rewrite all URLs for [hosted resource definitions](#hosting-resource-definitions) to point to their own hosted URLs.
-- The aggregator MUST convert all relative URLs to absolute URLs
-  - Relative URLs MUST be rewritten according to the detected [base URL](#base-url) of the described system instance.
-    - The base URL MUST be made known to the aggregator, either via context (e.g. service discovery or trust context) or by explicitly describing it in the ORD document via `describedSystemInstance`.`baseUrl`.
-    - When both bits of information are available and differ, the aggregator MAY decide to give precedence to the context information.
+- The aggregator MUST convert all relative URLs to absolute URLs.
+  See [Relative URL Resolution](#relative-url-resolution) for the full resolution rules, including the ordering for provider base URL and described system base URL.
 - The information on the [described system instance](#described-system-instance) SHOULD be added if it is missing.
   - If system instance information is missing, the aggregator SHOULD obtain and enrich the ORD information, for example, via service discovery or trust context.
   - If the ORD aggregator has additional information on a system instance that is not standardized through the ORD interfaces, they MAY be added and exposed through the ORD Discovery API.
@@ -565,9 +611,8 @@ The following validation rules apply specifically for ORD aggregators:
 - References SHOULD be checked to not be broken, but MAY be temporally allowed to be "dangling".
   This happens if the [ORD ID](#ord-id) points to an ORD resource or ORD taxonomy that is not (yet) known to the ORD aggregator.
   - As resources can be added or removed later, this SHOULD be continually checked. For example, one reference could point to an ORD resource that has been removed lately. Now the reference that was valid when it was created, becomes invalid and the relevant ORD Provider(s) SHOULD be notified.
-- The same ORD information or resource (identical ORD ID) MUST NOT be described multiple times.
-  Please be aware that this could happen within an ORD Document, within the same ORD Provider on different ORD Documents or even across different ORD Providers.
-  For migration transitions this rule MAY be violated temporarily.
+- Aggregators MUST enforce [ORD ID uniqueness within each perspective](#ord-id-uniqueness-and-aggregation).
+  During a migration, duplicates MAY be accepted temporarily but MUST still be reported as validation errors.
 
 ### ORD Discovery API
 
@@ -593,435 +638,88 @@ For a definition, please refer to the [terminology](#terminology) section.
 
 > This concept deprecates the use of `systemInstanceAware`
 
+<PerspectivesDiagram />
+
 There is a `perspective` attribute, which allows setting the following values:
 
-- `system-type`: The <a href="#static-perspective">static perspective</a> that is version independent (`"perspective": "system-type"`). This perspective describes the latest version or version agnostic state of a <a href="#system-type">system type</a>. Use this when the system is not versioned (continuous delivery) or resources are not tied to a specific system version.
+- `system-type`: The <a href="#static-perspective">static perspective</a> that is version independent (`"perspective": "system-type"`). This perspective describes the current, version-agnostic state of a <a href="#system-type">system type</a>. Use this when the system is not versioned (continuous delivery) or resources are not tied to a specific system version. Exclusively publishing a `system-type` perspective is adequate when treating every system instance as running the latest effective static view.
 - `system-version`: The <a href="#static-perspective">static perspective</a> on the granularity of <a href="#system-version">system versions</a> (`"perspective": "system-version"`) for <a href="#system-instance-unaware">system-instance-unaware</a> information (usually known at deploy-time).
 - `system-instance`: The <a href="#dynamic-perspective">dynamic perspective</a> on the granularity of <a href="#system-instance">system-instances</a> (`"perspective": "system-instance"`), for <a href="#system-instance-aware">system-instance-aware</a> information (only known at run-time).
 - `system-independent`: Describes content that is independent of system versions or system instances and can be shared across multiple systems.
 
 ### Correct Use of Perspectives
 
-- Systems, which only have static metadata (system-instance-unaware) SHOULD choose either:
-  - The `system-type` perspective if the system is not versioned (continuous delivery) or resources do not relate to a specific system version
-  - The `system-version` perspective if the system has explicit versions
-  - If this is categorized correctly, the ORD aggregators do not have to aggregate static, identical metadata per tenant.
-  - In this case the same static metadata will be used to describe all system instances of the same version (or for `system-type`, all systems regardless of version)
-- Systems, which have dynamic metadata MUST use the `system-instance` perspective.
-  - They SHOULD also provide a complete static perspective (`system-type` or `system-version`) if possible, as static metadata is equally useful.
-- If both perspectives are provided, each MUST be described completely, until we introduce a more optimized `system-instance-delta` perspective.
+- Static ORD documents (`system-type` and `system-version`) MUST NOT contain tenant context or tenant-specific customizations.
+- An ORD provider that describes a system SHOULD publish static metadata using `system-type`, `system-version`, or both.
+- Providers SHOULD publish version-independent metadata through `system-type` and metadata that differs between versions through `system-version`.
+- Providers MUST use distinct `system-version` values when multiple versions of the same application are deployed at the same time in one environment tier, such as production.
+- A continuously delivered system MAY publish all static metadata through `system-type` when treating every system instance as running the latest effective static view is sufficient.
+- Alternatively, a continuously delivered system MAY publish all static metadata through `system-version` with a fixed `describedSystemVersion.version`.
+  When using the fixed-version approach, the version MUST remain unchanged so each release replaces the previously published `system-version` perspective.
+- A system type MAY publish both static perspectives.
+- Each ORD ID published in a static perspective MUST have a complete representation.
+- The effective static view MUST look up an ORD ID in the applicable `system-version` layer first and then in `system-type`.
+  If both layers contain the ORD ID, the complete `system-version` representation takes precedence and its properties MUST NOT be merged with the `system-type` representation.
+- Systems, which have dynamic metadata MUST use a complete `system-instance` perspective.
+  - They SHOULD also provide at least one applicable static perspective.
+  - The static and dynamic perspectives MAY be provided through different technical implementations, for example a static ORD Provider or publishing pipeline for the static perspective and an application-native ORD Provider API for the `system-instance` perspective.
+    In this case, both perspectives MUST use the same ORD IDs for the same logical resources, and any differences MUST reflect perspective-specific state.
+- Whether a complete `system-instance` perspective is published MUST be determined independently for each tenant.
+- A published `system-instance` perspective fully describes that tenant and MUST NOT inherit resources from static perspectives.
+  Only when no `system-instance` perspective is published may an aggregator fall back to the effective static view.
 - Content that is independent of systems (like Taxonomies, Products, Vendors) SHOULD use the `system-independent` perspective.
+  A `system-independent` document MUST NOT contain system or tenant context or system-specific or tenant-specific customizations.
+  It is outside the system-scoped fallback chain.
+
+For a static request, an aggregator MUST first look up the ORD ID in the requested `system-version`, or in the greatest published stable `system-version` when no version was requested.
+If a specifically requested `system-version` perspective has not been published, the aggregator MUST report that the requested system version does not exist.
+It MUST NOT continue to `system-type` or substitute another system version in this case.
+If the requested version exists but the ORD ID is absent from its layer, the aggregator MUST look it up in `system-type`.
+When no version was requested and no stable `system-version` layer has been published, the aggregator MUST also look up the ORD ID in `system-type`.
+The aggregator MUST select one complete representation and MUST NOT merge properties across the two layers.
+Automatic latest selection MUST exclude Semantic Versioning prereleases.
+A prerelease system version may be selected for an exact-version lookup, including when it is the known version of a tenant.
+When resolving a static fallback for a tenant with a known system version, the aggregator MUST select that exact `system-version` perspective.
+If it has not been published, the aggregator MUST report that the system version does not exist and MUST NOT continue to `system-type` or substitute another system version.
+
+> ⏩ For how aggregators resolve static perspective requests (e.g. which data to return when no version is specified), see the [static perspective resolution](./concepts/perspectives.md#static-perspective-resolution) algorithm on the perspectives concept page.
 
 ## ID Concepts
 
+ORD uses namespaces, ORD IDs, Correlation IDs, Concept IDs, and Specification IDs for distinct identity and reference purposes.
+The complete normative construction and usage rules are defined on the [Identifiers](./concepts/identifiers.md) detail page.
+
 ### Namespaces
 
-ORD makes use of namespaces to ensure we don't have ID collisions between multiple, potentially independent sources of information.
-
-Each namespace is responsible for ensuring uniqueness and consistency within itself, taking sub-namespaces and IDs attached to the namespace into consideration.
-Namespaces are hierarchical. The responsibility and ownership can either be delegated or centralized.
-How exactly this is ensured and governed is up to the namespace owners, but one possible solution is to maintain a namespace registry.
-
-At SAP, this is ensured via the SAP namespace-registry.
-
-A namespace may consist of multiple fragments, delimited by dots (`.`).
-
-For the formatting of the individual fragments of the namespaces, the following rules apply:
-
-- MUST only consist of lower case ASCII letters (`a-z`) and digits (`0-9`).
-- Dot (`.`) is reserved as delimiter and MUST only be used for separating fragments.
-- See [namespace constraints](#namespace-constraints)
-
-A complete namespace MUST match the following [regular expression](https://en.wikipedia.org/wiki/Regular_expression):
-
-```regex
-^[a-z0-9]+(?:[.][a-z0-9]+)*$
-```
-
-> ℹ ORD can already be used outside of the SAP context, but this requires to take care of namespaces.
-> It needs to be ensured that namespaces within the company are conflict free and follow the ORD namespace structure and constraints.
-
-#### Structure of Namespaces
-
-![Namespace Concept Overview](/img/namespace-concept.svg "Namespace Concept Overview")
-
-Namespaces MUST follow the below structure:
-
-```xml
-<vendorNamespace> := <vendorId>
-    <vendorId> := identifier for the vendor / organization.
-    `customer` is a reserved vendor ID for [customer content / systems](#customer-namespace).
-
-<systemNamespace> := <vendorNamespace>.<systemTypeId>
-    <systemTypeId> := identifier for the system type (service / application).
-
-<authorityNamespace> := <vendorNamespace>.<authorityId>
-    <authorityId> := identifier for the authority.
-```
-
-Optionally, sub-contexts can be defined as sub namespaces for system and authority namespaces:
-
-```xml
-<namespace> := <systemNamespace/authorityNamespace>[.<subContext>]
-    <subContext> := sub-context below application or authority namespace. May consist of multiple fragments.
-```
-
-#### Namespace Constraints
-
-- A namespace MUST be ensured to be conflict free.
-  This falls into the responsibility of the registered namespace owner and assumes a registry of some kind.
-- The total length of the `<systemNamespace>` or `<authorityNamespace>` MUST NOT exceed 32 characters
-- The total length of the overall `<namespace>` (incl. nested subcontext namespaces) MUST NOT exceed 36 characters
-- It is RECOMMENDED to keep namespaces as short as reasonable, as they become part of IDs which have their own length limitations.
-  Shorter namespaces leave more room for the overall IDs.
-
-#### Vendor Namespace
-
-A **vendor namespace** is a stable and globally unique identifier namespace that corresponds to a vendor / company.
-The vendor owns this top-level namespace and is responsible for governing this namespace and all the namespaces within it.
-
-A vendor namespace MUST be constructed according to the following rules:
-
-`<vendorNamespace>` := `<vendorId>`
-
-- `<vendorId>` is a registered ID of a vendor.
-  - MUST only consist of lower case ASCII letters (`a-z`) and digits (`0-9`).
-  - The organization using ORD MUST ensure that `<vendorId>` is uniquely registered, e.g. in a namespace registry.
-  - There is a special reserved vendor namespace `customer`:
-    - It can be used in extension scenarios, where the customer of an application (tenant owner) creates their own ORD resources.
-    - This avoids that customers need to register their own namespaces (which could still be done as an alternative).
-- MUST match Regexp: `^[a-z0-9]+$`
-
-**Examples**: For SAP, we chose and registered `sap`.
-
-> 🚧 There is currently no global namespace registry where we can ensure that there are no conflicts across different vendors.
-
-#### System Namespace
-
-An <dfn id="def-ord-system-namespace">system namespace</dfn> is a stable and globally unique identifier namespace that corresponds to an ORD <a href="#system-type">system type</a> (application or service type).
-
-The system type is the top-level technical, simplified view on an application or service.
-There can be hierarchical groupings of them to higher, logical concepts and also to divide them into multiple sub-components.
-Here we simplify on purpose and **treat the identity of an application / service type flatly, without hierarchy**.
-How this boundary is drawn depends on the technical decisions of the application / service.
-
-To model a more complex application or organizational structure, for instance containing multiple modules / components, further sub-fragments MAY be indicated via [sub-context namespaces](#sub-context-namespace).
-
-System namespaces are sub-namespaces of exactly one vendor namespace.
-
-An system namespace MUST be constructed according to the following rules:
-
-`<systemNamespace> := <vendorNamespace>.<systemTypeId>`
-
-- `<systemNamespace>` MUST be a valid [vendor namespace](#vendor-namespace)
-- `<systemTypeId>` is the identifier of the technical system type (of the application or service).
-  - MUST only consist of lower case ASCII letters (`a-z`) and digits (`0-9`).
-- MUST match Regexp: `^[a-z0-9]+(?:[.][a-z0-9]+){1}$`
-
-**Examples**: `sap.s4`, `sap.dsc`.
-
-#### Authority Namespace
-
-An <dfn id="def-authority-namespace">authority namespace</dfn> is a stable and globally unique identifier namespace that corresponds to an **organizational unit** responsible for cross-alignment and governance.
-Authority namespaces are relevant when contracts, interfaces or taxonomy are owned and defined on a level that spans across individual applications or services.
-
-An authority namespace MUST be constructed according to the following rules:
-
-`<authority>` := `<vendorNamespace>.<authorityIdentifier>`
-
-- `<vendorNamespace>` MUST be a valid [vendor namespace](#vendor-namespace)
-- `<authorityIdentifier>` is the identifier of the organizational unit.
-  - MUST only consist of lower case ASCII letters (`a-z`) and digits (`0-9`).
-- MUST match Regexp: `^[a-z0-9]+(?:[.][a-z0-9]+){1}$`
-
-**Examples**: `sap.odm`.
-
-#### Sub-Context Namespace
-
-A <dfn id="def-ord-sub-context-namespace">sub-context namespace</dfn> is a stable and globally unique identifier namespace that allows for further namespacing within an [system namespace](#system-namespace) or [authority namespace](#system-namespace).
-
-A sub-context can be motivated by ownership, ID uniqueness, domain or technical modularity concerns.
-
-- A Sub-Context MUST be directly below an application / service namespace or an authority namespace.
-- A Sub-Context MAY contain further sub-namespaces, e.g. `subcontext.subsubcontext`.
-- **The Sub-Context MUST NOT be interpreted as identity by services and consumers.**.
-
-A sub-context namespace MUST be constructed according to the following rules:
-
-`<subContextNamespace>` := `<systemNamespace|authorityNamespace>.<subContextName>`
-
-- `<systemNamespace|authorityNamespace>` MUST be a valid [system namespace](#system-namespace) or [authority namespace](#system-namespace).
-- `<subContextName>` is the identifier of the application / service.
-  - MUST only consist of lower case ASCII letters (`a-z`) and digits (`0-9`) (`^[a-z0-9]+$`).
-  - MAY include further sub-context namespaces, separated by `.`.
-- MUST match Regexp: `^[a-z0-9]+(?:[.][a-z0-9]+){2,}$`
-
-**Examples**: `sap.billing.sb`, `sap.s4.beh`, `sap.odm.finance.bank`.
-
-It is NOT RECOMMENDED to use sub-context namespaces for grouping purposes only, see [grouping and bundling](./concepts/grouping-and-bundling.md#namespaces).
-
-### Customer Namespace
-
-Some systems allow their customers / end-users to create their own resources (in-app extensions).
-In most cases these resources are local to the tenant, so we don't need to force the customer to register a namespace.
-
-To keep this situation simple, there is a reserved [vendor namespace](#vendor-namespace): `customer`.
-Everything within this namespace is owned by the customer, the owner of the tenant.
-In addition, there is one reserved authority namespace, specifically for customer in-app extensions: `customer.ext`.
-
-The limitation of using `customer.*` namespaces is that they are unique only within a tenant and once the resources are published and shared outside the local scope, the `customer` namespace will be insufficient.
+Namespaces establish collision-free ownership boundaries for ORD information.
+See the complete [namespace rules](./concepts/identifiers.md#namespaces).
 
 ### ORD ID
 
-An <dfn id="def-ord-id">ORD ID</dfn> is a stable and globally unique identifier (at design-time) for [ORD resources](#ord-resource) and [ORD taxonomies](#ord-taxonomy).
-
-It serves two purposes:
-
-- Use as an identifier for ORD information.
-- Refer to an ORD resources/taxonomy.
-
-The ORD ID is a globally unique identifier from a [system type](#system-type) perspective and is [system-instance-unaware](#system-instance-unaware).
-This means that the ORD ID will not include information about system instances (e.g. tenant IDs) and is therefore only unique at design-time.
-Therefore an ORD ID is not unique from a [system instance](#system-instance) perspective.
-The same resource (with the same ORD ID) can be exposed in different variations (e.g. customizations, extensions) by multiple system instances at run-time.
-
-To get a globally unique ID at run-time, a composite key is required.
-This can be achieved by either combining it with a system instance ID or a full version, depending on the use cases.
-
-#### ORD ID Construction
-
-The ORD ID consists of four fragments, separated by `:`.
-
-It MUST be constructed as defined here:
-
-**`<ordId>`** := `<namespace>:<conceptName>:<resourceName>:[v<majorVersion>]`
-
-- **`<namespace>`** := an [ORD namespace](#namespaces).
-  The namespace MUST reflect the provider of the described resource.
-  - For `Package`, `Consumption Bundle`, `APIResource` and `EventResource`, `Capability` and `IntegrationDependency`:
-    - MUST be a valid [system namespace](#system-namespace) or an [sub-context namespace](#sub-context-namespace) thereof
-  - For `EntityType`
-    - MUST be a valid [system namespace](#system-namespace), [authority namespace](#authority-namespace) or [sub-context namespace](#sub-context-namespace)
-  - For `Vendor` and `Product`:
-    - MUST be a valid [vendor namespace](#vendor-namespace) for `Vendor` and `Product`
-  - The provider is the system hosting the described resource.
-    - In advanced cases, the provider could be an embedded system / sidecar with its own system namespace.
-      This can lead to multiple system namespaces within one system.
-      In this case it needs to be taken care that static publishing does not create conflicts, e.g. through moving the publishing responsibility to the embedded system (and not by the parent system).
-
-- **`<conceptName>`** := The ORD concept name of the described resource / taxonomy.
-  - Use `product` for `Product`
-  - Use `vendor` for `Vendor`
-  - Use `package` for `Package`
-  - Use `consumptionBundle` for `ConsumptionBundle`
-  - Use `apiResource` for `APIResource`
-  - Use `eventResource` for `EventResource`
-  - Use `capability` for `Capability`
-  - Use `entityType` for `EntityType`
-  - Use `integrationDependency` for `IntegrationDependency`
-  - Use `dataProduct` for `DataProduct`
-  - Use `agent` for `Agent`
-
-- **`<resourceName>`** := the technical resource name.
-  - MUST only contain ASCII letters (`a-z`, `A-Z`), digits (`0-9`) and the special characters `-`, `_` and `.`.
-  - MUST be unique within the `<namespace>`.
-  - SHOULD be a (somewhat) human readable and SEO/URL friendly string (avoid UUIDs).
-  - SHOULD be kept stable when a new `<majorVersion>` is introduced, so multiple major versions of the same resource share the same `<namespace>:<conceptName>:<resourceName>:` part of the ORD ID.
-    - This can help an aggregator to group the semantically same APIs multiple major versions together
-    - If this cannot be followed, the relationship to the successor APIs can still be indicated via the `successors` property.
-
-- **`<majorVersion>`** := a version incrementor of the resource that increases on breaking changes.
-  - MUST be provided for `Package`, `Consumption Bundle`, `APIResource`, `EventResource`, `EntityType`, `Capability`, `IntegrationDependency`
-  - MUST NOT be provided for `Product` and `Vendor`
-  - If provided: MUST be an integer and MUST NOT contain leading zeroes.
-  - MUST be incremented if the resource introduced an incompatible API change. This correlates with a major version change in [Semantic Versioning](https://semver.org/).
-    - If the described resource has a `releaseStatus` of `beta`, this rule can be ignored. Incompatible changes MAY be introduced in `beta` resources.
-  - MUST NOT be incremented if non-breaking changes have been made to the resource; the updated resource should replace the current one.
-  - The `<majorVersion>` and the major version of [`version`](#version-and-lifecycle) MUST be identical.
-  - In the case of REST APIs, the `<majorVersion>` MUST also equal the API Version. Please be aware that most organizations have defined API Compatibility rules that MUST be followed in this context.
-
-- The ORD ID MUST be globally unique.
-
-- The ORD ID is immutable and MUST not change after it has been published.
-
-- The ORD ID MUST not exceed 255 characters in total.
-
-- The ORD ID MUST be interpreted case-insensitively when used for comparison, lookups or deduplication.
-  - Although `<resourceName>` permits mixed-case letters, two ORD IDs differing only in casing MUST be treated as the same identifier.
-  - This is required because ORD IDs appear as URL path segments (conventionally case-insensitive) and are shared across independent organizations, where case-sensitive distinctions would make global uniqueness unenforceable.
-
-An ORD ID MUST match the following [regular expression](https://en.wikipedia.org/wiki/Regular_expression):
-
-```regex
-^([a-z0-9]+(?:[.][a-z0-9]+)*):(package|consumptionBundle|product|vendor|apiResource|eventResource|capability|entityType|integrationDependency|dataProduct|agent):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*|)$
-```
-
-Examples:
-
-- sap.s4:apiResource:CE_APS_COM_CS_A4C_ODATA_0001:v1
-
-#### ORD ID Resolving
-
-An ORD ID should contain all of the necessary information to be self-contained and to be successfully resolved.
-
-Resolving an ORD ID can serve multiple purposes, for example, by having an ID we can construct the link to the API Catalog page describing this resource.
-Or we can construct the API request to an [ORD aggregator](#ord-aggregator) where the ORD resource can be accessed.
-
-The rules about how an ORD ID is resolved to the customer's own URLs/APIs SHOULD be provided by the ORD aggregator.
+An ORD ID is the stable identifier of an ORD resource or taxonomy item.
+See the complete [ORD ID rules](./concepts/identifiers.md#ord-id).
 
 ### Correlation ID
 
-A <dfn id="def-correlation-id">Correlation ID</dfn> is a stable and globally unique reference and is conceptually similar to an [ORD ID](#ord-id).
-It can be used to correlate [ORD resources](#ord-resource) and [ORD taxonomy](#ord-taxonomy) to information that is provided by other systems (especially systems of record).
-If the target information is already described via ORD, the relation should be expressed via an [ORD ID](#ord-id) instead.
-
-The correlation ID does not have a version fragment like the ORD ID, because it assumes that versioning is already part of the `<localIdentifier>` (if applicable at all).
-It is assumed that the `<localIdentifier>` already considers the problem of versioning if applicable.
-
-#### Correlation ID Construction
-
-A Correlation ID consists of three fragments, separated by `:`.
-Its first two fragments `<namespace>:<conceptName>` are a [Concept ID](#concept-id).
-
-It MUST be constructed as defined here:
-
-**`<correlationId>`** := `<namespace>:<conceptName>:<localIdentifier>`
-
-- **`<namespace>`** := an [ORD namespace](#namespaces).
-  - MUST be a valid [namespace](#namespaces).
-
-- **`<conceptName>`**: the name of the target concept (free choice of concept name)
-  - MUST only contain alphanumeric characters and the special characters `-`, `_`, `/` and `.`.
-  - MUST be unique within the chosen `<namespace>`.
-  - MUST be a concept that is understood by the application of the `<namespace>`.
-  - SHOULD be (sufficiently) human readable and SEO/URL friendly (avoid UUIDs).
-  - SHOULD be registered as a known concept on the level of its `<namespace>`.
-
-- **`<localIdentifier>`** := the local resource ID.
-  - MUST only contain alphanumeric characters and the special characters `-`, `_`, `/` and `.`.
-  - MUST be unique within the chosen `<namespace>`.
-  - SHOULD be (sufficiently) human readable and SEO/URL friendly (avoid UUIDs).
-
-The system of record application / service or responsible org unit is indicated through the [`<namespace>`](#namespaces) and MUST be able to resolve / correlate when given the `<conceptName>` and the `<localIdentifier>`.
-
-A Correlation ID MUST not exceed 255 characters in total.
-
-A Correlation ID MUST match the following [regular expression](https://en.wikipedia.org/wiki/Regular_expression):
-
-```regex
-^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([a-zA-Z0-9._\-\/]+)$
-```
-
-Examples (contrived):
-
-- `sap.s4:communicationScenario:SAP_COM_0008`
-- `sap.cld:system:500064231`
-- `sap.cld:tenant:741234567`
+A Correlation ID relates ORD information to stable identifiers managed outside ORD.
+See the complete [Correlation ID rules](./concepts/identifiers.md#correlation-id).
 
 ### Concept ID
 
-A Concept ID consists of two fragments, separated by `:`.
-
-It MUST be constructed as defined here:
-
-**`<conceptId>`** := `<namespace>:<conceptName>`
-
-- **`<namespace>`** := an [ORD namespace](#namespaces).
-  - MUST be a valid [namespace](#namespaces).
-
-- **`<conceptName>`**: the name of the target concept (free choice of concept name)
-  - MUST only contain alphanumeric characters and the special characters `-`, `_`, `/` and `.`.
-  - MUST be unique within the chosen `<namespace>`.
-  - MUST be a concept that is understood by the application owning the `<namespace>`.
-  - SHOULD be (sufficiently) human readable and SEO/URL friendly (avoid UUIDs).
-  - SHOULD be registered as a known concept on the level of its `<namespace>`.
-
-The system of record application / service or responsible org unit is indicated through the [`<namespace>`](#namespaces) and MUST be able to resolve / correlate when given the `<conceptName>` and the `<localIdentifier>`.
-
-A Concept ID MUST not exceed 255 characters in total.
-
-A Concept ID MUST match the following [regular expression](https://en.wikipedia.org/wiki/Regular_expression):
-
-```regex
-^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+)$
-```
-
-Examples (contrived):
-
-- `sap.cap:service`
-- `sap.s4:communicationScenario`
-- `sap.cld:system`
+A Concept ID identifies a namespaced concept used by extensible ORD fields.
+See the complete [Concept ID rules](./concepts/identifiers.md#concept-id).
+The ORD specification's standardized and reserved identifiers are listed under [Standardized ORD Identifiers](./concepts/standardized-ord-values.md).
 
 ### Specification ID
 
-A <dfn id="def-specification-id">Specification ID</dfn> is a stable and globally unique reference to a specification of a standard, procedure or guideline.
-
-It can be used to indicate which strategy to use for certain ORD behaviors ([access strategies](../spec-extensions/access-strategies/index.mdx), credential exchange strategies, [policy levels](../spec-extensions/policy-levels/index.mdx) and can be implemented in multiple ways (see [strategy pattern](https://en.wikipedia.org/wiki/Strategy_pattern)).
-In some situations it is also used to refer to certain implementation standards (for example resource definition standards).
-
-#### Specification ID Construction
-
-**`<specificationId>`** := `<namespace>:<specificationIdentifier>:v<majorVersion>`
-
-- **`<namespace>`** := an [ORD namespace](#namespaces).
-  - MUST be a valid [namespace](#namespaces).
-
-  - If the specification is specific only to a single application / service, an [system namespace](#system-namespace) SHOULD be chosen.
-
-- **`<specificationIdentifier>`** a technical Specification Identifier that is unique within `<namespace>`
-  - MUST only contain ASCII letters (`a-z`, `A-Z`), digits (`0-9`) and the special characters `-`, `_`, `/` and `.`.
-  - MUST be unique within `<namespace>`.
-  - SHOULD be (sufficiently) human readable (avoid UUIDs).
-
-- **`<majorVersion>`** the major version for the chosen specification
-  - MUST be an integer.
-  - MUST be incremented if the specification introduced an incompatible change for the implementers of the specification.
-    This correlates with a major version change in [Semantic Versioning](https://semver.org/).
-  - MUST NOT be incremented if non-breaking changes have been made; the updated specification should replace the current one.
-
-A Specification ID MUST not exceed 255 characters in total.
-
-A Specification ID MUST match the following [regular expression](https://en.wikipedia.org/wiki/Regular_expression):
-
-```regex
-^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
-```
+A Specification ID identifies a versioned standard, procedure, or implementation strategy.
+See the complete [Specification ID rules](./concepts/identifiers.md#specification-id).
 
 ## Version and Lifecycle
 
-### Versioning
+ORD resources carry a `version`, an ORD ID major-version fragment, and lifecycle information that communicate different aspects of resource evolution.
+The complete normative rules and practical guidance are defined on the [Versioning and Lifecycle](./concepts/versioning-and-lifecycle.md) detail page.
 
-The `version` expresses the complete/full resource version number of an [ORD resource](#ord-resource) or [ORD taxonomy](#ord-taxonomy).
-
-It MUST follow the [Semantic Versioning 2.0.0](https://semver.org/) standard and therefore express minor and patch changes that don't lead to incompatible changes.
-
-The version SHOULD be changed when the resource or the resource definition changed in any way relevant to consumers.
-If (potentially runtime) customization/extension leads to changes in the resource definition, a build number SHOULD be added or incremented to indicate that this change happened.
-
-When the `version` major version changes, the [ORD ID](#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-If the resource definition also contains a version number, it SHOULD be in sync with the resource `version` (if possible).
-
-When a breaking change is introduced, the rules on constructing [ORD IDs](#ord-id) will ensure that the old version of the resource is not replaced.
-The new version will lead to the creation of a separate and new successor resource (see `successor` property).
-
-### Lifecycle
-
-Once a newer resource succeeds an older resource, the old resource SHOULD be deprecated via [`releaseStatus`](./interfaces/Document.md#api-resource_releasestatus) set to `deprecated`.
-This is not mandatory, because deprecating a resource is a separate decision to creating a successor.
-The `releaseStatus` property defines the maturity level and stability commitment for a resource's API contract, potentially progressing through the lifecycle: `beta` (unstable, not for production) → `active` (stable, production-ready) → `deprecated` (scheduled for removal) → `sunset` (decommissioned).
-
-A deprecation does not automatically imply a planned sunset of the resource, which is done separately via setting a `sunsetDate`.
-When a resource is deprecated, a `deprecationDate` SHOULD be provided and `successors` MUST be referenced if they exist.
-
-Note that [`visibility`](./interfaces/Document.md#api-resource_visibility) and `releaseStatus` are independent concerns: visibility controls _who_ can see the resource (`public`, `internal`, or `private`), while release status controls the _stability_ of the API contract.
-For example, a `public` resource can have `releaseStatus` of `beta`, meaning it's visible to external consumers but without stability guarantees.
-
-When an ORD resource has been sunset or an ORD taxonomy is no longer used, it:
-
-- MUST be removed from ORD or set the `releaseStatus` to `sunset`.
-- MUST explicitly set a [`Tombstone`](interfaces/Document.md#document.tombstones).
-
-![IDs, Version and Lifecycle](/img/versioning-and-lifecycle.drawio.svg "IDs, Version and Lifecycle")
 
 ## Common REST Characteristics
 
@@ -1061,7 +759,11 @@ ORD information can have different [perspectives](#perspectives):
 
 #### Static Perspective
 
-The **static perspective** describes how a system generically looks like ("baseline"), without any customizations or extensions but with all pre-delivered capabilities fully described. Such static perspectives can be described at **design-time** or **deploy-time**. They can be used to describe a [system type](#system-type) and [system version](#system-version). This is useful, e.g. to describe potential resources users / customers _could_ use before they actually provision systems.
+The **static perspective** describes how a system generically looks like ("baseline"), without any tenant-specific customizations but with all pre-delivered capabilities fully described.
+Static ORD documents MUST NOT contain tenant context or tenant-specific customizations.
+Such static perspectives can be described at **design-time** or **deploy-time**.
+They can be used to describe a [system type](#system-type) and [system version](#system-version).
+This is useful, e.g. to describe potential resources users / customers _could_ use before they actually provision systems.
 
 - This can be explicitly set with `perspective`: `system-type` (version independent) or `system-version` (for specific versions)
 - This is also referred to as [system-instance-unaware](#system-instance-unaware) information. They are identical across all [system instance](#system-instance) of the described [system type](#system-type) (and [system version](#system-version) when using `system-version` perspective).
@@ -1106,33 +808,33 @@ Taxonomies span across [products](#product) and [system types](#system-type).
 #### System
 
 A **system** is sometimes used as a generic, imprecise term when no further distinctions are necessary.
-In most places, the specification uses more precise terms, though:
+In most places, the specification uses more precise terms like [system type](#system-type), [system deployment](#system-deployment), [system version](#system-version), and [system instance](#system-instance).
 
 #### System Type
 
 A **system type** is the abstract type of an application or service from an operational perspective. It is also known as system role ([SAP CLD](https://support.sap.com/en/tools/software-logistics-tools/landscape-management-process/system-landscape-directory.html)). Within the specification it is also referred to as _application and service_ for better readability.
 
 Since system type is an abstract concept, it is not concretely addressable.
-A [system installation](#system-installation) of a specific [system version](#system-version) and potentially a [system instance](#system-instance) needs to be created to have a concrete, addressable system.
+A [system deployment](#system-deployment) of a specific [system version](#system-version) and potentially a [system instance](#system-instance) needs to be created to have a concrete, addressable system.
 
 Please note that a system type is similar, but not necessarily identical to a [product](#product).
 System type is a technical concept, while product is a term for external communication and sales.
 
-#### System Installation
+#### System Deployment
 
-##### System Deployment
+A **system deployment** is a concrete, addressable deployment of a [system type](#system-type) running a specific [system version](#system-version).
 
-A **system installation** (also called **system deployment**) is a concrete running instance of a [system type](#system-type) of a specific [system version](#system-version). If the system type supports tenant isolation, a system installation may offer multiple [system instances](#system-instance). A system installation has at least one [base URL](#base-url).
+A single system type can have multiple deployments, for example one per region or data center. Each deployment has at least one [base URL](#base-url) and serves as a container/host for [system instances](#system-instance) (tenants). If the system type supports tenant isolation (multi-tenancy), a system deployment may host multiple system instances.
 
 #### System Version
 
-A **system version** is a particular software version of a [system installation](#system-installation), which is always of the same [system type](#system-type). It states the design-time version or release of a system and provides versioning for operational purposes. All system instances of the same system version could have the same static metadata description.
+A **system version** is a particular software version of a [system type](#system-type). It states the design-time version or release of a system and provides versioning for operational purposes. A [system deployment](#system-deployment) always runs a specific system version. All system instances of the same system version could have the same static metadata description.
 
 #### System Instance
 
-A **system instance** is a running, isolated instance of a [system type](#system-type), running in a [system installation](#system-installation) of a particular [system version](#system-version). It always refers to the _most specific_ instance from a customer, account, and data isolation perspective.
+A **system instance** is a running, isolated instance of a [system type](#system-type), running in a [system deployment](#system-deployment) of a particular [system version](#system-version). It always refers to the _most specific_ instance from a customer, account, and data isolation perspective.
 
-If the system type offers tenant isolation (multi-tenancy), system instance refers to a tenant. If there is no tenant isolation, there are two options: Either the isolation is achieved by having a dedicated [system installation](#system-installation) per tenant or system isolation does not matter. In those cases, system instance equals the system installation.
+If the system type offers tenant isolation (multi-tenancy), system instance refers to a tenant. If there is no tenant isolation, there are two options: Either the isolation is achieved by having a dedicated [system deployment](#system-deployment) per tenant or system isolation does not matter. In those cases, system instance equals the system deployment.
 
 The term is also known as System (simplified public SAP communication). For internal SAP communication it is referred to as tenant ([SAP CLD](https://support.sap.com/en/tools/software-logistics-tools/landscape-management-process/system-landscape-directory.html)) if multi-tenancy is supported or system ([SAP CLD](https://support.sap.com/en/tools/software-logistics-tools/landscape-management-process/system-landscape-directory.html)) if not.
 
@@ -1169,7 +871,15 @@ While [system type](#system-type) addresses the technical perspective, product i
 
 #### Base URL
 
-A **base URL** is the consistent part of a [system instance](#system-instance) URL.
+A **base URL** is the consistent part of a [system deployment](#system-deployment) or [system instance](#system-instance) URL.
 From ORD perspective this is the base URL where the discovery starts and where the [ORD config endpoint](#ord-configuration-endpoint) location is relative to.
 In most cases the base URL consists of the URL protocol, domain name and (if necessary) the port, for example `https://example.com`.
 In rare cases, a relative path (e.g. including a tenant ID) might be included, for example `https://example.com/tenantA/`.
+
+In ORD, two base URLs can be involved in a single document:
+
+- **Provider base URL**: the base URL of the system that *serves* the ORD document and hosts metadata files (e.g., resource definition files). Declared via the document root `baseUrl` property.
+- **Described system base URL**: the base URL of the system being described (its entry points). Declared via `describedSystemInstance.baseUrl`.
+
+In the common case where the ORD provider and the described system are the same, both values are identical.
+See [Relative URL Resolution](#relative-url-resolution) for how these are used to resolve relative URLs.

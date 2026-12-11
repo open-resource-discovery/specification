@@ -23,6 +23,7 @@ x-property-order:
   - Group
   - GroupType
   - Tombstone
+  - Overlay
 x-ums-type: "ignore"
 type: object
 properties:
@@ -56,8 +57,11 @@ properties:
       - "1.12"
       - "1.13"
       - "1.14"
+      - "1.15"
+      - "1.16"
+      - "1.17"
     examples:
-      - "1.14"
+      - "1.17"
 
   description:
     type: string
@@ -72,6 +76,32 @@ properties:
         This ORD document contains all APIs that are system-instance-aware and have APIs that
         can change their behavior at runtime.
 
+  baseUrl:
+    type: string
+    format: uri
+    x-introduced-in-version: "1.16.0"
+    description: |-
+      Optional [base URL](../index.md#base-url) of the ORD provider system instance that serves this document.
+
+      Used to resolve relative URLs to [resource definition](../index.md#resource-definition) files and resource definition metadata file
+      references within this document (e.g., `resourceDefinitions[].url`, `overlays[].definitions[].url`, `File.url`).
+      This differs from `describedSystemInstance.baseUrl`, which is used for entry point URLs.
+
+      It may differ from `describedSystemInstance.baseUrl` when an ORD provider describes another system on its behalf.
+      In the common case where the ORD provider and the described system are the same, both values are identical.
+
+      The `baseUrl` MUST NOT contain a trailing slash.
+
+      This property is particularly important in push, offline, and self-contained document scenarios,
+      and REQUIRED when the provider and the described system differ.
+
+      See [Relative URL Resolution](../index.md#relative-url-resolution) for the full resolution order including fallbacks and backward-compatibility rules.
+    pattern: ^http[s]?:\/\/[^:\/\s]+\.[^:\/\s\.]+(:\d+)?(\/[a-zA-Z0-9-\._~]+)*$
+    examples:
+      - "https://example-sap-system.com"
+      - "https://sub.foo.bar.com"
+      - "https://sub.foo.bar.com/api/v1"
+
   perspective:
     type: string
     x-introduced-in-version: "1.12.0"
@@ -79,9 +109,17 @@ properties:
     description: |-
       With ORD it's possible to describe a system from a static or a dynamic [perspective](../index.md#perspectives) (for more details, follow the link).
 
-      It is strongly RECOMMENDED to mark all static ORD documents with perspective `system-version`.
+      An ORD provider that describes a system SHOULD publish static metadata using `system-type`, `system-version`, or both.
+      Static ORD documents MUST NOT contain tenant context or tenant-specific customizations.
+      Providers SHOULD publish version-independent metadata through `system-type` and metadata that differs between versions through `system-version`.
+      Distinct `system-version` values MUST be used when multiple versions of the same application are deployed at the same time in one environment tier, such as production.
+      A continuously delivered system MAY instead publish all static metadata through `system-type` or through `system-version` with a fixed `describedSystemVersion.version`.
+      When using the fixed-version approach, the version MUST remain unchanged so each release replaces the previously published `system-version` perspective.
+      Each ORD ID published in a static perspective MUST have a complete representation.
+      The effective static view looks up an ORD ID in the applicable `system-version` layer first and then in `system-type`.
+      If both contain the ORD ID, the complete `system-version` representation takes precedence and properties MUST NOT be merged across the layers.
 
-      It is RECOMMENDED to describe dynamic metadata in both static system-version perspective and additionally describe the system-instance perspective where it diverges from the static metadata.
+      Systems with dynamic metadata MUST be described in a complete system-instance perspective and SHOULD additionally be described in at least one static perspective.
 
       If not provided, this defaults to `system-instance`, which is the most precise description but also the most costly to replicate.
 
@@ -89,10 +127,10 @@ properties:
     oneOf:
       - const: "system-type"
         description: |-
-          Describes a static [system-type](../index.md#def-system-type) perspective, which is version independent.
+          Describes a static [system-type](../index.md#system-type) perspective, which is version independent.
 
-          If a system is not versioned (continuous delivery) or resources are not tied to a system, the system-type perspective
-          implies that the information apply, no matter which system version or instance.
+          If a system is not versioned (continuous delivery) or resources are not tied to a system version, the system-type perspective
+          implies that the information applies, no matter which system version or instance.
       - const: "system-version"
         description: |-
           Describes the static [system-version](../index.md#system-version) perspective, usually known at deploy-time.
@@ -100,13 +138,21 @@ properties:
           If chosen, `describedSystemVersion`.`version` MUST be provided, too.
 
           This perspective describes how a system of a particular type and version generally look like.
-          The latest system-version MAY also be interpreted as the [system-type](../index.md#system-type) perspective.
+          When no specific version is requested, the greatest published stable system-version MUST be selected (see [static perspective resolution](../concepts/perspectives#static-perspective-resolution)).
+          The selected system-version is the first lookup layer.
+          If it omits an ORD ID, the version-independent `system-type` layer MUST be looked up next.
+          If both contain the ORD ID, the complete system-version representation takes precedence without property merging.
+          Automatic latest selection MUST exclude Semantic Versioning prereleases, which may still be selected for an exact-version lookup, including when it is the known version of a tenant.
+          Providers MUST NOT publish multiple system-version perspectives whose versions have equal Semantic Versioning precedence and differ only in build metadata.
       - const: "system-instance"
         description: |-
           Describes the complete dynamic [system-instance](../index.md#system-instance) (tenant) perspective as known at run-time.
           This allows to also reflect tenant specific extensions, customizations and runtime configuration.
 
-          If provided, it will completely override the static system-version perspective when metadata about system instances is requested.
+          All documents published for one tenant MUST collectively form that tenant's complete `system-instance` perspective.
+          If published for a tenant, it completely replaces the effective static view when metadata about that system instance is requested.
+          Whether a complete valid perspective is published MUST be determined independently for each tenant.
+          A resource omitted from the complete `system-instance` perspective MUST NOT be inherited from a static perspective.
       # - const: "system-instance-delta"
       #   description: |-
       #     TODO: As future optimization we could also provide this perspective, which only describes the actual difference between the system-instance and system-version perspective.
@@ -116,19 +162,15 @@ properties:
         description: |-
           Describes content that is independent of [system-versions](../index.md#system-version) or [system-instances](../index.md#system-instance).
           This content is always static and has independent visibility and lifecycle from the systems in a particular landscape.
+          It MUST NOT contain system or tenant context or system-specific or tenant-specific customizations.
           The "system-independent" content MUST NOT be overridden via system-version or system-instance perspective metadata.
 
           Examples are: Vendors, products, globally aligned entity types, groups and group types (taxonomy), which are usually shared by multiple systems.
+          For the distinction between system-independent content and system-scoped shared publications, see [Shared Taxonomy, Resources and Contracts](../concepts/shared-resources).
     default: "system-instance"
     examples:
       - "system-instance"
 
-  describedSystemInstance:
-    $ref: "#/definitions/SystemInstance"
-    description: |-
-      Information on the [system-instance](../index.md#system-instance) that this ORD document describes.
-
-      Whether this information is required or recommended to add, depends on the requirements of the ORD aggregator.
   describedSystemType:
     $ref: "#/definitions/SystemType"
     x-introduced-in-version: "1.10.0"
@@ -139,8 +181,15 @@ properties:
     x-introduced-in-version: "1.10.0"
     description: |-
       Information on the [system version](../index.md#system-version) that this ORD document describes.
+  describedSystemInstance:
+    $ref: "#/definitions/SystemInstance"
+    description: |-
+      Information on the [system-instance](../index.md#system-instance) that this ORD document describes.
+
+      Whether this information is required or recommended to add, depends on the requirements of the ORD aggregator.
   policyLevel: &policyLevel
     type: string
+    x-hide: true
     description: |
       The [policy level](../../spec-extensions/policy-levels/) (aka. compliance level) that the described resources need to be compliant with.
       Depending on the chosen policy level, additional expectations and validations rules will be applied.
@@ -150,12 +199,11 @@ properties:
       - type: string
         pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
         description: |-
-          Any valid [Specification ID](../index.md#specification-id).
+          Any valid [Specification ID](../concepts/identifiers.md#specification-id).
       - const: "none"
         description: |-
           No policy level chosen. Only the base rules on how to create correct ORD documents apply.
       - const: custom
-        # TODO: Deprecate this?
         description: |-
           Custom policy level.
           Further validation MAY be defined and implemented by the policy-level owner.
@@ -170,13 +218,13 @@ properties:
 
   customPolicyLevel: &customPolicyLevel
     type: string
-    # TODO: Deprecate this?
+    x-hide: true
     description: |-
       If the fixed `policyLevel` values need to be extended, an arbitrary `customPolicyLevel` can be provided.
       The policy level is inherited from packages to resources they contain, but can be overwritten at resource level.
 
       MUST only be provided if `policyLevel` is set to `custom`.
-      MUST be a valid [Specification ID](../index.md#specification-id).
+      MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
     pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
     maxLength: 255
     x-introduced-in-version: "1.3.0"
@@ -193,7 +241,7 @@ properties:
 
       Policy levels can be defined on ORD Document level, but also be overwritten on an individual package or resource level.
 
-      A policy level MUST be a valid [Specification ID](../index.md#specification-id).
+      A policy level MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
     x-introduced-in-version: "1.9.9"
     items:
       type: string
@@ -248,6 +296,21 @@ properties:
     x-feature-status: beta
     items:
       $ref: "#/definitions/Agent"
+
+  overlays:
+    type: array
+    description: |-
+      Array of all metadata overlays described in this ORD document.
+
+      An ORD Overlay resource is a standalone, versioned resource that references an overlay document which patches
+      resource definitions (e.g. OpenAPI, AsyncAPI, OData CSDL) without modifying the originals.
+
+      New overlay publications SHOULD use standalone Overlay Resources with patch files referenced through `definitions`.
+      Attaching overlays as API or Event resource definitions is deprecated; existing publications remain valid.
+    x-introduced-in-version: "1.15.0"
+    x-feature-status: alpha
+    items:
+      $ref: "#/definitions/Overlay"
 
   integrationDependencies:
     type: array
@@ -323,9 +386,9 @@ definitions:
     description: |-
       A [**Package**](../concepts/grouping-and-bundling#package) organizes a set of related resources together, by publishing and catalog presentation concerns.
 
-      The Package can also be used to indicate which products or vendors provided the packaged resources.
-      For partner or customer content, the Package can indicate this via the `vendor` and `partOfProducts` assignments.
-      In any case, the Package `ordID` namespace MUST reflect the namespace of the providing application (which hosts the resource), not the resource definition owner, which could be a customer or partner.
+      The Package can also indicate which vendor owns the packaged resources and which products they are part of.
+      For partner or customer content, the Package indicates current ownership attribution through `vendor`.
+      The independent `partOfProducts` assignment indicates the associated product offerings.
 
       A Package SHOULD contain at least one resource. Avoid empty Packages.
 
@@ -341,7 +404,7 @@ definitions:
         description: |-
           The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
 
-          It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+          It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
         pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(package):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
         maxLength: 255
         examples:
@@ -360,6 +423,23 @@ definitions:
         examples:
           - "SuccessFactorsRecruiting"
           - "91cd9972-c05d-4d29-8b6e-dbef2a2d48e9"
+
+      correlationIds: &correlationIds
+        type: array
+        description: |-
+          Correlation IDs can be used to create a reference to related data in other repositories (especially to the system of record).
+
+          They express an "identity" / "equals" / "mappable" relationship to the target ID.
+
+          If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
+
+          MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
+        items: &correlationId
+          type: string
+          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([a-zA-Z0-9._\-\/]+)$
+          maxLength: 255
+        examples:
+          - ["foo.bar:conceptName:localIdentifier"]
 
       title: &title
         type: string
@@ -409,13 +489,14 @@ definitions:
           It SHOULD be changed if the ORD information or referenced resource definitions changed.
           It SHOULD express minor and patch changes that don't lead to incompatible changes.
 
-          When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-          In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+          When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+          If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+          If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
 
           If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
           The `version` MUST not be bumped for changes in extensions.
 
-          The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+          The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
 
           Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
           For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -480,13 +561,15 @@ definitions:
       vendor: &vendor
         type: string
         description: |-
-          Vendor / organization that is the creator (or responsible party) of the resources that are part of the `Package`.
+          Vendor / organization to which ownership of the resources in the `Package` is currently attributed.
+          This value is authoritative for current ownership attribution and is independent of the namespaces of the resource ORD IDs.
+          It MUST NOT be derived from those namespaces.
 
           MUST be a valid reference to a [Vendor](#vendor) ORD ID.
 
-          MUST be set to `customer:vendor:Customer:` if the contents of the Package are created by the customer / user.
+          MUST be set to `customer:vendor:Customer:` if ownership of the Package contents is attributed to the customer / user.
 
-          MUST be set to a registered partner vendor, if the contents of the Package are created by a partner / third party.
+          MUST be set to a registered partner vendor if ownership of the Package contents is attributed to a partner / third party.
         pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(vendor):([a-zA-Z0-9._\-]+):()$
         maxLength: 256
         x-association-target:
@@ -499,11 +582,15 @@ definitions:
       partOfProducts: &partOfProducts
         type: array
         description: |-
-          List of products the resources of the Package are a part of.
+          List of products this package and its resources are a part of.
 
           MUST be a valid reference to a [Product](#product) ORD ID.
 
-          `partOfProducts` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+          `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
+          Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
+
+          Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
+          Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
         items:
           type: string
           pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(product):([a-zA-Z0-9._\-]+):()$
@@ -574,6 +661,7 @@ definitions:
             - const: Agribusiness
             - const: Automotive
             - const: Banking
+            - const: Building Materials
             - const: Chemicals
             - const: Consumer Industries
             - const: Consumer Products
@@ -581,6 +669,7 @@ definitions:
             - const: Discrete Industries
             - const: Energy and Natural Resources
             - const: Engineering Construction and Operations
+            - const: Fashion
             - const: Financial Services
             - const: Future Cities
             - const: Healthcare
@@ -596,6 +685,7 @@ definitions:
             - const: Professional Services
             - const: Public Sector
             - const: Public Services
+            - const: Real Estate
             - const: Retail
             - const: Service Industries
             - const: Sports and Entertainment
@@ -619,7 +709,7 @@ definitions:
         description: |-
           If provided, all resources that are part of this Package can only run on the listed runtime.
 
-          MUST be a valid [system namespace](../index.md#system-namespace).
+          MUST be a valid [system namespace](../concepts/identifiers.md#system-namespace).
         type: string
         pattern: ^[a-z0-9]+(?:[.][a-z0-9]+){1}$
         examples:
@@ -658,6 +748,8 @@ definitions:
       - description
       - version
       - vendor
+    x-recommended:
+     - partOfProducts
     additionalProperties: false
 
   ############################################################################################################
@@ -689,20 +781,8 @@ definitions:
       localId:
         <<: *localId
 
-      correlationIds: &correlationIds
-        type: array
-        description: |-
-          Correlation IDs can be used to create a reference to related data in other repositories (especially to the system of record).
-
-          They express an "identity" / "equals" / "mappable" relationship to the target ID.
-
-          If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
-
-          MUST be a valid [Correlation ID](../index.md#correlation-id).
-        items: &correlationId
-          type: string
-          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([a-zA-Z0-9._\-\/]+)$
-          maxLength: 255
+      correlationIds:
+        <<: *correlationIds
         examples:
           - ["sap.s4:communicationScenario:SAP_COM_0008"]
 
@@ -760,8 +840,7 @@ definitions:
             description: |-
               Metadata can be discovered and accessed by anyone, including customers, partners, and unauthenticated external parties.
 
-              Public resources typically come with stability guarantees, expressed via versioning and follow formal API lifecycle management. For more details see [Version and Lifecycle](../index.md#version-and-lifecycle) section.
-              and follow formal API lifecycle management and deprecation policies.
+              Public resources typically come with stability guarantees, expressed via versioning and formal API lifecycle management. For more details see [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md).
 
               Example: A REST API that customers use to integrate with your SaaS product.
 
@@ -885,7 +964,7 @@ definitions:
 
       Please note that APIs can be described, but still be [`disabled`](#api-resource_disabled).
 
-      If the API is not created or owned by the user of the system or by third parties (like partners), it MUST be assigned to dedicated [Packages](#package) that state this the ownership via the `vendor` property.
+      If the API is created or owned by the user of the system or by third parties such as partners, it MUST be assigned to dedicated [Packages](#package) that state this ownership via the `vendor` property.
     properties:
       ## IDs
 
@@ -928,6 +1007,19 @@ definitions:
             or SAP S/4HANA on-Premise. Furthermore, the service enables you to
             read existing Request for Quotation data from the SAP S/4HANA Cloud
             or SAP S/4HANA on-Premise.
+
+      aiHint: &aiHint
+        type: string
+        minLength: 1
+        x-introduced-in-version: "1.16.0"
+        description: &aiHintText |-
+          Hint for AI consumers (LLMs, agent orchestrators) on how to use or interpret this resource.
+          Intentionally separate from human-facing `description` so both can evolve independently.
+          SHOULD be written in [CommonMark](https://spec.commonmark.org/) (Markdown).
+
+          For guidance and best practices, see [AI Agents and Protocols](../concepts/ai-agents-and-protocols#ai-hints-on-ord-resources).
+        examples:
+          - "Use this API to **retrieve** and **manage** dispute cases. Prefer structured JSON payloads over free-text fields when invoking tools."
 
       ## Assignments to bundling concepts
 
@@ -975,6 +1067,10 @@ definitions:
           If an "identity / equals" relationship needs to be expressed, use the `correlationIds` instead.
 
           All resources that share the same group ID assignment are effectively grouped together.
+
+          **Visibility:** Groups and Group Types may carry a `visibility`. Aggregators and consumers MUST NOT expose
+          group assignments to audiences whose access level exceeds the referenced Group's (or Group Type's) visibility.
+          See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
 
       partOfConsumptionBundles: &partOfConsumptionBundles
         type: array
@@ -1033,8 +1129,10 @@ definitions:
           Indicates that the resource serves as interface only and cannot be called directly, similar to the abstract keyword in programming languages like Java.
 
           Abstract resources define contracts that other resources can declare compatibility with through the `compatibleWith` property.
+          Abstract resources can be system-owned, authority-owned or system-independent, depending on who governs the interface contract.
 
-          More details can be found on the [Compatibility](../concepts/compatibility) concept page.
+          More details can be found in [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility).
+          See also [Shared Taxonomy, Resources and Contracts](../concepts/shared-resources#abstract-resources-and-compatiblewith) for how abstract contracts relate to shared ORD IDs.
       visibility:
         <<: *visibility
 
@@ -1048,7 +1146,7 @@ definitions:
 
           Note: This is independent of `visibility` and does not imply availability guarantees or SLAs - it concerns only the API contract stability.
 
-          See [Lifecycle](../index.md#lifecycle) and [Compatibility](../concepts/compatibility.md) for more details.
+          See [Lifecycle](../concepts/versioning-and-lifecycle.md#lifecycle) and [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility) for more details.
         oneOf:
           - const: development
             x-introduced-in-version: "1.14.2"
@@ -1062,7 +1160,7 @@ definitions:
               Breaking changes may occur at any time without notice or deprecation period.
 
               Not recommended for production use unless you can tolerate breaking changes. Suitable for experimentation, early adopters,
-              and feedback gathering. Resources of `beta` status MAY be changed or removed at the provider's discretion.
+              and feedback gathering. Resources of `beta` `releaseStatus` MAY be changed or removed at the provider's discretion.
 
           - const: active
             description: |-
@@ -1076,6 +1174,7 @@ definitions:
               The resource is still functional but scheduled for removal. No new development should depend on it.
 
               If the `releaseStatus` is set to `deprecated`, the `deprecationDate` SHOULD be provided.
+              If the `releaseStatus` is set to `deprecated`, and the `sunsetDate` is already known, then the `sunsetDate` SHOULD be provided.
 
               If successor resources exist, they MUST be referenced through `successors`.
 
@@ -1086,7 +1185,7 @@ definitions:
             description: |-
               The resource has been decommissioned and is no longer available at runtime. This entry exists for historical reference only.
 
-              If the status is set to `sunset`, a `Tombstone` MUST be set as well and a `sunsetDate` MUST be provided.
+              If the `releaseStatus` is set to `sunset`, a `Tombstone` MUST be set as well and a `sunsetDate` MUST be provided.
         examples:
           - active
 
@@ -1207,11 +1306,14 @@ definitions:
           If there is no match, the information in ORD takes precedence.
 
           **Provider View:**
-          If the URL is relative to the system that describes the ORD information,
-          it is RECOMMENDED to use relative references and (if known) to provide the `describedSystemInstance`.`baseUrl`.
+          Relative entry point URLs are resolved against `describedSystemInstance`.`baseUrl` (the described system's base URL).
+          It is RECOMMENDED to use relative references and (if known) to provide `describedSystemInstance`.`baseUrl`.
           If the URL is not relative to the described system instance [base URL](../index.md#base-url), a full URL MUST be provided.
           If the entry points are rewritten by middleware - incl. the special case of client/consumer specific entry points - it is RECOMMENDED to provide relative URLs, so only the `describedSystemInstance`.`baseUrl` has to be rewritten.
           The provider should not have to describe all middleware or consumer specific entry points. If they are enriched later by the aggregator, it MAY omit the entry points.
+
+          Note: this is distinct from relative resource definition URLs, which resolve against the document root `baseUrl`.
+          See [Relative URL Resolution](../index.md#relative-url-resolution) for full rules including the aggregator-override behavior.
 
           **Consumer View**:
           When fetching the information from an ORD Aggregator, the consumer MAY rely on receiving full URLs.
@@ -1251,45 +1353,55 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: odata-v2
             description: |-
               [OData Version 2.0](https://www.odata.org/documentation/odata-version-2-0/) API.
               An API Resource definition of type `edmx` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `edmx`, `csdl-json`, `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../index.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `edmx`, `csdl-json`, `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `oas-overlay-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: odata-v4
             description: |-
               [OData Version 4](https://www.odata.org/documentation/) API.
               An OData V4 API MUST be described via a Common Schema Definition Language (CSDL).
               An API Resource definition of type `edmx` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `edmx`, `csdl-json`, `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../index.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `edmx`, `csdl-json`, `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `oas-overlay-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: rest
             description: |-
               Generic [REST](https://en.wikipedia.org/wiki/Representational_state_transfer) API.
               Please not that while OData is also a REST API, the most precise/opinionated `apiProtocol` MUST be chosen.
               An API Resource definition of type `openapi-v3` (RECOMMENDED) or another appropriate option SHOULD be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `raml-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../index.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `raml-v1`, `oas-overlay-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: graphql
             description: |-
               [GraphQL](https://graphql.org/) API.
               An API Resource definition of type `graphql-sdl` SHOULD be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `graphql-sdl`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../index.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `graphql-sdl`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: delta-sharing
             x-introduced-in-version: "1.8.0"
             description: |-
               [Delta Sharing](https://github.com/delta-io/delta-sharing/blob/main/PROTOCOL.md) Protocol, where one API Resource corresponds to a share.
-              For each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../index.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
               For delta-sharing APIs the resource definition MAY be omitted, as the protocol itself allows for metadata discovery at runtime.
+          - const: opensharing
+            x-introduced-in-version: "1.17.3"
+            description: |-
+              [OpenSharing](https://opensharing.io) Protocol, where one API Resource corresponds to a share.
+
+              OpenSharing is the vendor-neutral successor to [Delta Sharing](https://github.com/delta-io/delta-sharing/blob/main/PROTOCOL.md). The Linux Foundation AI & Data governs it as an open standard (Apache 2.0).
+              OpenSharing is a superset of Delta Sharing and remains compatible with existing Delta Sharing clients.
+              OpenSharing additionally covers AI asset types (volumes, models, agent skills) beyond structured tables.
+
+              For each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: soap-inbound
             description: |-
               [SOAP](https://en.wikipedia.org/wiki/SOAP) API that provides inbound interfaces.
               An API Resource definition of type `wsdl-v2` (RECOMMENDED) or `wsdl-v1` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `custom` or any valid [Specification ID](../index.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: soap-outbound
             description: |-
               [SOAP](https://en.wikipedia.org/wiki/SOAP) API that provides/describes outbound interfaces for async communication.
               An API Resource definition of type `wsdl-v2` (RECOMMENDED) or `wsdl-v1` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `custom` or any valid [Specification ID](../index.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: mcp
             description: |-
               [MCP](https://modelcontextprotocol.io) is an open protocol that standardizes how applications provide context to LLMs, based on JSON-RPC message format.
@@ -1300,7 +1412,7 @@ definitions:
             description: |-
               Generic [WebSocket](https://datatracker.ietf.org/doc/html/rfc6455) Protocol.
               Since WebSocket is very generic, it is important to also define or least describe which semantics are concretely used, e.g. via an `implementationStandard`.
-              The API Resource definitions `type` MUST ONLY be set to `custom` or any valid [Specification ID](../index.md#specification-id).
+              The API Resource definitions `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: a2a
             x-introduced-in-version: "1.12.2"
             description: |-
@@ -1313,13 +1425,13 @@ definitions:
               [SAP RFC](https://help.sap.com/viewer/753088fc00704d0a80e7fbd6803c8adb/202009.000/en-US/4888068ad9134076e10000000a42189d.html) (Remote Function Call)  is the standard SAP interface for communication between SAP systems.
               RFC calls a function to be executed in a remote system.
               An API Resource definition of type `sap-rfc-metadata-v1` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `sap-rfc-metadata-v1`, `custom` or any valid [Specification ID](../index.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `sap-rfc-metadata-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: sap-sql-api-v1
             x-introduced-in-version: "1.9.2"
             description: |-
               SAP SQL API that follows the [SQL interface specification for SAP ecosystem](https://github.com/SAP/sql-interface-specification).
               An API Resource definition of type `sap-sql-api-definition-v1` SHOULD be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `sap-sql-api-definition-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../index.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `sap-sql-api-definition-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: sap-ina-api-v1
             x-introduced-in-version: "1.8.0"
             description: |-
@@ -1332,12 +1444,21 @@ definitions:
       resourceDefinitions: &resourceDefinitions
         type: array
         description: |-
-          List of available machine-readable definitions, which describe the resource or capability in detail.
+          List of available machine-readable definitions, which describe the resource in detail.
           See also [Resource Definitions](../index.md#resource-definitions) for more context.
 
-          Each definition is to be understood as an alternative description format, describing the same resource / capability.
-          As a consequence the same definition type MUST NOT be provided more than once.
-          The exception is when the same definition type is provided more than once, but with a different `visibility`.
+          Every entry MUST describe the *same* underlying resource. Allowed variations are alternative
+          representations (different formats) and complementary artifacts distinguished by `purpose`
+          (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+          This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
+          Model those as separate ORD resources instead.
+
+          The entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;
+          consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
+          default per `(type, visibility)` combination.
+
+          The combination of `type` (or `customType` for `type: "custom"`), `purpose`, and `visibility` MUST
+          be unique within the list.
 
           It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
           If the definitions are added or changed, the `version` MUST be incremented.
@@ -1356,7 +1477,7 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
               If chosen, `customImplementationStandardDescription` SHOULD be provided.
           - const: cff:open-service-broker:v2
             description: |-
@@ -1374,7 +1495,7 @@ definitions:
         description: |-
           If the fixed `implementationStandard` values need to be extended, an arbitrary `customImplementationStandard` can be provided.
 
-          MUST be a valid [Specification ID](../index.md#specification-id).
+          MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
 
           MUST only be provided if `implementationStandard` is set to `custom`.
         pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
@@ -1402,6 +1523,7 @@ definitions:
         type: array
         description: |-
           A reference to the interface (API contract) and its maximum version that this API implements. Even if the interface contract evolves compatible, this resource will not be compatible with versions beyond the specified one.
+          It does not imply the same endpoints, security or tenant specific configuration is used.
 
           Serves as a declaration of compatible implementation of API contract, effectively functioning as an "implementationOf" relationship. The data that compatible APIs return follow the same schema, but itself can be different.
           This means that if one API is returning 1 record for a dedicated request, a compatible API could return multiple and different records, as long as they adhere to the same schema.
@@ -1410,7 +1532,7 @@ definitions:
 
           All APIs that share the same `compatibleWith` value MAY be treated the same or similar by a consumer client.
 
-          More details can be found on the [Compatibility](../concepts/compatibility) concept page.
+          More details can be found in [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility).
         items:
           $ref: "#/definitions/ApiCompatibility"
         examples:
@@ -1458,7 +1580,7 @@ definitions:
             - type: string
               pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
               description: |-
-                Any valid [Specification ID](../index.md#specification-id).
+                Any valid [Specification ID](../concepts/identifiers.md#specification-id).
             - const: data-federation
               description: |-
                 Resources are designed to support [data federation](https://en.wikipedia.org/wiki/Federated_database_system). This goes beyond plain queries, but typically allowing connections on the data base level, in the context of a business user.
@@ -1495,6 +1617,7 @@ definitions:
 
       entityTypeMappings: &entityTypeMappings
         type: array
+        x-hide: true
         x-introduced-in-version: "1.6.0"
         x-deprecated-in-version: "1.11.0"
         x-deprecation-text: |-
@@ -1579,6 +1702,7 @@ definitions:
 
       systemInstanceAware: &systemInstanceAware
         type: boolean
+        x-hide: true
         description: |-
           Defines whether this ORD resource is **system-instance-aware**.
           This is the case when the referenced resource definitions are potentially different between **system instances**.
@@ -1625,7 +1749,7 @@ definitions:
 
       Please note that event resources can be described, but still be [`disabled`](#event-resource_disabled).
 
-      If the event resource is not created or owned by the user / customer of the system or by partners / third parties, it MUST be assigned to dedicated [Packages](#package) that state this the ownership via the `vendor` property.
+      If the event resource is created or owned by the user or customer of the system or by partners or third parties, it MUST be assigned to dedicated [Packages](#package) that state this ownership via the `vendor` property.
     properties:
       ordId:
         <<: *ordId
@@ -1662,6 +1786,10 @@ definitions:
         examples:
           - |
             This event is raised by the SAP S/4HANA Cloud system when an invoice document is cancelled.
+
+      aiHint:
+        <<: *aiHint
+        examples: []
 
       ## Assignments to groupings
 
@@ -1773,13 +1901,13 @@ definitions:
             x-association-target:
             - "#/definitions/ApiResource/ordId"
             description: |-
-              Any valid [API Resource ORD ID](../index.md#ord-id).
+              Any valid [API Resource ORD ID](../concepts/identifiers.md#ord-id).
 
               RECOMMENDED to use if the contract is published via ORD and has an ORD ID.
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
               If chosen, `customImplementationStandardDescription` SHOULD be provided.
           - const: custom
             # TODO: Deprecate this?
@@ -1811,7 +1939,7 @@ definitions:
 
           All events that share the same `compatibleWith` value MAY be treated the same or similar by a consumer client.
 
-          More details can be found on the [Compatibility](../concepts/compatibility) concept page.
+          More details can be found in [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility).
         items:
           $ref: "#/definitions/EventCompatibility"
         examples:
@@ -1956,6 +2084,10 @@ definitions:
           - |
             A workforce person is a natural person with a work agreement or relationship in form of a work assignment; it can be an employee or a contingent worker.
 
+      aiHint:
+        <<: *aiHint
+        examples: []
+
       partOfPackage:
         <<: *partOfPackage
         x-ums-reverse-relationship:
@@ -2017,7 +2149,7 @@ definitions:
         description: |-
           Defining the abstraction level of the entity type using the DDD terminology.
 
-          In Domain-Driven Design, there is a concept of entities and aggregates.
+          In Domain-Driven Design, there is a concept of domain entities and aggregates.
           There are root entities which may contain further sub entities by composition.
           The complete "package" is then called an aggregate, which gets its name and identity from the root entity.
           An aggregate is a cluster of domain objects that can be treated as a single unit.
@@ -2055,6 +2187,15 @@ definitions:
           $ref: "#/definitions/RelatedEntityType"
         examples:
           - [{ "ordId": "sap.odm:entityType:WorkforcePerson:v1" }]
+
+      definitions:
+        type: array
+        x-introduced-in-version: "1.16.0"
+        x-feature-status: beta
+        description: |-
+          List of available machine-readable definitions that describe the entity type's internal model in detail.
+        items:
+          $ref: "#/definitions/EntityTypeDefinition"
 
       ## Links & Extensibility
 
@@ -2106,6 +2247,119 @@ definitions:
 
   ############################################################################################################
 
+  EntityTypeDefinition:
+    type: object
+    title: Entity Type Definition
+    x-introduced-in-version: "1.16.0"
+    x-feature-status: beta
+    x-ums-type: "custom"
+    description: |-
+      Machine-readable definition that describes the entity type's internal model structure.
+
+      Entity Type definitions represent an internal implementation detail - the underlying domain model of your application.
+      This can be used to describe a shared internal model multiple APIs and Events are based on.
+      However, interaction with the actual data happens through API Resources or Event Resources that expose these entity types with a defined interface and contract.
+
+      Each definition is an alternative description format for the same entity type.
+      The same definition type MUST NOT be provided more than once, except with different `visibility` or `mediaType`.
+
+      **Why Entity Types are private by default**: Since entity type definitions are internal implementation details, they SHOULD be marked as `private` visibility by default.
+
+      **Finding related APIs**: To discover which APIs expose a particular Entity Type, check the API Resource's `relatedEntityTypes` property.
+    properties:
+      type:
+        description: |-
+          Type of the entity type resource definition.
+
+          MUST be either:
+          - any valid [Specification ID](../concepts/identifiers.md#specification-id), or
+          - one of the pre-defined values listed below.
+        type: string
+        anyOf:
+          - type: string
+            pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+            description: |-
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
+          - const: sap-csn-interop-effective-v1
+            description: |-
+              [CSN Interop Effective](https://sap.github.io/csn-interop-specification/) is a standardized and interoperable [CSN](https://cap.cloud.sap/docs/cds/csn) export, used to describe [CDS](https://cap.cloud.sap/docs/cds/) models.
+              The `mediaType` MUST be set to `application/json`.
+        examples:
+          - "sap-csn-interop-effective-v1"
+          - "sap.example:entity-model-definition:v1"
+
+      mediaType:
+        description: |-
+          [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) that describes the format of the definition.
+
+          Media Types under `application/*` and `text/*` are allowed.
+          If no Media Type is registered for the referenced file,
+          `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
+        type: string
+        pattern: ^(application|text)\/[a-zA-Z0-9][a-zA-Z0-9.+\-]*$
+        examples:
+          - application/json
+          - text/plain
+
+      url:
+        type: string
+        format: uri-reference
+        description: |-
+          [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
+
+          It is RECOMMENDED to provide a relative URL (to base URL).
+        examples:
+          - /entityTypes/BusinessPartner/model.json
+
+      accessStrategies:
+        type: array
+        description: |-
+          List of supported access strategies for retrieving metadata from the ORD provider.
+          An ORD Consumer/ORD Aggregator MAY choose any of the strategies.
+
+          The access strategies only apply to the metadata access and not the actual API access.
+          The actual access to the APIs for clients is described via Consumption Bundles.
+
+          If this property is not provided, the definition URL will be available through the same access strategy as this ORD document.
+          It is RECOMMENDED anyway that the attached metadata definitions are available with the same access strategies, to simplify the aggregator crawling process.
+        items:
+          $ref: "#/definitions/AccessStrategy"
+        minItems: 1
+        examples:
+          - - type: "open"
+
+      visibility:
+        type: string
+        description: |-
+          Who is allowed to access the entity type definition. Defaults to `private`.
+
+          Entity Type definitions are internal implementation details and SHOULD remain `private` by default.
+          Consumers interact with the data through related API Resources, not the internal model directly.
+
+          The visibility MUST be equal to or more restrictive than the Entity Type resource's visibility.
+
+          Only use `public` visibility when the internal model definition itself needs open access for standardization or documentation purposes.
+        oneOf:
+          - const: public
+            description: |-
+              Publicly accessible.
+          - const: internal
+            description: |-
+              Can be accessed by applications and services from the same company / legal entity.
+          - const: private
+            description: |-
+              Can only be accessed by applications and services from the same internal organisation / installation / cluster, identified through the system namespace.
+        default: private
+
+    additionalProperties: false
+    required:
+      - type
+      - mediaType
+      - url
+      - visibility
+
+  ############################################################################################################
+
   DataProduct:
     type: object
     title: Data Product
@@ -2113,7 +2367,7 @@ definitions:
     x-introduced-in-version: "1.8.0"
     x-ums-implements: "#/definitions/OrdResource"
     description: |-
-      A [Data Product](../concepts/data-product) is a data set exposed for consumption outside the boundaries of the producing application via APIs and described by high quality metadata that can be accessed through the [ORD Aggregator](../../spec-v1/#ord-aggregator).
+      A [Data Product](../concepts/data-product) is a data set exposed for consumption outside the boundaries of the producing application via APIs and described by high quality metadata that can be accessed through the [ORD Aggregator](../../spec-v1/index.md#ord-aggregator).
 
       Please note that this concept is in beta, see [Data Product - Current Status](../concepts/data-product#current-status).
     properties:
@@ -2153,6 +2407,11 @@ definitions:
         examples:
           - The data product Customer Order offers access to all online and offline orders submitted by customers. It provides a customer view on the orders. For fulfillment-specific aspects please refer to the data product Fulfillment Order.
 
+      aiHint:
+        <<: *aiHint
+        examples:
+          - "Use this data product to access **customer order** data. Filter by `customerId` and `orderDate` for targeted queries. Output port `customerOrderItems` provides line-item detail."
+
       ## Assignment to Bundles
 
       partOfPackage:
@@ -2179,7 +2438,11 @@ definitions:
 
           MUST be a valid reference to a [Product](#product) ORD ID.
 
-          `partOfProducts` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+          `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
+          Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
+
+          Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
+          Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
         minItems: 0
 
       ## Version & Lifecycle
@@ -2323,7 +2586,7 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: business-object
             description: |-
               Business Objects: master data, transaction data
@@ -2362,6 +2625,19 @@ definitions:
           max: "*"
         examples:
           - ["sap.odm:entityType:CustomerOrder:v1", "sap.odm:entityType:BusinessPartner:v1"]
+
+      relatedDataProducts:
+        type: array
+        x-introduced-in-version: "1.17.0"
+        description: |-
+          Optional list of related Data Products.
+
+          Use this to indicate which other Data Products are associated with this Data Product.
+          The optional `relationType` on each reference can express the semantics of the relationship.
+        items:
+          $ref: "#/definitions/RelatedDataProduct"
+        examples:
+          - [{ "ordId": "sap.foo.bar:dataProduct:Product:v1", "relationType": "foo.bar:relationName" }]
 
       inputPorts:
         x-feature-status: beta
@@ -2545,7 +2821,7 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: openapi-v2
             description: |-
               [OpenAPI 2 / Swagger 2](https://spec.openapis.org/oas/v2.0.html) API Definition for [REST](https://en.wikipedia.org/wiki/Representational_state_transfer) APIs.
@@ -2567,7 +2843,7 @@ definitions:
           - const: edmx
             description: |-
               [OData](https://www.odata.org/documentation/) APIs can be described via edmx XML files.
-              For OData V2 APIs, this is standardized through the [Common Schema Definition Language (CSDL) V2](https://www.odata.org/documentation/odata-version-2-0/overview/#ServiceMetadataDocument).
+              For OData V2 APIs, this is standardized through the [Common Schema Definition Language (CSDL) V2](https://www.odata.org/documentation/odata-version-2-0/overview/).
               For OData V4 APIs, this is standardized through the [CSDL XML Representation](https://docs.oasis-open.org/odata/odata-csdl-xml/v4.01/odata-csdl-xml-v4.01.html)
               The `mediaType` MUST be be set to `application/xml`.
               The `apiProtocol` MUST be set to `odata-v2` or `odata-v4`.
@@ -2595,7 +2871,7 @@ definitions:
               The `apiProtocol` MUST be set to `soap-inbound` or `soap-outbound`.
           - const: a2a-agent-card
             description: |-
-              [A2A Agent Card](https://a2a-protocol.org/topics/agent-discovery/) is a machine-readable description of an A2A Agent.
+              [A2A Agent Card](https://a2a-protocol.org/latest/specification/#8-agent-discovery-the-agent-card) is a machine-readable description of an A2A Agent.
               The `mediaType` MUST be be set to `application/json`.
               The `apiProtocol` MUST be set to `a2a`.
             x-introduced-in-version: "1.12.2"
@@ -2612,8 +2888,33 @@ definitions:
           - const: sap-csn-interop-effective-v1
             description: |-
               [CSN Interop Effective](https://sap.github.io/csn-interop-specification/) is a standardized and interoperable [CSN](https://cap.cloud.sap/docs/cds/csn) export, used to describe [CDS](https://cap.cloud.sap/docs/cds/) models.
-              The `mediaType` MUST be be set to `application/json`.
+              This definition MAY be provided as complementary metadata for any `apiProtocol` that permits API Resource definitions.
+              It describes the same underlying API Resource and complements any definition required by that protocol; those requirements still apply.
+              Protocols that prohibit API Resource definitions, such as `sap-ina-api-v1`, remain excluded.
+              The `mediaType` MUST be set to `application/json`.
             x-introduced-in-version: "1.9.4"
+          - const: ord:overlay:v1
+            x-deprecated-in-version: "1.17.2"
+            x-deprecation-text: |-
+              New publications SHOULD reference this file through an Overlay Resource in `overlays[].definitions[]`.
+              Existing attached resource definitions remain valid and supported.
+            x-feature-status: alpha
+            x-introduced-in-version: "1.15.0"
+            description: |-
+              ORD Overlay file for patching referenced resource definition files.
+              For details, see [ORD Overlay](../../spec-v1/interfaces/OrdOverlay).
+              The `mediaType` MUST be set to `application/json`.
+          - const: oas-overlay-v1
+            x-deprecated-in-version: "1.17.2"
+            x-deprecation-text: |-
+              New publications SHOULD reference this file through an Overlay Resource in `overlays[].definitions[]`.
+              Existing attached resource definitions remain valid and supported.
+            x-introduced-in-version: "1.17.0"
+            description: |-
+              [OpenAPI Overlay v1.0.0](https://spec.openapis.org/overlay/v1.0.0.html) document for patching an OpenAPI definition.
+              Use this when overlays are authored in the OpenAPI Initiative Overlay format rather than the
+              [ORD Overlay](../../spec-v1/interfaces/OrdOverlay) format.
+              The `mediaType` MUST be set to `application/json` or `application/yaml`.
           - const: custom
             description: |-
               If chosen, `customType` MUST be provided.
@@ -2625,7 +2926,7 @@ definitions:
         description: |-
           If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
 
-          MUST be a valid [Specification ID](../index.md#specification-id).
+          MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
 
           MUST only be provided if `type` is set to `custom`.
         pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
@@ -2654,7 +2955,8 @@ definitions:
         description: |-
           [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
 
-          It is RECOMMENDED to provide a relative URL (to base URL).
+          It is RECOMMENDED to provide a relative URL.
+          If relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
         examples:
           - /api/openApi.yaml
           - https://example.com/api/API_RFQ_PROCESS_SRV/$metadata
@@ -2688,6 +2990,42 @@ definitions:
         examples:
           - - type: "open"
 
+      purpose: &resourceDefinitionPurpose
+        type: string
+        x-feature-status: alpha
+        x-introduced-in-version: "1.15.0"
+        description: |-
+          Marks a resource definition as a *complementary* variant of the resource's default definition,
+          for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+          All entries in the definitions list, with or without `purpose`, MUST describe the same
+          underlying resource; see the list property for the full modelling rules.
+
+          Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
+          key for entries in the definitions list.
+
+          MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
+          values standardized by the ORD specification itself; custom values MUST use a vendor- or
+          product-specific namespace prefix (e.g. `foo.bar:my-purpose`).
+        anyOf: # Extensible enum. See https://opensource.zalando.com/restful-api-guidelines/#112
+          - type: string
+            pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+)$
+            description: |-
+              Any valid [Concept ID](../concepts/identifiers.md#concept-id).
+          - const: ord:ai-enrichment
+            description: |-
+              The definition is enriched with additional metadata specifically for AI/agent consumption.
+              This may include enhanced descriptions, examples, or semantic annotations that help AI systems
+              better understand and utilize the API or event resource.
+            x-introduced-in-version: "1.15.0"
+          - const: ord:agent-security-permissions
+            description: |-
+              The definition describes the security permissions an AI agent requires to access the resource.
+              This allows agent runtimes and consent flows to discover and request the appropriate
+              authorizations before the agent invokes the resource.
+            x-introduced-in-version: "1.16.2"
+        examples:
+          - ord:ai-enrichment
+
     additionalProperties: false
     required:
       - type
@@ -2711,10 +3049,10 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: asyncapi-v2
             description: |-
-              [AsyncAPI 2](https://www.asyncapi.com/docs/specifications/2.0.0) API definition for events.
+              [AsyncAPI 2](https://www.asyncapi.com/docs/reference/specification/v2.0.0) API definition for events.
               The SAP Event Catalog Specification also falls under this category, as it is a valid AsyncAPI definition.
           - const: sap-csn-interop-effective-v1
             description: |-
@@ -2727,6 +3065,17 @@ definitions:
               WARNING: Only expose the CDS Service definition that effectively is governed by the API contract and stability. Do not expose internal models!
 
               The `mediaType` MUST be be set to `application/json`.
+          - const: ord:overlay:v1
+            x-deprecated-in-version: "1.17.2"
+            x-deprecation-text: |-
+              New publications SHOULD reference this file through an Overlay Resource in `overlays[].definitions[]`.
+              Existing attached resource definitions remain valid and supported.
+            x-feature-status: alpha
+            x-introduced-in-version: "1.15.0"
+            description: |-
+              ORD Overlay file for patching metadata / resource definition files.
+              For details, see [ORD Overlay](../../spec-v1/interfaces/OrdOverlay).
+              The `mediaType` MUST be set to `application/json`.
           - const: custom
             description: |-
               If chosen, `customType` MUST be provided.
@@ -2750,6 +3099,9 @@ definitions:
 
       visibility:
         <<: *definitionVisibility
+
+      purpose:
+        <<: *resourceDefinitionPurpose
 
     additionalProperties: false
     required:
@@ -2777,7 +3129,7 @@ definitions:
     properties:
       ordId:
         <<: *ordId
-        pattern: ^([a-z0-9-]+(?:[.][a-z0-9-]+)*):(agent):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(agent):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
         examples:
           - "sap.foo.bar:agent:disputeAgent:v1"
 
@@ -2799,6 +3151,11 @@ definitions:
         type: string
         minLength: 1
         description: *descriptionText
+
+      aiHint:
+        <<: *aiHint
+        examples:
+          - "Invoke this agent to **resolve** open dispute cases. Provide the `caseId`; the agent autonomously gathers evidence, proposes resolution, and awaits approval before closing."
 
       partOfPackage:
         <<: *partOfPackage
@@ -2920,7 +3277,7 @@ definitions:
           MUST be a valid reference to an [Integration Dependency](#integration-dependency) ORD ID.
         items:
           type: string
-          pattern: ^([a-z0-9-]+(?:[.][a-z0-9-]+)*):(integrationDependency):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(integrationDependency):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
           maxLength: 255
           x-association-target:
             - "#/definitions/IntegrationDependency/ordId"
@@ -2928,7 +3285,21 @@ definitions:
           - ["sap.foo.bar:integrationDependency:DisputeCaseManagement:v1"]
 
       definitions:
-        <<: *resourceDefinitions
+        type: array
+        x-feature-status: beta
+        x-introduced-in-version: "1.18.0"
+        description: |-
+          Optional list of machine-readable definitions that describe protocol-independent aspects of this Agent, such as business KPIs or test cases.
+          Every entry MUST describe the same Agent; different definition types MAY describe complementary aspects of that Agent.
+          The same definition type MUST NOT be provided more than once, except with a different visibility.
+
+          A2A Agent Cards describe the interaction API and MUST be provided through the exposed API Resource's `resourceDefinitions`, not through `Agent.definitions`.
+          The Agent references that API Resource through `exposedApiResources`.
+
+          If pre-delivered definitions are added or changed, the Agent's `version` MUST be incremented.
+          An ORD aggregator MAY only (re)fetch pre-delivered definitions again when the `version` was incremented.
+          Runtime customizations MUST update `lastUpdate` and MUST NOT increment `version`, except that a SemVer build-metadata suffix MAY be added or incremented.
+          See [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md#the-version-field).
         items:
           $ref: "#/definitions/AgentDefinition"
 
@@ -2962,22 +3333,24 @@ definitions:
   AgentDefinition:
     type: object
     title: Agent Definition
-    x-introduced-in-version: "1.15.0"
     x-feature-status: beta
+    x-introduced-in-version: "1.18.0"
     x-ums-type: "custom"
     description: |-
-      Link and categorization of a machine-readable agent definition.
+      Link and categorization of a machine-readable definition of a protocol-independent aspect of an Agent.
+      Definition types identify the specification of the linked artifact; ORD does not standardize the artifact's content.
+      A2A Agent Cards belong to the exposed API Resource's `resourceDefinitions`.
     properties:
       type:
-        description: Type of the agent resource definition
         type: string
-        anyOf:
-          - type: string
-            pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
-            description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+        description: |-
+          Type of the Agent definition.
+          MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
+          The examples illustrate proposed SAP-internal definition specifications, not ORD-standardized definition types.
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
         examples:
-          - "sap.example:agentcard-definition:v1"
+          - "sap.ai:business-kpis:v1"
+          - "sap.ai:test-cases:v1"
 
       mediaType:
         <<: *mediaType
@@ -2985,7 +3358,8 @@ definitions:
       url:
         <<: *resourceDefinitionUrl
         examples:
-          - /agents/someAgent/someDocument.json
+          - /agents/fulfillment/business-kpis.json
+          - /agents/fulfillment/test-cases.json
 
       accessStrategies:
         <<: *accessStrategies
@@ -2998,6 +3372,255 @@ definitions:
       - type
       - mediaType
       - url
+
+  ############################################################################################################
+
+  Overlay:
+    type: object
+    title: Overlay
+    x-ums-type: root
+    x-introduced-in-version: "1.15.0"
+    x-feature-status: alpha
+    x-ums-implements: "#/definitions/OrdResource"
+    description: |-
+      An Overlay Resource is a standalone, versioned resource that references a metadata patch file.
+      Overlays enrich / patch resource definition files (e.g. OpenAPI) without modifying the originals, e.g. to add AI-optimized descriptions, apply governance annotations, or adapt definitions for a specific audience / purpose.
+
+      Use an Overlay Resource for independently managed enrichment, governance annotations, or audience-specific adaptations.
+      New overlay publications SHOULD use an Overlay Resource, including producer-owned overlays that patch a single resource.
+      Attaching overlays as API or Event resource definitions is deprecated; existing publications remain valid.
+    properties:
+      ordId:
+        <<: *ordId
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(overlay):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+        examples:
+          - "sap.foo:overlay:astronomy-api-ai-enrichment:v1"
+
+      title:
+        <<: *title
+        examples:
+          - Astronomy API AI Enrichment Overlay
+
+      description:
+        type: string
+        minLength: 1
+        description: *descriptionText
+
+      version:
+        <<: *version
+
+      lastUpdate:
+        <<: *lastUpdate
+
+      visibility:
+        <<: *visibility
+
+      purpose:
+        <<: *resourceDefinitionPurpose
+        x-introduced-in-version: "1.17.2"
+        description: |-
+          Optional purpose of the resource definition produced by applying this overlay.
+          This describes the output; `targets[].resourceDefinition.purpose` selects the input.
+          If omitted, the output definition has no purpose.
+
+      releaseStatus:
+        <<: *releaseStatus
+
+      targets:
+        type: array
+        minItems: 1
+        maxItems: 1
+        x-introduced-in-version: "1.17.2"
+        description: |-
+          Required explicit selection of the input resource definition patched by the referenced overlay files.
+          MUST contain exactly one target so consumers can resolve the input from the ORD Document.
+          If an overlay file also provides target metadata, it MUST identify the same input.
+        items:
+          $ref: "#/definitions/OverlayResourceTarget"
+
+      relatedApiResources:
+        <<: *relatedApiResources
+        x-introduced-in-version: "1.15.0"
+        x-deprecated-in-version: "1.17.2"
+        x-deprecation-text: |-
+          Use `targets` for explicit input-definition selection in new publications.
+          Existing related-resource lists remain valid.
+        description: |-
+          Optional legacy list of API Resources whose definition files this overlay patches.
+          Consumers use the required `targets` entry for input-definition selection.
+          Existing related-resource lists remain valid but do not replace that selection.
+          Use `relationType: ord:patches` to express the patching relationship.
+
+      relatedEventResources:
+        <<: *relatedEventResources
+        x-introduced-in-version: "1.15.0"
+        x-deprecated-in-version: "1.17.2"
+        x-deprecation-text: |-
+          Use `targets` for explicit input-definition selection in new publications.
+          Existing related-resource lists remain valid.
+        description: |-
+          Optional legacy list of Event Resources whose definition files this overlay patches.
+          Consumers use the required `targets` entry for input-definition selection.
+          Existing related-resource lists remain valid but do not replace that selection.
+          Use `relationType: ord:patches` to express the patching relationship.
+
+      definitions:
+        type: array
+        description: |-
+          List of overlay definition files referenced by this ORD Overlay Resource.
+          Each entry points to an overlay document that contains the actual patches.
+        items:
+          $ref: "#/definitions/OverlayDefinition"
+
+      tags:
+        <<: *tags 
+        
+      labels:
+        <<: *labels
+
+    additionalProperties: false
+    required:
+      - ordId
+      - version
+      - releaseStatus
+      - visibility
+      - targets
+    x-recommended:
+      - lastUpdate
+
+  ############################################################################################################
+
+  OverlayDefinition:
+    type: object
+    title: Overlay Definition
+    x-ums-type: "custom"
+    x-introduced-in-version: "1.15.0"
+    x-feature-status: alpha
+    description: |-
+      Link to a machine-readable [ORD Overlay](../../spec-v1/interfaces/OrdOverlay) document.
+    properties:
+      type:
+        description: Type of the overlay definition
+        type: string
+        anyOf:
+          - const: "ord:overlay:v1"
+            description: |-
+              ORD Overlay document (v1). The `mediaType` MUST be set to `application/json`.
+          - const: "oas-overlay-v1"
+            x-introduced-in-version: "1.17.0"
+            description: |-
+              [OpenAPI Overlay v1.0.0](https://spec.openapis.org/overlay/v1.0.0.html) document for patching an OpenAPI definition.
+              The `mediaType` MUST be set to `application/json` or `application/yaml`.
+          - type: string
+            pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+            description: |-
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
+        examples:
+          - "ord:overlay:v1"
+
+      mediaType:
+        <<: *mediaType
+
+      url:
+        <<: *resourceDefinitionUrl
+        examples:
+          - /open-resource-discovery/v1/overlays/ai-enrichment.overlay.json
+
+      accessStrategies:
+        <<: *accessStrategies
+
+      visibility:
+        <<: *definitionVisibility
+        x-deprecated-in-version: "1.17.2"
+        x-deprecation-text: |-
+          Prefer the containing Overlay Resource's `visibility` in new publications.
+          Existing definition-level visibility continues to apply, including its inheritance and restriction rules.
+
+    additionalProperties: false
+    required:
+      - type
+      - mediaType
+      - url
+
+  ############################################################################################################
+
+  OverlayResourceTarget:
+    type: object
+    title: Overlay Resource Target
+    x-ums-type: embedded
+    x-introduced-in-version: "1.17.2"
+    description: |-
+      Selects one ORD resource and one concrete input resource definition in the aggregation context.
+      Consumers MUST resolve exactly one input definition; zero or multiple matches MUST report an error.
+      This selection does not change the target resource's identity or the overlay's output visibility and purpose.
+    additionalProperties: false
+    properties:
+      ordId:
+        <<: *ordId
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+        description: ORD ID of the resource whose definition is patched.
+        x-introduced-in-version: "1.17.2"
+      resourceDefinition:
+        $ref: "#/definitions/OverlayTargetResourceDefinition"
+        x-introduced-in-version: "1.17.2"
+    required:
+      - ordId
+      - resourceDefinition
+
+  OverlayTargetResourceDefinition:
+    type: object
+    title: Overlay Target Resource Definition
+    x-ums-type: embedded
+    x-introduced-in-version: "1.17.2"
+    description: |-
+      Exact matching criteria for the input definition, independent of the overlay's output visibility and purpose.
+      `type`, `mediaType`, and effective `visibility` MUST match the input definition.
+      Effective visibility includes visibility inherited from the target resource.
+      If `purpose` is omitted, select the primary definition without a purpose; omission is not a wildcard.
+      For legacy input definitions with `type: custom`, match `type` against the input's `customType`.
+    additionalProperties: false
+    properties:
+      type:
+        type: string
+        description: Type of the input resource definition, using its resource-definition type vocabulary.
+        x-introduced-in-version: "1.17.2"
+        anyOf:
+          - type: string
+            pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+          - const: openapi-v2
+          - const: openapi-v3
+          - const: openapi-v3.1+
+          - const: raml-v1
+          - const: edmx
+          - const: csdl-json
+          - const: graphql-sdl
+          - const: wsdl-v1
+          - const: wsdl-v2
+          - const: a2a-agent-card
+          - const: sap-rfc-metadata-v1
+          - const: sap-sql-api-definition-v1
+          - const: sap-csn-interop-effective-v1
+          - const: asyncapi-v2
+          - const: sap.mdo:mdi-capability-definition:v1
+          - const: oas-overlay-v1
+          - const: arazzo-v1
+      mediaType:
+        <<: *mediaType
+        x-introduced-in-version: "1.17.2"
+      visibility:
+        <<: *visibility
+        x-introduced-in-version: "1.17.2"
+        description: |-
+          Required effective visibility of the input definition, including inheritance from its resource.
+          MUST be provided explicitly; there is no default visibility for target selection.
+      purpose:
+        <<: *resourceDefinitionPurpose
+        description: Optional purpose of the input definition; omit to select a definition without a purpose.
+        x-introduced-in-version: "1.17.2"
+    required:
+      - type
+      - mediaType
+      - visibility
 
   ############################################################################################################
 
@@ -3091,6 +3714,8 @@ definitions:
     description: |-
       Capabilities can be used to describe use case specific capabilities, most notably supported features or additional information (like configuration) that needs to be understood from outside.
       This is a generic ORD concept that aims to cover many different capability discovery use cases that would otherwise need be implemented as individual service provider interfaces (SPIs).
+      To avoid accidental ORD ID collisions between capabilities of different types, publishers are RECOMMENDED to include the capability type in the ORD ID.
+      The type can be represented either as a sub-context namespace, for example `foo.bar.skill:capability:disputeSummarization:v1`, or as a suffix in the local identifier, for example `foo.bar:capability:disputeSummarizationSkill:v1`.
 
       If a capability needs to expose more information than possible with generic capability properties, a custom capability definition can be defined and referenced in ORD.
       This is the same idea and mechanism as with API resources and their resource definition formats.
@@ -3114,18 +3739,44 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
+          - const: "agent-skill"
+            x-introduced-in-version: "1.17.0"
+            description: |-
+              An agent skill is a discrete, reusable capability that an agent can perform.
+              Agent skills can be invoked by agents or other systems and represent
+              a well-defined task or function that the agent is capable of executing.
+              A definition is optional.
+              If a definition is provided, its `type` is RECOMMENDED to be `agent-skill-zip`.
+          - const: "agent-plugin"
+            x-introduced-in-version: "1.17.0"
+            description: |-
+              An agent plugin bundles multiple agent resources (such as one or more agent skills) into a single, distributable package.
+              Where an `agent-skill` describes a single discrete capability, an `agent-plugin` groups related agent resources together
+              so they can be discovered, versioned, and installed as one unit.
+              A definition is optional.
+              If a definition is provided, its `type` is RECOMMENDED to be `agent-plugin-zip`.
           - const: "sap.mdo:mdi-capability:v1"
             description: |-
               Capability for SAP Master Data Integration (MDI).
 
               For the capability definitions: `type` MUST ONLY be set to `sap.mdo:mdi-capability-definition:v1`.
+          - const: workflow
+            x-introduced-in-version: "1.17.0"
+            description: |-
+              Standardized capability representing an executable, multi-step workflow that orchestrates
+              one or more APIs. Typically defined via an [Arazzo](https://spec.openapis.org/arazzo/v1.0.0.html)
+              document attached as a capability definition with `type: "arazzo-v1"`.
+
+              Workflow capabilities SHOULD list every API Resource they interact with in
+              `relatedApiResources`, each with
+              `relationType: "ord:orchestrates"`.
           - const: custom
             description: |-
               If chosen, `customType` MUST be provided.
             # Deprecate this in future?
         examples:
-          - custom
+          - "agent-skill"
 
       customType:
         <<: *customType
@@ -3144,6 +3795,10 @@ definitions:
         minLength: 1
         description: *descriptionText
 
+      aiHint:
+        <<: *aiHint
+        examples: []
+
       partOfPackage:
         <<: *partOfPackage
         x-ums-reverse-relationship:
@@ -3159,6 +3814,11 @@ definitions:
           propertyName: capabilityMembers
           description: |-
             The Capabilities that are part the given Group.
+
+      partOfProducts:
+        <<: *partOfProducts
+        x-introduced-in-version: "1.17.0"
+        minItems: 0
 
       version:
         <<: *version
@@ -3177,6 +3837,34 @@ definitions:
 
       minSystemVersion:
         <<: *minSystemVersion
+
+      responsible:
+        <<: *responsible
+        x-introduced-in-version: "1.17.0"
+
+      deprecationDate:
+        <<: *deprecationDate
+        x-introduced-in-version: "1.17.0"
+
+      sunsetDate:
+        <<: *sunsetDate
+        x-introduced-in-version: "1.17.0"
+
+      successors:
+        <<: *successors
+        x-introduced-in-version: "1.17.0"
+        items:
+          type: string
+          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(capability):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+          x-association-target:
+            - "#/definitions/Capability/ordId"
+          maxLength: 255
+        examples:
+          - ["sap.foo.bar:capability:fieldExtensibility:v2"]
+
+      changelogEntries:
+        <<: *changelogEntries
+        x-introduced-in-version: "1.17.0"
 
       relatedEntityTypes:
         # NOTE: It would have been better for consistency and evolution to use the `RelatedEntityType` object
@@ -3220,6 +3908,26 @@ definitions:
         examples:
           - [{ "ordId": "sap.foo:capability:baseExtensibility:v1", "relationType": "foo.bar:relationName" }]
 
+      integrationDependencies:
+        type: array
+        x-introduced-in-version: "1.17.0"
+        description: |-
+          Optional list of integration dependencies that the capability relies on.
+
+          This is particularly useful for capabilities of type `agent-skill` or `agent-plugin`, which may require access to API Resources, Event Resources, or other Capabilities to function.
+          The mechanism is the same as for [Agents](#agent), and the direct analogue of `inputPorts` on [Data Products](#data-product): the artifact itself declares what it needs to run.
+          Runtime-specific connector configuration, credentials, guardrails, provisioning, and activation behavior remain outside this definition.
+
+          MUST be a valid reference to an [Integration Dependency](#integration-dependency) ORD ID.
+        items:
+          type: string
+          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(integrationDependency):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+          maxLength: 255
+          x-association-target:
+            - "#/definitions/IntegrationDependency/ordId"
+        examples:
+          - ["sap.foo.bar:integrationDependency:DocumentProcessing:v1"]
+
       definitions:
         <<: *resourceDefinitions
         items:
@@ -3230,6 +3938,22 @@ definitions:
         description: |-
           Generic Links with arbitrary meaning and content.
 
+      extensible:
+        <<: *extensible
+        x-introduced-in-version: "1.17.0"
+
+      countries:
+        <<: *countries
+        x-introduced-in-version: "1.17.0"
+
+      lineOfBusiness:
+        <<: *lineOfBusiness
+        x-introduced-in-version: "1.17.0"
+
+      industry:
+        <<: *industry
+        x-introduced-in-version: "1.17.0"
+
       tags:
         <<: *tags
 
@@ -3238,6 +3962,10 @@ definitions:
 
       documentationLabels:
         <<: *documentationLabels
+
+      policyLevels:
+        <<: *policyLevels
+        x-introduced-in-version: "1.17.0"
 
       systemInstanceAware:
         <<: *systemInstanceAware
@@ -3271,13 +3999,40 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
+          - const: "agent-skill-zip"
+            x-introduced-in-version: "1.17.0"
+            description: |-
+              A ZIP archive containing an agent skill and its relevant assets, such as instructions, configuration, schemas, or scripts.
+              ORD treats the archive as opaque and does not prescribe its internal layout or format version.
+              Package-format identification and versioning remain outside this definition type.
+
+              The `mediaType` MUST be set to `application/zip`.
+              When this definition type is used, the enclosing capability `type` MUST be set to `agent-skill`.
+          - const: "agent-plugin-zip"
+            x-introduced-in-version: "1.17.0"
+            description: |-
+              A ZIP archive that bundles multiple agent resources (such as one or more agent skills) into a single agent plugin package,
+              including all relevant assets such as configuration and schema files.
+              ORD treats the archive as opaque and does not prescribe its internal layout or format version.
+              Package-format identification and versioning remain outside this definition type.
+
+              The `mediaType` MUST be set to `application/zip`.
+              When this definition type is used, the enclosing capability `type` MUST be set to `agent-plugin`.
           - const: "sap.mdo:mdi-capability-definition:v1"
             description: |-
               Specification for describing master data integration capabilities for Master Data Orchestration (MDO).
 
               The `mediaType` MUST be set to `application/json`.
               The capability `type` MUST be set to `sap.mdo:mdi-capability:v1`.
+          - const: arazzo-v1
+            x-introduced-in-version: "1.17.0"
+            description: |-
+              [Arazzo Specification v1.0.0](https://spec.openapis.org/arazzo/v1.0.0.html) workflow document
+              describing multi-step API interactions.
+
+              The `mediaType` MUST be set to `application/json` or `application/yaml`.
+              The capability `type` SHOULD be set to `workflow`.
           - const: custom
             description: |-
               If chosen, a custom type MUST be provided via `customType`
@@ -3302,6 +4057,9 @@ definitions:
 
       visibility:
         <<: *definitionVisibility
+
+      purpose:
+        <<: *resourceDefinitionPurpose
 
     additionalProperties: false
     required:
@@ -3414,7 +4172,8 @@ definitions:
         description: |-
           List of integration aspects that make up the Integration Dependency.
 
-          Each aspect listed is a dedicated, constituent part (AND condition).
+          Each mandatory aspect is a dedicated, constituent part that needs to be fulfilled (AND condition).
+          System-type aspects can be combined with more detailed API-resource, event-resource or capability aspects.
         items:
           $ref: "#/definitions/IntegrationAspect"
 
@@ -3468,7 +4227,7 @@ definitions:
       Each aspect can list references to resources, which could be owned and defined by the integration target or by the described system itself.
       In case the reference links to own resources, it is implied that they are to be used by the integration target to fulfill the Integration Dependency.
 
-      If multiple resources are given within an aspect, they are considered alternatives to each other (OR condition).
+      If multiple dependencies are given within an aspect, including across `systemTypes`, `apiResources`, `eventResources` and `capabilities`, they are considered alternatives to each other (OR condition).
       In case an AND condition is needed, multiple aspects need to be added to the Integration Dependency.
     properties:
       title:
@@ -3513,9 +4272,27 @@ definitions:
         items:
           $ref: "#/definitions/CapabilityIntegrationAspect"
 
+      systemTypes:
+        type: array
+        x-introduced-in-version: "1.17.0"
+        description: |-
+          List of alternative system types that can fulfill this aspect without requiring a specific API resource, event resource or capability (OR condition).
+
+          Each entry identifies a [system type](../index.md#system-type) by its system namespace and can optionally require a minimum system version.
+          Use separate aspects when multiple system types are required (AND condition).
+          System-type aspects can be combined with more detailed resource or capability aspects in the same Integration Dependency.
+        items:
+          $ref: "#/definitions/SystemTypeIntegrationAspect"
+        minItems: 1
+        uniqueItems: true
+        examples:
+          - [{ systemNamespace: "foo.bar" }]
+
+      labels:
+        <<: *labels
+
     additionalProperties: false
     required:
-      - title # TODO: Do we need a mandatory title?
       - mandatory
 
   ############################################################################################################
@@ -3542,7 +4319,12 @@ definitions:
       subset:
         type: array
         description: |-
-          List of individual API operations that are sufficient to achieve the aspect.
+          Narrows the dependency to only the listed API operations (or MCP tools) that are required to achieve the aspect.
+
+          If `subset` is not provided, the dependency implies that all operations of the referenced resource may be used.
+          If `subset` is provided, only the listed operations are required — consumers MUST NOT assume that other operations are available or permitted.
+
+          For more details and examples, see [Integration Dependency](../concepts/integration-dependency).
         items:
           $ref: "#/definitions/ApiResourceIntegrationAspectSubset"
 
@@ -3555,6 +4337,9 @@ definitions:
       #     pattern: ^([a-z0-9]+(?:[.][a-z0-9]+]*):(consumptionBundle):([a-zA-Z0-9._\-]+):(alpha|beta|v[0-9]+|)$
       #   examples:
       #     - ['sap.foo:consumptionBundle:basicAuth:v1']
+
+      labels:
+        <<: *labels
 
     additionalProperties: false
     required:
@@ -3589,14 +4374,14 @@ definitions:
       systemTypeRestriction:
         type: array
         description: |-
-          In case that the event subscriptions are limited to known [system types](../index.md#system-type), they can be listed here as [system namespaces](../index.md#system-namespace).
+          In case that the event subscriptions are limited to known [system types](../index.md#system-type), they can be listed here as [system namespaces](../concepts/identifiers.md#system-namespace).
 
           If given, only system types of the defined namespaces are supported as integration partners.
           If not given, there is no restriction which system type provides the events.
         items:
           type: string
           description: |
-            Valid [system namespace](../index.md#system-namespace).
+            Valid [system namespace](../concepts/identifiers.md#system-namespace).
           pattern: ^[a-z0-9]+(?:[.][a-z0-9]+){1}$
         minItems: 1
         examples:
@@ -3604,6 +4389,9 @@ definitions:
 
       # consumptionBundleRestriction:
       #   <<: *consumptionBundleRestriction
+
+      labels:
+        <<: *labels
 
     additionalProperties: false
     required:
@@ -3644,10 +4432,13 @@ definitions:
     x-introduced-in-version: "1.10.0"
     x-ums-type: "custom"
     description: |-
-      Defines that API Resource Integration Aspect only requires a subset of the referenced contract.
+      Defines that the API Resource Integration Aspect only requires a subset of the referenced contract.
 
       For APIs, this is a list of the operations or tools that need to be available in order to make the integration work.
-      This information helps to narrow down what is really necessary and can help optimize the integration.
+      Without a `subset`, the dependency implies access to the full resource.
+      With a `subset`, only the listed operations are required, allowing consumers to understand /load only the minimal surface area needed.
+
+      For more details and examples, see [Integration Dependency](../concepts/integration-dependency).
     properties:
       operationId:
         type: string
@@ -3683,9 +4474,82 @@ definitions:
       minVersion:
         <<: *minVersion
 
+      subset:
+        type: array
+        x-introduced-in-version: "1.17.0"
+        description: |-
+          List of skills within the referenced capability that are required.
+
+          This is primarily intended for bundling capabilities such as `agent-plugin`, which package multiple agent skills.
+          If `subset` is not provided, the dependency implies the whole capability (e.g. the consumer installs the entire plugin).
+          If `subset` is provided, only the listed skills are required, letting consumers load only the minimal surface area into the harness / context.
+        items:
+          $ref: "#/definitions/CapabilityIntegrationAspectSubset"
+
+      labels:
+        <<: *labels
+
     additionalProperties: false
     required:
       - ordId
+
+  ############################################################################################################
+
+  SystemTypeIntegrationAspect:
+    type: object
+    title: System Type Integration Aspect
+    x-introduced-in-version: "1.17.0"
+    x-ums-type: "custom"
+    description: |-
+      System-type related integration aspect.
+    properties:
+      systemNamespace:
+        type: string
+        description: |-
+          The [system namespace](../concepts/identifiers.md#system-namespace) that identifies the required system type.
+        pattern: ^[a-z0-9]+(?:[.][a-z0-9]+){1}$
+        maxLength: 32
+        examples:
+          - "foo.bar"
+
+      minSystemVersion:
+        <<: *minSystemVersion
+        description: |-
+          Minimum [system version](../index.md#system-version) that the integration requires.
+          The target system version MUST be greater than or equal to this value according to Semantic Versioning precedence.
+
+    additionalProperties: false
+    required:
+      - systemNamespace
+
+  ############################################################################################################
+
+  CapabilityIntegrationAspectSubset:
+    type: object
+    title: Capability Integration Aspect Subset
+    x-introduced-in-version: "1.17.0"
+    x-ums-type: "custom"
+    description: |-
+      Defines that the Capability Integration Aspect only requires a subset of the referenced capability.
+
+      For bundling capabilities such as `agent-plugin`, this is the list of contained skills that need to be available to make the integration work.
+      Without a `subset`, the dependency implies the whole capability (e.g. the entire plugin).
+      With a `subset`, only the listed skills are required, allowing consumers to understand / load only the minimal surface area needed.
+    properties:
+      skillName:
+        type: string
+        description: |-
+          The name of the individual skill within the referenced capability.
+
+          This MUST be a name that is understood within the referenced capability's definition (e.g. the skill `name` inside an `agent-plugin` bundle).
+          Where the referenced capability uses the Agent Skills format, `skillName` MUST match the `name` field in the referenced skill's `SKILL.md` frontmatter.
+        examples:
+          - "disputeSummarization"
+          - "disputeResolution"
+
+    additionalProperties: false
+    required:
+      - skillName
 
   ############################################################################################################
 
@@ -3696,14 +4560,15 @@ definitions:
     description: |-
       The vendor of a product or a package, usually a corporation or a customer / user.
 
-      The vendor of a `Package` is the owner or creator of the content of the package.
+      The vendor of a `Package` is the authoritative statement of the current ownership attribution for the content of the Package.
+      It is independent of the namespaces of the resource ORD IDs and MUST NOT be derived from them.
       The vendor of a `Product` is the owner of the product.
 
-      If the resources are created by the customer / user of the described system, `customer:vendor:Customer:` MUST be used as vendor.
+      If ownership of the Package contents is attributed to the customer / user of the described system, `customer:vendor:Customer:` MUST be used as vendor.
 
-      Both have already a [vendor namespace](../index.md#vendor-namespace) within their ORD ID.
-      The `Vendor` entity is giving more details on the vendor namespace.
-      For one vendor namespace there MUST only be exactly one `Vendor` ORD entity describing it.
+      Every Vendor ORD ID contains its [vendor namespace](../concepts/identifiers.md#vendor-namespace).
+      The `Vendor` entity provides more details about that vendor namespace.
+      Exactly one `Vendor` ORD entity MUST describe each vendor namespace.
 
       For example: The only correct value for a SAP vendor reference is `sap:vendor:SAP:`.
     properties:
@@ -3720,9 +4585,16 @@ definitions:
         examples:
           - SAP
 
+      correlationIds:
+        <<: *correlationIds
+        x-introduced-in-version: "1.17.1"
+
       partners:
-        # Note: It's a bit unclear how and whether we actually use this
         type: array
+        x-deprecated-in-version: "1.17.2"
+        x-deprecation-text: |-
+          Deprecated without replacement. New ORD documents SHOULD omit this property. Partner relationships are typically managed outside the scope of ORD. If you need to make the relationships discoverable, make sure the vendor ORD-ID or `correlationIds` point allow to reach the correct record in the partnership management systems.
+          Existing documents using `partners` remain valid.
         description: |-
           Optional list of partner vendors, referenced through their ORD ID.
 
@@ -3879,7 +4751,7 @@ definitions:
           [URL](https://tools.ietf.org/html/rfc3986) of the link.
 
           The file target MAY be relative or absolute.
-          If a relative URL is given, it is relative to the [`describedSystemInstance.baseUrl`](#system-instance_baseurl).
+          If a relative URL is given, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
           If an absolute URL is given, then it MUST be openly accessible.
         examples:
           - "/ord/v1/Ariba/Files/DeveloperPortal/SAP-Ariba-developer-portal.pdf"
@@ -3927,7 +4799,7 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: terms-of-service
             description: |-
               Link to human-readable terms of service / use documentation.
@@ -3989,15 +4861,15 @@ definitions:
       If a generic [Link](#link) can also be expressed via an API / Event Resource Link, the latter MUST be chosen.
     properties:
       type:
-        # Inspiration: https://webapi-discovery.github.io/rfcs/rfc0001.html#webapiactions
+        # Inspiration: https://webapi-discovery.github.io/rfcs/rfc0001.html
         type: string
         description: |-
-          See also: [WADG0001 WebAPI type extension](https://webapi-discovery.github.io/rfcs/rfc0001.html#webapiactions)
+          See also: [WADG0001 WebAPI type extension](https://webapi-discovery.github.io/rfcs/rfc0001.html)
         anyOf:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: api-documentation
             description: |-
               Link to human-readable documentation describing the API or event resource in more detail.
@@ -4039,7 +4911,7 @@ definitions:
           [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the API or Event Resource Link.
 
           The link target SHOULD be absolute and SHOULD be openly accessible.
-          If a relative link is given, it is relative to the [`describedSystemInstance.baseUrl`](#system-instance_baseurl).
+          If a relative link is given, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
         examples:
           - https://example.com/some/absolute/url
           - /some/relative/url
@@ -4068,7 +4940,7 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: payment
             description: |-
               Links to a resource detailing pricing details of the data product.
@@ -4103,7 +4975,7 @@ definitions:
           [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the Data Product Link.
 
           The link target SHOULD be absolute and SHOULD be openly accessible.
-          If a relative link is given, it is relative to the [`describedSystemInstance.baseUrl`](#system-instance_baseurl).
+          If a relative link is given, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
         examples:
           - https://example.com/some/absolute/url
 
@@ -4124,16 +4996,22 @@ definitions:
     description: |-
       A [system instance](../index.md#system-instance) is a concrete, running instance of a system type.
       In a multi-tenant system, it corresponds to a tenant.
-      In a single-tenant system, it corresponds to the [system installation](../index.md#system-deployment) itself.
+      In a single-tenant system, it corresponds to the [system deployment](../index.md#system-deployment) itself.
     properties:
       baseUrl:
         type: string
         format: uri-reference
         description: |-
-          Optional [base URL](../index.md#base-url) of the **system instance**.
-          By providing the base URL, relative URLs in the document are resolved relative to it.
+          Optional [base URL](../index.md#base-url) of the **described system instance**.
 
-          The `baseUrl` MUST not contain a leading slash.
+          Used to resolve relative [entry point](../index.md#described-system-base-url-entry-points) URLs within this document.
+          Relative URLs to metadata files (e.g., `resourceDefinitions[].url`) are resolved against
+          the document root `baseUrl` instead — see [Relative URL Resolution](../index.md#relative-url-resolution).
+
+          ORD aggregators that hold authoritative knowledge of the described system's base URL
+          (e.g., from landscape configuration or service discovery) MAY prefer that over this value.
+
+          The `baseUrl` MUST NOT contain a trailing slash.
 
           MUST be provided if the base URL is not known to the ORD aggregators.
           MUST be provided when the document needs to be fully self contained, e.g. when used for manual imports.
@@ -4149,8 +5027,30 @@ definitions:
           Optional local ID for the system instance, as known by the described system.
 
           In case of multi-tenant systems, it is equivalent to the local tenant id.
+          This is the same identity that can be passed as the `Local-Tenant-Id` header in the
+          [`open`](../../spec-extensions/access-strategies/open.md#local-tenant-id) and
+          [`basic-auth`](../../spec-extensions/access-strategies/basic-auth.md#local-tenant-id) access strategies.
         examples:
           - "LocalTenantId123"
+
+      globalId:
+        type: string
+        x-introduced-in-version: "1.17.0"
+        description: |-
+          Optional globally unique and stable ID of the system instance (tenant), assigned by the authority responsible
+          for that tenant identity.
+
+          Unlike `localId`, which is only unique within the described system, `globalId` is intended for correlation
+          across participating systems. It is the same identity that can be passed as the `Global-Tenant-Id`
+          header in the [`open`](../../spec-extensions/access-strategies/open.md#global-tenant-id) and
+          [`basic-auth`](../../spec-extensions/access-strategies/basic-auth.md#global-tenant-id) access strategies.
+
+          The provider MUST NOT invent this value. It MAY receive the value from an authoritative tenant or landscape
+          service, including through aggregator onboarding, and include it when it can reliably correlate the described
+          system instance with that authority's record.
+        maxLength: 255
+        examples:
+          - "c6c80b52-ecc1-47f8-9303-0d55fb67fd41"
 
       correlationIds:
         <<: *correlationIds
@@ -4180,7 +5080,7 @@ definitions:
       systemNamespace:
         type: string
         description: |-
-          The [system namespace](../index.md#system-namespace) is a unique identifier for the system type.
+          The [system namespace](../concepts/identifiers.md#system-namespace) is a unique identifier for the system type.
           It is used to reference the system type in the ORD.
         pattern: ^[a-z0-9]+(?:[.][a-z0-9]+){1}$
         maxLength: 32
@@ -4269,7 +5169,7 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
               If chosen, `customDescription` SHOULD be provided.
           - const: open
             description: |-
@@ -4338,7 +5238,7 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
             description: |-
-              Any valid [Specification ID](../index.md#specification-id).
+              Any valid [Specification ID](../concepts/identifiers.md#specification-id).
               If chosen, `customDescription` SHOULD be provided.
           - const: custom
             # TODO: Deprecate this?
@@ -4398,19 +5298,22 @@ definitions:
       If multiple parties rely on the existence of certain label information,
       standardization through ORD SHOULD be preferred.
 
-      All labels attached to a `Package` will be inherited to the resources they contain.
-      Duplicate labels will be merged by the ORD aggregator according to the following rules:
-      * Values of the same label key will be merged.
-      * Duplicate values of the same label key will be removed.
+      Labels apply only to the ORD object on which they are published.
+      An ORD aggregator MUST NOT inherit labels attached to a `Package` to the resources it contains.
+      To apply a label to a resource, the provider must publish it directly on that resource.
+
+      **RECOMMENDATION**: Use a [Concept ID](../concepts/identifiers.md#concept-id) as the label key to indicate ownership and avoid naming conflicts.
+      The namespace in the Concept ID clearly identifies who owns and defines the label's semantics.
     x-ums-type: "custom"
     patternProperties:
-      "^[a-zA-Z0-9-_.]*$":
+      "^[a-zA-Z0-9-_.:\/]*$":
         type: array
         items:
           type: string
           minLength: 1
     examples:
-      - label-key-1: ["label-value-1", "label-value-2"]
+      - foo.bar:labelKeyName: ["value"]
+      - foo.bar:cost-center: ["CC-12345", "CC-67890"]
 
   ############################################################################################################
 
@@ -4422,9 +5325,10 @@ definitions:
       A Group Type defines the semantics of [group assignments](#group).
       What the Group Type means and how it is to be used correctly SHOULD be described in the `description` (which may include markdown links).
 
-      Group Types can be defined centrally (ownership by authority namespace) or decentrally (defined by application / service itself).
+      Group Types can be defined centrally (ownership by an authority namespace or another shared owning namespace) or decentrally (defined by the application / service itself).
 
       To learn more about the concept, see [Group Concept Documentation](../concepts/grouping-and-bundling#groups).
+      For the distinction between system-scoped and system-independent shared taxonomy, see [Shared Taxonomy, Resources and Contracts](../concepts/shared-resources).
     x-introduced-in-version: "1.9.0"
     properties:
       groupTypeId: &groupTypeId
@@ -4469,6 +5373,15 @@ definitions:
           Assigning a group type to be part of another group type is a lightweight and flexible approach to express such relationships.
 
           This relationship does not imply inheritance, but can be interpreted as such for specific group types and scenarios.
+
+      visibility:
+        <<: *visibility
+        x-introduced-in-version: "1.16.0"
+        default: "public"
+        description: |-
+          Defines who is allowed to discover and access this Group Type and its metadata.
+          Defaults to `public` if not set.
+          See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
 
     required:
       - groupTypeId
@@ -4551,6 +5464,15 @@ definitions:
           description: |-
             The groups that are part of the given Group, assigned from the inverse direction.
 
+      visibility:
+        <<: *visibility
+        x-introduced-in-version: "1.16.0"
+        default: "public"
+        description: |-
+          Defines who is allowed to discover and access this Group and its metadata.
+          Defaults to `public` if not set.
+          See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
+
     required:
       - groupId
       - groupTypeId
@@ -4602,21 +5524,34 @@ definitions:
     properties:
       supported:
         type: string
-        enum: ["no", "manual", "automatic"]
-        description: |-
-          This property defines whether the resource is extensible.
+        title: Extensibility Support Level
+        x-ums-type: "ignore"
+        description: Defines whether and how the resource can be extended.
+        oneOf:
+          - const: "no"
+            description: |-
+              Not extensible.
 
-          **Not extensible** means that the data model of the resource (i.e. API or event) cannot be extended with custom fields.
-          **Manually extensible** means that in addition to defining a custom field, manual activities to include the field in the data model of the resource (i.e. API or event) are required. E.g. using a specific mapping tool or by selecting the resource in the data model extension tool.
-          **Automatically extensible** means that after defining a custom field in the local domain model, the resource (i.e. API or event) is automatically extended as part of the default extension field definition.
+              The resource cannot be extended with custom fields, entities, skills, or other resource-specific elements.
+          - const: "manual"
+            description: |-
+              Manually extensible.
+
+              After defining an extension, manual activities are required to include it in the resource.
+              Examples include using a mapping tool, selecting the resource in a data model extension tool, or adding a skill to an agent.
+          - const: "automatic"
+            description: |-
+              Automatically extensible.
+
+              After defining an extension through the applicable extension mechanism, the resource is automatically extended.
 
       description:
         type: string
         minLength: 1
         description: |-
-          A description about the extensibility capabilities of this API, notated in [CommonMark](https://spec.commonmark.org/) (Markdown).
+          A description about the extensibility capabilities of this resource, notated in [CommonMark](https://spec.commonmark.org/) (Markdown).
 
-          This description may contain detailed steps on how to extend the API.
+          This description may contain detailed steps on how to extend the resource.
           Links to external resources can be provided within the description as markdown links.
 
           This description MUST be provided if `supported` is set to `manual` or `automatic`.
@@ -4637,6 +5572,7 @@ definitions:
   EntityTypeMapping:
     title: Entity Type Mapping
     type: object
+    x-hide: true
     x-introduced-in-version: "1.6.0"
     x-deprecated-in-version: "1.11.0"
     x-deprecation-text: |-
@@ -4656,8 +5592,8 @@ definitions:
       For the various resource definition formats the selection of API models may need to be expressed differently.
       As a consequence, there are different types of selectors that are specialized toward certain resource definition formats.
 
-      The target of the mapping is a correlation to an entity type via a [Correlation ID](../index.md#correlation-id)
-      or to an [ORD ID](../index.md#ord-id) of an entity type.
+      The target of the mapping is a correlation to an entity type via a [Correlation ID](../concepts/identifiers.md#correlation-id)
+      or to an [ORD ID](../concepts/identifiers.md#ord-id) of an entity type.
       It is assumed that the entity types are described in more detail or on a different abstraction level via metadata.
       When the correlation ID is used, an ORD consumer may need to know how to access the entity type metadata through conventions.
       This can be determined either by the namespace of the correlation ID,
@@ -4695,7 +5631,7 @@ definitions:
           If multiple entity types are defined as the mapping target,
           all of them can be at least partially mapped to the source API model(s).
 
-          Entity types can be referenced using either using an [ORD ID](../index.md#ord-id) or a [Correlation ID](../index.md#correlation-id).
+          Entity types can be referenced using either using an [ORD ID](../concepts/identifiers.md#ord-id) or a [Correlation ID](../concepts/identifiers.md#correlation-id).
         items:
           anyOf:
             - $ref: "#/definitions/EntityTypeOrdIdTarget"
@@ -4794,6 +5730,7 @@ definitions:
     title: Api Model Selector (Odata)
     x-introduced-in-version: "1.6.0"
     x-deprecated-in-version: "1.11.0"
+    x-hide: true
     x-deprecation-text: |-
       Use the simplified `relatedEntityTypes` instead.
 
@@ -4835,6 +5772,7 @@ definitions:
     title: Api Model Selector (Json Pointer)
     x-introduced-in-version: "1.6.0"
     x-deprecated-in-version: "1.11.0"
+    x-hide: true
     x-deprecation-text: |-
       Use the simplified `relatedEntityTypes` instead.
 
@@ -4916,6 +5854,7 @@ definitions:
     title: Entity Type Target (ORD ID)
     x-introduced-in-version: "1.6.0"
     x-deprecated-in-version: "1.11.0"
+    x-hide: true
     x-deprecation-text: |-
       Use the simplified `relatedEntityTypes` instead.
     x-ums-type: "custom"
@@ -4923,7 +5862,7 @@ definitions:
     description: |-
       Define which entity type is the target of an entity type mapping
 
-      Entity types can be referenced using a [ORD ID](../index.md#ord-id) of an entity type.
+      Entity types can be referenced using a [ORD ID](../concepts/identifiers.md#ord-id) of an entity type.
     properties:
       ordId:
         <<: *ordId
@@ -4942,10 +5881,11 @@ definitions:
   EntityTypeCorrelationIdTarget:
     title: Entity Type Target (Correlation Id)
     type: object
+    x-hide: true
     description: |-
       Define which entity type is the target of an entity type mapping
 
-      Entity types can be referenced using a [Correlation ID](../index.md#correlation-id).
+      Entity types can be referenced using a [Correlation ID](../concepts/identifiers.md#correlation-id).
     x-introduced-in-version: "1.6.0"
     x-deprecated-in-version: "1.11.0"
     x-deprecation-text: |-
@@ -4992,14 +5932,14 @@ definitions:
 
           If not provided, the relationship type has no semantics, it's "related somehow".
 
-          MUST be a valid [Concept ID](../index.md#concept-id).
+          MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id).
         x-introduced-in-version: "1.12.0"
         x-feature-status: beta
         anyOf: # Extensible enum. See https://opensource.zalando.com/restful-api-guidelines/#112
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+)$
             description: |-
-              Any valid [Concept ID](../index.md#concept-id).
+              Any valid [Concept ID](../concepts/identifiers.md#concept-id).
           - const: part-of
             description: |-
               The described entity type is a composite part of the referenced entity type.
@@ -5042,7 +5982,7 @@ definitions:
       relationType:
         type: string
         description: |-
-          Optional type of the relationship as a [Concept ID](../index.md#concept-id).
+          Optional type of the relationship as a [Concept ID](../concepts/identifiers.md#concept-id).
 
           Defines the semantic meaning of the relationship.
           If not provided, the relationship has no specific semantics ("related somehow").
@@ -5050,7 +5990,19 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+)$
             description: |-
-              Any valid [Concept ID](../index.md#concept-id).
+              Any valid [Concept ID](../concepts/identifiers.md#concept-id).
+          - const: "ord:patches"
+            x-introduced-in-version: "1.15.0"
+            description: |-
+              The source resource patches one or more definition files of the target resource.
+              Used on [ORD Overlay Resources](#overlay) to declare which API or Event resource they patch.
+          - const: "ord:orchestrates"
+            x-introduced-in-version: "1.17.0"
+            description: |-
+              The source resource orchestrates the target API Resource as part of a multi-step workflow.
+              Typically used on [Capabilities](#capability) of `type: "workflow"` (e.g. defined via an
+              [Arazzo](https://spec.openapis.org/arazzo/v1.0.0.html) document) to declare which APIs
+              the workflow invokes.
         examples:
           - "foo.bar:relationName"
     required:
@@ -5083,7 +6035,7 @@ definitions:
       relationType:
         type: string
         description: |-
-          Optional type of the relationship as a [Concept ID](../index.md#concept-id).
+          Optional type of the relationship as a [Concept ID](../concepts/identifiers.md#concept-id).
 
           Defines the semantic meaning of the relationship.
           If not provided, the relationship has no specific semantics ("related somehow").
@@ -5091,7 +6043,49 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+)$
             description: |-
-              Any valid [Concept ID](../index.md#concept-id).
+              Any valid [Concept ID](../concepts/identifiers.md#concept-id).
+          - const: "ord:patches"
+            x-introduced-in-version: "1.15.0"
+            description: |-
+              The source resource patches one or more definition files of the target resource.
+              Used on [ORD Overlay Resources](#overlay) to declare which API or Event resource they patch.
+        examples:
+          - "foo.bar:relationName"
+    required:
+      - ordId
+    additionalProperties: false
+
+  ############################################################################################################
+
+  RelatedDataProduct:
+    title: Related Data Product
+    x-introduced-in-version: "1.17.0"
+    x-ums-type: "embedded"
+    type: object
+    description: |-
+      Defines a relation to another Data Product (via its ORD ID).
+    properties:
+      ordId:
+        <<: *ordId
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(dataProduct):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+        x-association-target:
+          - "#/definitions/DataProduct/ordId"
+        x-ums-reverse-relationship:
+          propertyName: inverseRelatedDataProducts
+          description: |-
+            Data Products that declared a relationship to this Data Product.
+          min: 0
+          max: "*"
+        examples:
+          - "sap.foo.bar:dataProduct:Product:v1"
+      relationType:
+        type: string
+        description: |-
+          Optional type of the relationship as a [Concept ID](../index.md#concept-id).
+
+          Defines the semantic meaning of the relationship.
+          If not provided, the relationship has no specific semantics ("related somehow").
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+)$
         examples:
           - "foo.bar:relationName"
     required:
@@ -5124,7 +6118,7 @@ definitions:
       relationType:
         type: string
         description: |-
-          Optional type of the relationship as a [Concept ID](../index.md#concept-id).
+          Optional type of the relationship as a [Concept ID](../concepts/identifiers.md#concept-id).
 
           Defines the semantic meaning of the relationship.
           If not provided, the relationship has no specific semantics ("related somehow").
@@ -5132,7 +6126,7 @@ definitions:
           - type: string
             pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+)$
             description: |-
-              Any valid [Concept ID](../index.md#concept-id).
+              Any valid [Concept ID](../concepts/identifiers.md#concept-id).
         examples:
           - "foo.bar:relationName"
     required:
@@ -5191,7 +6185,7 @@ definitions:
           - "#/definitions/DataProduct/ordId"
           - "#/definitions/Agent/ordId"
         description: |-
-          [ORD ID](../index.md#ord-id) of the ORD resource/taxonomy that has been removed.
+          [ORD ID](../concepts/identifiers.md#ord-id) of the ORD resource/taxonomy that has been removed.
       groupId:
         <<: *groupId
         x-association-target:
@@ -5388,7 +6382,7 @@ definitions:
       documentationLabels:
         <<: *documentationLabels
 
-      # Currently not available in Capability:
+      # Currently not available in Overlay:
       # deprecationDate:
       #   <<: *deprecationDate
       # sunsetDate:

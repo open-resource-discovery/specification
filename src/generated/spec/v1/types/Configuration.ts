@@ -18,7 +18,7 @@ export interface OrdConfiguration {
   /**
    * Optional [base URL](../index.md#base-url) that can be used to resolve the relative URLs to the ORD Documents.
    *
-   * The `baseUrl` MUST NOT contain a leading slash.
+   * The `baseUrl` MUST NOT contain a trailing slash.
    *
    * If you do not provide this property, the base URL is assumed to be the URL of the config endpoint without `/.well-known/open-resource-discovery` suffix.
    * This implies that either a `baseUrl` or only absolute URLs MUST be provided when no standardized well-known URI is used.
@@ -58,9 +58,17 @@ export interface OrdV1DocumentDescription {
   /**
    * With ORD it's possible to describe a system from a static or a dynamic [perspective](../index.md#perspectives) (for more details, follow the link).
    *
-   * It is strongly RECOMMENDED to mark all static ORD documents with perspective `system-version`.
+   * An ORD provider that describes a system SHOULD publish static metadata using `system-type`, `system-version`, or both.
+   * Static ORD documents MUST NOT contain tenant context or tenant-specific customizations.
+   * Providers SHOULD publish version-independent metadata through `system-type` and metadata that differs between versions through `system-version`.
+   * Distinct `system-version` values MUST be used when multiple versions of the same application are deployed at the same time in one environment tier, such as production.
+   * A continuously delivered system MAY instead publish all static metadata through `system-type` or through `system-version` with a fixed `describedSystemVersion.version`.
+   * When using the fixed-version approach, the version MUST remain unchanged so each release replaces the previously published `system-version` perspective.
+   * Each ORD ID published in a static perspective MUST have a complete representation.
+   * The effective static view looks up an ORD ID in the applicable `system-version` layer first and then in `system-type`.
+   * If both contain the ORD ID, the complete `system-version` representation takes precedence and properties MUST NOT be merged across the layers.
    *
-   * It is RECOMMENDED to describe dynamic metadata in both static system-version perspective and additionally describe the system-instance perspective where it diverges from the static metadata.
+   * Systems with dynamic metadata MUST be described in a complete system-instance perspective and SHOULD additionally be described in at least one static perspective.
    *
    * If not provided, this defaults to `system-instance`, which is the most precise description but also the most costly to replicate.
    *
@@ -99,7 +107,7 @@ export interface OrdV1DocumentAccessStrategy {
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -119,5 +127,5 @@ export interface OrdV1Capabilities {
    * Whether the ORD provider supports the optional `select` parameter ([select parameter](../index.md#select-parameter)) for retrieving the ORD config and ORD documents.
    */
   selector?: boolean;
-  [k: string]: unknown | undefined;
+  [k: string]: unknown;
 }

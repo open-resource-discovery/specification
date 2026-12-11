@@ -1,10 +1,10 @@
 ---
 sidebar_position: 2
-title: HowTo adopt as ORD Provider
-description: ORD Provider guide how to adopt ORD, depending on preconditions and requirements.
+title: How to Adopt ORD as a Provider
+description: Learn how to adopt ORD as a provider based on your requirements and existing application architecture.
 ---
 
-# How To Adopt ORD as a Provider
+# How to Adopt ORD as a Provider
 
 ## Introduction
 
@@ -31,10 +31,15 @@ So it needs to be clarified first, which information needs to be exposed via ORD
 
 ## Scenarios
 
+For providers that describe a system, the recommended publishing model is to publish a static perspective (`system-type`, `system-version`, or both).
+If metadata differs between tenants, additionally publish a complete `system-instance` perspective for each tenant, including unchanged resources as well as tenant-specific changes.
+Keep the static baseline published alongside these tenant views.
+See [ORD Provider Considerations](../../spec-v1/concepts/perspectives.md#ord-provider-considerations) for the perspective selection rules.
+
 ### ORD Support by Framework
 
 The simplest scenario is that ORD support is already built into an opinionated framework.
-This is the case for the [SAP ABAP Platform](https://developers.sap.com/topics/abap-platform.platform.html) already and in the future, also the [SAP CAP framework](https://cap.cloud.sap/docs/about/).
+This is the case for the [SAP ABAP Platform](https://developers.sap.com/topics/abap-platform.platform.html) already and in the future, also the [SAP CAP framework](https://cap.cloud.sap/docs/).
 
 In these cases, ORD support only needs to be activated and configured. Any additional information that is needed for ORD may need to be provided. But there is no need to write extra code.
 
@@ -78,7 +83,7 @@ The API itself consists just of three different types of API GET operations:
 
 Please note that you may need to [protect the API access](#protect-ord-provider-api-access).
 
-> 🔗 See [./implementation-examples/no-auth](https://github.com/open-resource-discovery/specification/tree/main/implementation-examples/no-auth) for an example node.js implementation without authentication.
+> 🔗 See [./examples/implementation/no-auth](https://github.com/open-resource-discovery/specification/tree/main/examples/implementation/no-auth) for an example node.js implementation without authentication.
 
 #### Future Options
 
@@ -95,10 +100,13 @@ If some of the metadata is dynamic (changes at run-time or different per tenant)
 Now becomes a necessity to implement ORD as a REST API, where the GET operations return metadata dynamically.
 The response (of at least some requests) will depend on tenant context, customizations and extensions.
 
-In practice it's more realistic that such an implementation will be a mix between static and dynamic metadata.
-Since static metadata is much cheaper and easier to provide, it's recommended to only use run-time dynamic generation of metadata where necessary. In ORD it's possible to indicate this on a per resource basis via the `systemInstanceAware` attribute see [definition](../../spec-v1/index.md#system-instance-aware).
+Publish the static baseline through `system-type`, `system-version`, or both, and additionally publish a complete `system-instance` perspective when metadata differs per tenant.
+The tenant perspective includes all resources available on that tenant, including those unchanged from the static baseline.
+Only generate metadata dynamically where necessary; an implementation can reuse static metadata when constructing the complete tenant view.
+See [perspectives](../../spec-v1/concepts/perspectives.md) for the publication and resolution rules.
 
-> 🚧 The [ORD Reference Application](https://ord-reference-application.cfapps.sap.hana.ondemand.com/) showcases a mix between static and dynamic metadata. The source-code for it is yet to be made public, though.
+> 🚧 The [ORD Reference Application](https://ord-reference-application.cfapps.sap.hana.ondemand.com/) showcases a mix between static and dynamic metadata and embeds the ORD Explorer for its public metadata.
+> Its [source code](https://github.com/open-resource-discovery/reference-application) is available on GitHub.
 
 ## Shared Concerns
 
@@ -112,9 +120,6 @@ We therefore strongly RECOMMEND to validate the published metadata as early as p
 Usually metadata specification come with a schema that can be used for validation. This is also true for the ORD specification, where it can be downloaded on the interface documentation pages.
 
 Industry standard metadata formats usually come with validators, too. Consider for example [spectral](https://stoplight.io/open-source/spectral).
-
-> 🚧 At SAP we have built a metadata validator for this [TODO: link], that we consider open-sourcing in the future, too.
-> It can not only validate ORD documents and configs but also other metadata standards for technical correctness and guideline compliance.
 
 ### Protect ORD Provider API Access
 

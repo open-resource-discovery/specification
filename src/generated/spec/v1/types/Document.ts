@@ -4,6 +4,10 @@
  * Define from where the API resource can be used and accessed
  */
 export type Usage = "external" | "local";
+/**
+ * Defines whether and how the resource can be extended.
+ */
+export type ExtensibilitySupportLevel = "no" | "manual" | "automatic";
 
 /**
  * The [ORD Document](../index.md#ord-document) object serves as a wrapper for the **ORD resources** and **ORD taxonomy** and adds further top-level information
@@ -37,7 +41,10 @@ export interface OrdDocument {
     | "1.11"
     | "1.12"
     | "1.13"
-    | "1.14";
+    | "1.14"
+    | "1.15"
+    | "1.16"
+    | "1.17";
   /**
    * Optional description of the ORD document itself.
    * Please note that this information is NOT further processed or considered by an ORD aggregator.
@@ -46,20 +53,46 @@ export interface OrdDocument {
    */
   description?: string;
   /**
+   * Optional [base URL](../index.md#base-url) of the ORD provider system instance that serves this document.
+   *
+   * Used to resolve relative URLs to [resource definition](../index.md#resource-definition) files and resource definition metadata file
+   * references within this document (e.g., `resourceDefinitions[].url`, `overlays[].definitions[].url`, `File.url`).
+   * This differs from `describedSystemInstance.baseUrl`, which is used for entry point URLs.
+   *
+   * It may differ from `describedSystemInstance.baseUrl` when an ORD provider describes another system on its behalf.
+   * In the common case where the ORD provider and the described system are the same, both values are identical.
+   *
+   * The `baseUrl` MUST NOT contain a trailing slash.
+   *
+   * This property is particularly important in push, offline, and self-contained document scenarios,
+   * and REQUIRED when the provider and the described system differ.
+   *
+   * See [Relative URL Resolution](../index.md#relative-url-resolution) for the full resolution order including fallbacks and backward-compatibility rules.
+   */
+  baseUrl?: string;
+  /**
    * With ORD it's possible to describe a system from a static or a dynamic [perspective](../index.md#perspectives) (for more details, follow the link).
    *
-   * It is strongly RECOMMENDED to mark all static ORD documents with perspective `system-version`.
+   * An ORD provider that describes a system SHOULD publish static metadata using `system-type`, `system-version`, or both.
+   * Static ORD documents MUST NOT contain tenant context or tenant-specific customizations.
+   * Providers SHOULD publish version-independent metadata through `system-type` and metadata that differs between versions through `system-version`.
+   * Distinct `system-version` values MUST be used when multiple versions of the same application are deployed at the same time in one environment tier, such as production.
+   * A continuously delivered system MAY instead publish all static metadata through `system-type` or through `system-version` with a fixed `describedSystemVersion.version`.
+   * When using the fixed-version approach, the version MUST remain unchanged so each release replaces the previously published `system-version` perspective.
+   * Each ORD ID published in a static perspective MUST have a complete representation.
+   * The effective static view looks up an ORD ID in the applicable `system-version` layer first and then in `system-type`.
+   * If both contain the ORD ID, the complete `system-version` representation takes precedence and properties MUST NOT be merged across the layers.
    *
-   * It is RECOMMENDED to describe dynamic metadata in both static system-version perspective and additionally describe the system-instance perspective where it diverges from the static metadata.
+   * Systems with dynamic metadata MUST be described in a complete system-instance perspective and SHOULD additionally be described in at least one static perspective.
    *
    * If not provided, this defaults to `system-instance`, which is the most precise description but also the most costly to replicate.
    *
    * Please read the [article on perspectives](../concepts/perspectives) for more explanations.
    */
   perspective?: ("system-type" | "system-version" | "system-instance" | "system-independent") & string;
-  describedSystemInstance?: SystemInstance;
   describedSystemType?: SystemType;
   describedSystemVersion?: SystemVersion;
+  describedSystemInstance?: SystemInstance;
   /**
    * The [policy level](../../spec-extensions/policy-levels/) (aka. compliance level) that the described resources need to be compliant with.
    * Depending on the chosen policy level, additional expectations and validations rules will be applied.
@@ -73,7 +106,7 @@ export interface OrdDocument {
    * The policy level is inherited from packages to resources they contain, but can be overwritten at resource level.
    *
    * MUST only be provided if `policyLevel` is set to `custom`.
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   customPolicyLevel?: string;
   /**
@@ -82,7 +115,7 @@ export interface OrdDocument {
    *
    * Policy levels can be defined on ORD Document level, but also be overwritten on an individual package or resource level.
    *
-   * A policy level MUST be a valid [Specification ID](../index.md#specification-id).
+   * A policy level MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   policyLevels?: string[];
   /**
@@ -109,6 +142,16 @@ export interface OrdDocument {
    * Array of all AI Agents that are described in this ORD document.
    */
   agents?: Agent[];
+  /**
+   * Array of all metadata overlays described in this ORD document.
+   *
+   * An ORD Overlay resource is a standalone, versioned resource that references an overlay document which patches
+   * resource definitions (e.g. OpenAPI, AsyncAPI, OData CSDL) without modifying the originals.
+   *
+   * New overlay publications SHOULD use standalone Overlay Resources with patch files referenced through `definitions`.
+   * Attaching overlays as API or Event resource definitions is deprecated; existing publications remain valid.
+   */
+  overlays?: Overlay[];
   /**
    * Array of all integration dependencies that are described in this ORD document.
    */
@@ -146,27 +189,14 @@ export interface OrdDocument {
   tombstones?: Tombstone[];
 }
 /**
- * Information on the [system-instance](../index.md#system-instance) that this ORD document describes.
- *
- * Whether this information is required or recommended to add, depends on the requirements of the ORD aggregator.
+ * Information on the [system type](../index.md#system-type) that this ORD document describes.
  */
-export interface SystemInstance {
+export interface SystemType {
   /**
-   * Optional [base URL](../index.md#base-url) of the **system instance**.
-   * By providing the base URL, relative URLs in the document are resolved relative to it.
-   *
-   * The `baseUrl` MUST not contain a leading slash.
-   *
-   * MUST be provided if the base URL is not known to the ORD aggregators.
-   * MUST be provided when the document needs to be fully self contained, e.g. when used for manual imports.
+   * The [system namespace](../concepts/identifiers.md#system-namespace) is a unique identifier for the system type.
+   * It is used to reference the system type in the ORD.
    */
-  baseUrl?: string;
-  /**
-   * Optional local ID for the system instance, as known by the described system.
-   *
-   * In case of multi-tenant systems, it is equivalent to the local tenant id.
-   */
-  localId?: string;
+  systemNamespace?: string;
   /**
    * Correlation IDs can be used to create a reference to related data in other repositories (especially to the system of record).
    *
@@ -174,7 +204,7 @@ export interface SystemInstance {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   labels?: Labels;
@@ -200,15 +230,17 @@ export interface SystemInstance {
  * If multiple parties rely on the existence of certain label information,
  * standardization through ORD SHOULD be preferred.
  *
- * All labels attached to a `Package` will be inherited to the resources they contain.
- * Duplicate labels will be merged by the ORD aggregator according to the following rules:
- * * Values of the same label key will be merged.
- * * Duplicate values of the same label key will be removed.
+ * Labels apply only to the ORD object on which they are published.
+ * An ORD aggregator MUST NOT inherit labels attached to a `Package` to the resources it contains.
+ * To apply a label to a resource, the provider must publish it directly on that resource.
+ *
+ * **RECOMMENDATION**: Use a [Concept ID](../concepts/identifiers.md#concept-id) as the label key to indicate ownership and avoid naming conflicts.
+ * The namespace in the Concept ID clearly identifies who owns and defines the label's semantics.
  */
 export interface Labels {
   /**
    * This interface was referenced by `Labels`'s JSON-Schema definition
-   * via the `patternProperty` "^[a-zA-Z0-9-_.]*$".
+   * via the `patternProperty` "^[a-zA-Z0-9-_.:/]*$".
    */
   [k: string]: string[];
 }
@@ -235,35 +267,6 @@ export interface DocumentationLabels {
   [k: string]: string[];
 }
 /**
- * Information on the [system type](../index.md#system-type) that this ORD document describes.
- */
-export interface SystemType {
-  /**
-   * The [system namespace](../index.md#system-namespace) is a unique identifier for the system type.
-   * It is used to reference the system type in the ORD.
-   */
-  systemNamespace?: string;
-  /**
-   * Correlation IDs can be used to create a reference to related data in other repositories (especially to the system of record).
-   *
-   * They express an "identity" / "equals" / "mappable" relationship to the target ID.
-   *
-   * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
-   *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
-   */
-  correlationIds?: string[];
-  labels?: Labels;
-  documentationLabels?: DocumentationLabels;
-  /**
-   * List of free text style tags.
-   * No special characters are allowed except `-`, `_`, `.`, `/` and ` `.
-   *
-   * Tags that are assigned to a `Package` are inherited to all of the ORD resources it contains.
-   */
-  tags?: string[];
-}
-/**
  * Information on the [system version](../index.md#system-version) that this ORD document describes.
  */
 export interface SystemVersion {
@@ -288,7 +291,72 @@ export interface SystemVersion {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
+   */
+  correlationIds?: string[];
+  labels?: Labels;
+  documentationLabels?: DocumentationLabels;
+  /**
+   * List of free text style tags.
+   * No special characters are allowed except `-`, `_`, `.`, `/` and ` `.
+   *
+   * Tags that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   */
+  tags?: string[];
+}
+/**
+ * Information on the [system-instance](../index.md#system-instance) that this ORD document describes.
+ *
+ * Whether this information is required or recommended to add, depends on the requirements of the ORD aggregator.
+ */
+export interface SystemInstance {
+  /**
+   * Optional [base URL](../index.md#base-url) of the **described system instance**.
+   *
+   * Used to resolve relative [entry point](../index.md#described-system-base-url-entry-points) URLs within this document.
+   * Relative URLs to metadata files (e.g., `resourceDefinitions[].url`) are resolved against
+   * the document root `baseUrl` instead — see [Relative URL Resolution](../index.md#relative-url-resolution).
+   *
+   * ORD aggregators that hold authoritative knowledge of the described system's base URL
+   * (e.g., from landscape configuration or service discovery) MAY prefer that over this value.
+   *
+   * The `baseUrl` MUST NOT contain a trailing slash.
+   *
+   * MUST be provided if the base URL is not known to the ORD aggregators.
+   * MUST be provided when the document needs to be fully self contained, e.g. when used for manual imports.
+   */
+  baseUrl?: string;
+  /**
+   * Optional local ID for the system instance, as known by the described system.
+   *
+   * In case of multi-tenant systems, it is equivalent to the local tenant id.
+   * This is the same identity that can be passed as the `Local-Tenant-Id` header in the
+   * [`open`](../../spec-extensions/access-strategies/open.md#local-tenant-id) and
+   * [`basic-auth`](../../spec-extensions/access-strategies/basic-auth.md#local-tenant-id) access strategies.
+   */
+  localId?: string;
+  /**
+   * Optional globally unique and stable ID of the system instance (tenant), assigned by the authority responsible
+   * for that tenant identity.
+   *
+   * Unlike `localId`, which is only unique within the described system, `globalId` is intended for correlation
+   * across participating systems. It is the same identity that can be passed as the `Global-Tenant-Id`
+   * header in the [`open`](../../spec-extensions/access-strategies/open.md#global-tenant-id) and
+   * [`basic-auth`](../../spec-extensions/access-strategies/basic-auth.md#global-tenant-id) access strategies.
+   *
+   * The provider MUST NOT invent this value. It MAY receive the value from an authoritative tenant or landscape
+   * service, including through aggregator onboarding, and include it when it can reliably correlate the described
+   * system instance with that authority's record.
+   */
+  globalId?: string;
+  /**
+   * Correlation IDs can be used to create a reference to related data in other repositories (especially to the system of record).
+   *
+   * They express an "identity" / "equals" / "mappable" relationship to the target ID.
+   *
+   * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
+   *
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   labels?: Labels;
@@ -314,13 +382,13 @@ export interface SystemVersion {
  *
  * Please note that APIs can be described, but still be [`disabled`](#api-resource_disabled).
  *
- * If the API is not created or owned by the user of the system or by third parties (like partners), it MUST be assigned to dedicated [Packages](#package) that state this the ownership via the `vendor` property.
+ * If the API is created or owned by the user of the system or by third parties such as partners, it MUST be assigned to dedicated [Packages](#package) that state this ownership via the `vendor` property.
  */
 export interface ApiResource {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -338,7 +406,7 @@ export interface ApiResource {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -363,6 +431,14 @@ export interface ApiResource {
    */
   description: string;
   /**
+   * Hint for AI consumers (LLMs, agent orchestrators) on how to use or interpret this resource.
+   * Intentionally separate from human-facing `description` so both can evolve independently.
+   * SHOULD be written in [CommonMark](https://spec.commonmark.org/) (Markdown).
+   *
+   * For guidance and best practices, see [AI Agents and Protocols](../concepts/ai-agents-and-protocols#ai-hints-on-ord-resources).
+   */
+  aiHint?: string;
+  /**
    * Defines which Package the resource is part of.
    *
    * MUST be a valid reference to a [Package](#package) ORD ID.
@@ -380,6 +456,10 @@ export interface ApiResource {
    * If an "identity / equals" relationship needs to be expressed, use the `correlationIds` instead.
    *
    * All resources that share the same group ID assignment are effectively grouped together.
+   *
+   * **Visibility:** Groups and Group Types may carry a `visibility`. Aggregators and consumers MUST NOT expose
+   * group assignments to audiences whose access level exceeds the referenced Group's (or Group Type's) visibility.
+   * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
    */
   partOfGroups?: string[];
   /**
@@ -408,11 +488,15 @@ export interface ApiResource {
    */
   defaultConsumptionBundle?: string;
   /**
-   * List of products the resources of the Package are a part of.
+   * List of products this package and its resources are a part of.
    *
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
-   * `partOfProducts` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
+   *
+   * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
+   * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
    *
    * @minItems 0
    */
@@ -424,13 +508,14 @@ export interface ApiResource {
    * It SHOULD be changed if the ORD information or referenced resource definitions changed.
    * It SHOULD express minor and patch changes that don't lead to incompatible changes.
    *
-   * When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-   * In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
    *
    * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
    * The `version` MUST not be bumped for changes in extensions.
    *
-   * The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
    *
    * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
    * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -453,8 +538,10 @@ export interface ApiResource {
    * Indicates that the resource serves as interface only and cannot be called directly, similar to the abstract keyword in programming languages like Java.
    *
    * Abstract resources define contracts that other resources can declare compatibility with through the `compatibleWith` property.
+   * Abstract resources can be system-owned, authority-owned or system-independent, depending on who governs the interface contract.
    *
-   * More details can be found on the [Compatibility](../concepts/compatibility) concept page.
+   * More details can be found in [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility).
+   * See also [Shared Taxonomy, Resources and Contracts](../concepts/shared-resources#abstract-resources-and-compatiblewith) for how abstract contracts relate to shared ORD IDs.
    */
   abstract?: boolean;
   /**
@@ -474,7 +561,7 @@ export interface ApiResource {
    *
    * Note: This is independent of `visibility` and does not imply availability guarantees or SLAs - it concerns only the API contract stability.
    *
-   * See [Lifecycle](../index.md#lifecycle) and [Compatibility](../concepts/compatibility.md) for more details.
+   * See [Lifecycle](../concepts/versioning-and-lifecycle.md#lifecycle) and [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility) for more details.
    */
   releaseStatus: "development" | "beta" | "active" | "deprecated" | "sunset";
   /**
@@ -551,11 +638,14 @@ export interface ApiResource {
    * If there is no match, the information in ORD takes precedence.
    *
    * **Provider View:**
-   * If the URL is relative to the system that describes the ORD information,
-   * it is RECOMMENDED to use relative references and (if known) to provide the `describedSystemInstance`.`baseUrl`.
+   * Relative entry point URLs are resolved against `describedSystemInstance`.`baseUrl` (the described system's base URL).
+   * It is RECOMMENDED to use relative references and (if known) to provide `describedSystemInstance`.`baseUrl`.
    * If the URL is not relative to the described system instance [base URL](../index.md#base-url), a full URL MUST be provided.
    * If the entry points are rewritten by middleware - incl. the special case of client/consumer specific entry points - it is RECOMMENDED to provide relative URLs, so only the `describedSystemInstance`.`baseUrl` has to be rewritten.
    * The provider should not have to describe all middleware or consumer specific entry points. If they are enriched later by the aggregator, it MAY omit the entry points.
+   *
+   * Note: this is distinct from relative resource definition URLs, which resolve against the document root `baseUrl`.
+   * See [Relative URL Resolution](../index.md#relative-url-resolution) for full rules including the aggregator-override behavior.
    *
    * **Consumer View**:
    * When fetching the information from an ORD Aggregator, the consumer MAY rely on receiving full URLs.
@@ -580,6 +670,7 @@ export interface ApiResource {
     | "rest"
     | "graphql"
     | "delta-sharing"
+    | "opensharing"
     | "soap-inbound"
     | "soap-outbound"
     | "mcp"
@@ -591,12 +682,21 @@ export interface ApiResource {
   ) &
     string;
   /**
-   * List of available machine-readable definitions, which describe the resource or capability in detail.
+   * List of available machine-readable definitions, which describe the resource in detail.
    * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
-   * Each definition is to be understood as an alternative description format, describing the same resource / capability.
-   * As a consequence the same definition type MUST NOT be provided more than once.
-   * The exception is when the same definition type is provided more than once, but with a different `visibility`.
+   * Every entry MUST describe the *same* underlying resource. Allowed variations are alternative
+   * representations (different formats) and complementary artifacts distinguished by `purpose`
+   * (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+   * This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
+   * Model those as separate ORD resources instead.
+   *
+   * The entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;
+   * consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
+   * default per `(type, visibility)` combination.
+   *
+   * The combination of `type` (or `customType` for `type: "custom"`), `purpose`, and `visibility` MUST
+   * be unique within the list.
    *
    * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
    * If the definitions are added or changed, the `version` MUST be incremented.
@@ -612,7 +712,7 @@ export interface ApiResource {
   /**
    * If the fixed `implementationStandard` values need to be extended, an arbitrary `customImplementationStandard` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `implementationStandard` is set to `custom`.
    */
@@ -627,6 +727,7 @@ export interface ApiResource {
   customImplementationStandardDescription?: string;
   /**
    * A reference to the interface (API contract) and its maximum version that this API implements. Even if the interface contract evolves compatible, this resource will not be compatible with versions beyond the specified one.
+   * It does not imply the same endpoints, security or tenant specific configuration is used.
    *
    * Serves as a declaration of compatible implementation of API contract, effectively functioning as an "implementationOf" relationship. The data that compatible APIs return follow the same schema, but itself can be different.
    * This means that if one API is returning 1 record for a dedicated request, a compatible API could return multiple and different records, as long as they adhere to the same schema.
@@ -635,7 +736,7 @@ export interface ApiResource {
    *
    * All APIs that share the same `compatibleWith` value MAY be treated the same or similar by a consumer client.
    *
-   * More details can be found on the [Compatibility](../concepts/compatibility) concept page.
+   * More details can be found in [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility).
    */
   compatibleWith?: APICompatibility[];
   /**
@@ -724,6 +825,7 @@ export interface ApiResource {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -731,6 +833,7 @@ export interface ApiResource {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -746,6 +849,7 @@ export interface ApiResource {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -777,7 +881,7 @@ export interface ApiResource {
    * The policy level is inherited from packages to resources they contain, but can be overwritten at resource level.
    *
    * MUST only be provided if `policyLevel` is set to `custom`.
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   customPolicyLevel?: string;
   /**
@@ -786,7 +890,7 @@ export interface ApiResource {
    *
    * Policy levels can be defined on ORD Document level, but also be overwritten on an individual package or resource level.
    *
-   * A policy level MUST be a valid [Specification ID](../index.md#specification-id).
+   * A policy level MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   policyLevels?: string[];
   /**
@@ -830,16 +934,16 @@ export interface RelatedAPIResource {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
-   * Optional type of the relationship as a [Concept ID](../index.md#concept-id).
+   * Optional type of the relationship as a [Concept ID](../concepts/identifiers.md#concept-id).
    *
    * Defines the semantic meaning of the relationship.
    * If not provided, the relationship has no specific semantics ("related somehow").
    */
-  relationType?: string;
+  relationType?: (string | "ord:patches" | "ord:orchestrates") & string;
 }
 /**
  * Defines a relation to an Event Resource (via its ORD ID).
@@ -848,16 +952,16 @@ export interface RelatedEventResource {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
-   * Optional type of the relationship as a [Concept ID](../index.md#concept-id).
+   * Optional type of the relationship as a [Concept ID](../concepts/identifiers.md#concept-id).
    *
    * Defines the semantic meaning of the relationship.
    * If not provided, the relationship has no specific semantics ("related somehow").
    */
-  relationType?: string;
+  relationType?: (string | "ord:patches") & string;
 }
 /**
  * A changelog entry can be used to indicate changes.
@@ -879,7 +983,7 @@ export interface ChangelogEntry {
    *
    * Note: This is independent of `visibility` and does not imply availability guarantees or SLAs - it concerns only the API contract stability.
    *
-   * See [Lifecycle](../index.md#lifecycle) and [Compatibility](../concepts/compatibility.md) for more details.
+   * See [Lifecycle](../concepts/versioning-and-lifecycle.md#lifecycle) and [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility) for more details.
    */
   releaseStatus: "development" | "beta" | "active" | "deprecated" | "sunset";
   /**
@@ -926,13 +1030,15 @@ export interface ApiResourceDefinition {
     | "sap-rfc-metadata-v1"
     | "sap-sql-api-definition-v1"
     | "sap-csn-interop-effective-v1"
+    | "ord:overlay:v1"
+    | "oas-overlay-v1"
     | "custom"
   ) &
     string;
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -950,7 +1056,8 @@ export interface ApiResourceDefinition {
   /**
    * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
    *
-   * It is RECOMMENDED to provide a relative URL (to base URL).
+   * It is RECOMMENDED to provide a relative URL.
+   * If relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
    */
   url: string;
   /**
@@ -977,6 +1084,20 @@ export interface ApiResourceDefinition {
    * @minItems 1
    */
   accessStrategies?: [MetadataDefinitionAccessStrategy, ...MetadataDefinitionAccessStrategy[]];
+  /**
+   * Marks a resource definition as a *complementary* variant of the resource's default definition,
+   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+   * All entries in the definitions list, with or without `purpose`, MUST describe the same
+   * underlying resource; see the list property for the full modelling rules.
+   *
+   * Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
+   * key for entries in the definitions list.
+   *
+   * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
+   * values standardized by the ORD specification itself; custom values MUST use a vendor- or
+   * product-specific namespace prefix (e.g. `foo.bar:my-purpose`).
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
 }
 /**
  * Defines the [access strategy](../../spec-extensions/access-strategies/) for accessing the resource definitions.
@@ -989,7 +1110,7 @@ export interface MetadataDefinitionAccessStrategy {
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -1037,8 +1158,8 @@ export interface APICompatibility {
  * For the various resource definition formats the selection of API models may need to be expressed differently.
  * As a consequence, there are different types of selectors that are specialized toward certain resource definition formats.
  *
- * The target of the mapping is a correlation to an entity type via a [Correlation ID](../index.md#correlation-id)
- * or to an [ORD ID](../index.md#ord-id) of an entity type.
+ * The target of the mapping is a correlation to an entity type via a [Correlation ID](../concepts/identifiers.md#correlation-id)
+ * or to an [ORD ID](../concepts/identifiers.md#ord-id) of an entity type.
  * It is assumed that the entity types are described in more detail or on a different abstraction level via metadata.
  * When the correlation ID is used, an ORD consumer may need to know how to access the entity type metadata through conventions.
  * This can be determined either by the namespace of the correlation ID,
@@ -1069,7 +1190,7 @@ export interface EntityTypeMapping {
    * If multiple entity types are defined as the mapping target,
    * all of them can be at least partially mapped to the source API model(s).
    *
-   * Entity types can be referenced using either using an [ORD ID](../index.md#ord-id) or a [Correlation ID](../index.md#correlation-id).
+   * Entity types can be referenced using either using an [ORD ID](../concepts/identifiers.md#ord-id) or a [Correlation ID](../concepts/identifiers.md#correlation-id).
    *
    * @minItems 1
    */
@@ -1121,20 +1242,20 @@ export interface ApiModelSelectorJsonPointer {
 /**
  * Define which entity type is the target of an entity type mapping
  *
- * Entity types can be referenced using a [ORD ID](../index.md#ord-id) of an entity type.
+ * Entity types can be referenced using a [ORD ID](../concepts/identifiers.md#ord-id) of an entity type.
  */
 export interface EntityTypeTargetORDID {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
 }
 /**
  * Define which entity type is the target of an entity type mapping
  *
- * Entity types can be referenced using a [Correlation ID](../index.md#correlation-id).
+ * Entity types can be referenced using a [Correlation ID](../concepts/identifiers.md#correlation-id).
  */
 export interface EntityTypeTargetCorrelationId {
   correlationId: string;
@@ -1146,7 +1267,7 @@ export interface ExposedEntityType {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
 }
@@ -1157,7 +1278,7 @@ export interface ExposedEntityType {
  */
 export interface ApiAndEventResourceLink {
   /**
-   * See also: [WADG0001 WebAPI type extension](https://webapi-discovery.github.io/rfcs/rfc0001.html#webapiactions)
+   * See also: [WADG0001 WebAPI type extension](https://webapi-discovery.github.io/rfcs/rfc0001.html)
    */
   type: (
     | string
@@ -1174,7 +1295,7 @@ export interface ApiAndEventResourceLink {
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -1183,7 +1304,7 @@ export interface ApiAndEventResourceLink {
    * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the API or Event Resource Link.
    *
    * The link target SHOULD be absolute and SHOULD be openly accessible.
-   * If a relative link is given, it is relative to the [`describedSystemInstance.baseUrl`](#system-instance_baseurl).
+   * If a relative link is given, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
    */
   url: string;
 }
@@ -1208,7 +1329,7 @@ export interface Link {
    * Full description, notated in [CommonMark](https://spec.commonmark.org/) (Markdown).
    */
   description?: string;
-  [k: string]: unknown | undefined;
+  [k: string]: unknown;
 }
 /**
  * Contains information about the extensibility of this resource.
@@ -1216,18 +1337,11 @@ export interface Link {
  * If applicable, a description and further resources about extending this resource are provided.
  */
 export interface Extensible {
+  supported: ExtensibilitySupportLevel;
   /**
-   * This property defines whether the resource is extensible.
+   * A description about the extensibility capabilities of this resource, notated in [CommonMark](https://spec.commonmark.org/) (Markdown).
    *
-   * **Not extensible** means that the data model of the resource (i.e. API or event) cannot be extended with custom fields.
-   * **Manually extensible** means that in addition to defining a custom field, manual activities to include the field in the data model of the resource (i.e. API or event) are required. E.g. using a specific mapping tool or by selecting the resource in the data model extension tool.
-   * **Automatically extensible** means that after defining a custom field in the local domain model, the resource (i.e. API or event) is automatically extended as part of the default extension field definition.
-   */
-  supported: "no" | "manual" | "automatic";
-  /**
-   * A description about the extensibility capabilities of this API, notated in [CommonMark](https://spec.commonmark.org/) (Markdown).
-   *
-   * This description may contain detailed steps on how to extend the API.
+   * This description may contain detailed steps on how to extend the resource.
    * Links to external resources can be provided within the description as markdown links.
    *
    * This description MUST be provided if `supported` is set to `manual` or `automatic`.
@@ -1238,13 +1352,13 @@ export interface Extensible {
  * The event resource provides a high-level description of a collection of related Events. More detailed information, such as the event resource definitions, are provided in links in the table below.
  * Which events are considered "related" is up to the implementer. A common practice is to bundle events that are based on the same resource/Business Object. It is also an option to bundle all available events into a single event resource/event catalog.
  * Please note that event resources can be described, but still be [`disabled`](#event-resource_disabled).
- * If the event resource is not created or owned by the user / customer of the system or by partners / third parties, it MUST be assigned to dedicated [Packages](#package) that state this the ownership via the `vendor` property.
+ * If the event resource is created or owned by the user or customer of the system or by partners or third parties, it MUST be assigned to dedicated [Packages](#package) that state this ownership via the `vendor` property.
  */
 export interface EventResource {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -1262,7 +1376,7 @@ export interface EventResource {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -1287,6 +1401,14 @@ export interface EventResource {
    */
   description: string;
   /**
+   * Hint for AI consumers (LLMs, agent orchestrators) on how to use or interpret this resource.
+   * Intentionally separate from human-facing `description` so both can evolve independently.
+   * SHOULD be written in [CommonMark](https://spec.commonmark.org/) (Markdown).
+   *
+   * For guidance and best practices, see [AI Agents and Protocols](../concepts/ai-agents-and-protocols#ai-hints-on-ord-resources).
+   */
+  aiHint?: string;
+  /**
    * Defines which Package the resource is part of.
    *
    * MUST be a valid reference to a [Package](#package) ORD ID.
@@ -1304,6 +1426,10 @@ export interface EventResource {
    * If an "identity / equals" relationship needs to be expressed, use the `correlationIds` instead.
    *
    * All resources that share the same group ID assignment are effectively grouped together.
+   *
+   * **Visibility:** Groups and Group Types may carry a `visibility`. Aggregators and consumers MUST NOT expose
+   * group assignments to audiences whose access level exceeds the referenced Group's (or Group Type's) visibility.
+   * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
    */
   partOfGroups?: string[];
   /**
@@ -1332,11 +1458,15 @@ export interface EventResource {
    */
   defaultConsumptionBundle?: string;
   /**
-   * List of products the resources of the Package are a part of.
+   * List of products this package and its resources are a part of.
    *
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
-   * `partOfProducts` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
+   *
+   * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
+   * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
    *
    * @minItems 0
    */
@@ -1348,13 +1478,14 @@ export interface EventResource {
    * It SHOULD be changed if the ORD information or referenced resource definitions changed.
    * It SHOULD express minor and patch changes that don't lead to incompatible changes.
    *
-   * When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-   * In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
    *
    * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
    * The `version` MUST not be bumped for changes in extensions.
    *
-   * The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
    *
    * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
    * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -1377,8 +1508,10 @@ export interface EventResource {
    * Indicates that the resource serves as interface only and cannot be called directly, similar to the abstract keyword in programming languages like Java.
    *
    * Abstract resources define contracts that other resources can declare compatibility with through the `compatibleWith` property.
+   * Abstract resources can be system-owned, authority-owned or system-independent, depending on who governs the interface contract.
    *
-   * More details can be found on the [Compatibility](../concepts/compatibility) concept page.
+   * More details can be found in [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility).
+   * See also [Shared Taxonomy, Resources and Contracts](../concepts/shared-resources#abstract-resources-and-compatiblewith) for how abstract contracts relate to shared ORD IDs.
    */
   abstract?: boolean;
   /**
@@ -1398,7 +1531,7 @@ export interface EventResource {
    *
    * Note: This is independent of `visibility` and does not imply availability guarantees or SLAs - it concerns only the API contract stability.
    *
-   * See [Lifecycle](../index.md#lifecycle) and [Compatibility](../concepts/compatibility.md) for more details.
+   * See [Lifecycle](../concepts/versioning-and-lifecycle.md#lifecycle) and [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility) for more details.
    */
   releaseStatus: "development" | "beta" | "active" | "deprecated" | "sunset";
   /**
@@ -1463,12 +1596,21 @@ export interface EventResource {
    */
   changelogEntries?: ChangelogEntry[];
   /**
-   * List of available machine-readable definitions, which describe the resource or capability in detail.
+   * List of available machine-readable definitions, which describe the resource in detail.
    * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
-   * Each definition is to be understood as an alternative description format, describing the same resource / capability.
-   * As a consequence the same definition type MUST NOT be provided more than once.
-   * The exception is when the same definition type is provided more than once, but with a different `visibility`.
+   * Every entry MUST describe the *same* underlying resource. Allowed variations are alternative
+   * representations (different formats) and complementary artifacts distinguished by `purpose`
+   * (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+   * This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
+   * Model those as separate ORD resources instead.
+   *
+   * The entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;
+   * consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
+   * default per `(type, visibility)` combination.
+   *
+   * The combination of `type` (or `customType` for `type: "custom"`), `purpose`, and `visibility` MUST
+   * be unique within the list.
    *
    * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
    * If the definitions are added or changed, the `version` MUST be incremented.
@@ -1488,7 +1630,7 @@ export interface EventResource {
   /**
    * If the fixed `implementationStandard` values need to be extended, an arbitrary `customImplementationStandard` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `implementationStandard` is set to `custom`.
    */
@@ -1509,7 +1651,7 @@ export interface EventResource {
    *
    * All events that share the same `compatibleWith` value MAY be treated the same or similar by a consumer client.
    *
-   * More details can be found on the [Compatibility](../concepts/compatibility) concept page.
+   * More details can be found in [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility).
    */
   compatibleWith?: EventCompatibility[];
   /**
@@ -1586,6 +1728,7 @@ export interface EventResource {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -1593,6 +1736,7 @@ export interface EventResource {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -1608,6 +1752,7 @@ export interface EventResource {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -1639,7 +1784,7 @@ export interface EventResource {
    * The policy level is inherited from packages to resources they contain, but can be overwritten at resource level.
    *
    * MUST only be provided if `policyLevel` is set to `custom`.
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   customPolicyLevel?: string;
   /**
@@ -1648,7 +1793,7 @@ export interface EventResource {
    *
    * Policy levels can be defined on ORD Document level, but also be overwritten on an individual package or resource level.
    *
-   * A policy level MUST be a valid [Specification ID](../index.md#specification-id).
+   * A policy level MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   policyLevels?: string[];
   /**
@@ -1673,11 +1818,11 @@ export interface EventResourceDefinition {
   /**
    * Type of the event resource definition
    */
-  type: (string | "asyncapi-v2" | "sap-csn-interop-effective-v1" | "custom") & string;
+  type: (string | "asyncapi-v2" | "sap-csn-interop-effective-v1" | "ord:overlay:v1" | "custom") & string;
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -1695,7 +1840,8 @@ export interface EventResourceDefinition {
   /**
    * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
    *
-   * It is RECOMMENDED to provide a relative URL (to base URL).
+   * It is RECOMMENDED to provide a relative URL.
+   * If relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
    */
   url: string;
   /**
@@ -1722,6 +1868,20 @@ export interface EventResourceDefinition {
    * in case that some metadata must only be made accessible to internal consumers.
    */
   visibility?: "public" | "internal" | "private";
+  /**
+   * Marks a resource definition as a *complementary* variant of the resource's default definition,
+   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+   * All entries in the definitions list, with or without `purpose`, MUST describe the same
+   * underlying resource; see the list property for the full modelling rules.
+   *
+   * Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
+   * key for entries in the definitions list.
+   *
+   * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
+   * values standardized by the ORD specification itself; custom values MUST use a vendor- or
+   * product-specific namespace prefix (e.g. `foo.bar:my-purpose`).
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
 }
 /**
  * Describes the compatibility of the Event with other Events. This can be used to express that an Event is compatible with another Event version.
@@ -1754,7 +1914,7 @@ export interface EntityType {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -1772,7 +1932,7 @@ export interface EntityType {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -1797,6 +1957,14 @@ export interface EntityType {
    */
   description?: string;
   /**
+   * Hint for AI consumers (LLMs, agent orchestrators) on how to use or interpret this resource.
+   * Intentionally separate from human-facing `description` so both can evolve independently.
+   * SHOULD be written in [CommonMark](https://spec.commonmark.org/) (Markdown).
+   *
+   * For guidance and best practices, see [AI Agents and Protocols](../concepts/ai-agents-and-protocols#ai-hints-on-ord-resources).
+   */
+  aiHint?: string;
+  /**
    * Defines which Package the resource is part of.
    *
    * MUST be a valid reference to a [Package](#package) ORD ID.
@@ -1814,14 +1982,22 @@ export interface EntityType {
    * If an "identity / equals" relationship needs to be expressed, use the `correlationIds` instead.
    *
    * All resources that share the same group ID assignment are effectively grouped together.
+   *
+   * **Visibility:** Groups and Group Types may carry a `visibility`. Aggregators and consumers MUST NOT expose
+   * group assignments to audiences whose access level exceeds the referenced Group's (or Group Type's) visibility.
+   * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
    */
   partOfGroups?: string[];
   /**
-   * List of products the resources of the Package are a part of.
+   * List of products this package and its resources are a part of.
    *
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
-   * `partOfProducts` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
+   *
+   * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
+   * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
    *
    * @minItems 0
    */
@@ -1833,13 +2009,14 @@ export interface EntityType {
    * It SHOULD be changed if the ORD information or referenced resource definitions changed.
    * It SHOULD express minor and patch changes that don't lead to incompatible changes.
    *
-   * When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-   * In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
    *
    * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
    * The `version` MUST not be bumped for changes in extensions.
    *
-   * The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
    *
    * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
    * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -1875,7 +2052,7 @@ export interface EntityType {
    *
    * Note: This is independent of `visibility` and does not imply availability guarantees or SLAs - it concerns only the API contract stability.
    *
-   * See [Lifecycle](../index.md#lifecycle) and [Compatibility](../concepts/compatibility.md) for more details.
+   * See [Lifecycle](../concepts/versioning-and-lifecycle.md#lifecycle) and [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility) for more details.
    */
   releaseStatus: "development" | "beta" | "active" | "deprecated" | "sunset";
   /**
@@ -1910,7 +2087,7 @@ export interface EntityType {
   /**
    * Defining the abstraction level of the entity type using the DDD terminology.
    *
-   * In Domain-Driven Design, there is a concept of entities and aggregates.
+   * In Domain-Driven Design, there is a concept of domain entities and aggregates.
    * There are root entities which may contain further sub entities by composition.
    * The complete "package" is then called an aggregate, which gets its name and identity from the root entity.
    * An aggregate is a cluster of domain objects that can be treated as a single unit.
@@ -1926,6 +2103,10 @@ export interface EntityType {
    * Usually this happens if there are similar conceptual entity types across different namespaces.
    */
   relatedEntityTypes?: RelatedEntityType[];
+  /**
+   * List of available machine-readable definitions that describe the entity type's internal model in detail.
+   */
+  definitions?: EntityTypeDefinition[];
   /**
    * Generic Links with arbitrary meaning and content.
    */
@@ -1953,7 +2134,7 @@ export interface EntityType {
    * The policy level is inherited from packages to resources they contain, but can be overwritten at resource level.
    *
    * MUST only be provided if `policyLevel` is set to `custom`.
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   customPolicyLevel?: string;
   /**
@@ -1962,7 +2143,7 @@ export interface EntityType {
    *
    * Policy levels can be defined on ORD Document level, but also be overwritten on an individual package or resource level.
    *
-   * A policy level MUST be a valid [Specification ID](../index.md#specification-id).
+   * A policy level MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   policyLevels?: string[];
   /**
@@ -1986,7 +2167,7 @@ export interface RelatedEntityType {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -1994,13 +2175,77 @@ export interface RelatedEntityType {
    *
    * If not provided, the relationship type has no semantics, it's "related somehow".
    *
-   * MUST be a valid [Concept ID](../index.md#concept-id).
+   * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id).
    */
   relationType?: (string | "part-of" | "can-share-identity") & string;
 }
 /**
+ * Machine-readable definition that describes the entity type's internal model structure.
+ *
+ * Entity Type definitions represent an internal implementation detail - the underlying domain model of your application.
+ * This can be used to describe a shared internal model multiple APIs and Events are based on.
+ * However, interaction with the actual data happens through API Resources or Event Resources that expose these entity types with a defined interface and contract.
+ *
+ * Each definition is an alternative description format for the same entity type.
+ * The same definition type MUST NOT be provided more than once, except with different `visibility` or `mediaType`.
+ *
+ * **Why Entity Types are private by default**: Since entity type definitions are internal implementation details, they SHOULD be marked as `private` visibility by default.
+ *
+ * **Finding related APIs**: To discover which APIs expose a particular Entity Type, check the API Resource's `relatedEntityTypes` property.
+ */
+export interface EntityTypeDefinition {
+  /**
+   * Type of the entity type resource definition.
+   *
+   * MUST be either:
+   * - any valid [Specification ID](../concepts/identifiers.md#specification-id), or
+   * - one of the pre-defined values listed below.
+   */
+  type: (string | "sap-csn-interop-effective-v1") & string;
+  /**
+   * [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) that describes the format of the definition.
+   *
+   * Media Types under `application/*` and `text/*` are allowed.
+   * If no Media Type is registered for the referenced file,
+   * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
+   */
+  mediaType: string;
+  /**
+   * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
+   *
+   * It is RECOMMENDED to provide a relative URL (to base URL).
+   */
+  url: string;
+  /**
+   * List of supported access strategies for retrieving metadata from the ORD provider.
+   * An ORD Consumer/ORD Aggregator MAY choose any of the strategies.
+   *
+   * The access strategies only apply to the metadata access and not the actual API access.
+   * The actual access to the APIs for clients is described via Consumption Bundles.
+   *
+   * If this property is not provided, the definition URL will be available through the same access strategy as this ORD document.
+   * It is RECOMMENDED anyway that the attached metadata definitions are available with the same access strategies, to simplify the aggregator crawling process.
+   *
+   * @minItems 1
+   */
+  accessStrategies?: [MetadataDefinitionAccessStrategy, ...MetadataDefinitionAccessStrategy[]];
+  /**
+   * Who is allowed to access the entity type definition. Defaults to `private`.
+   *
+   * Entity Type definitions are internal implementation details and SHOULD remain `private` by default.
+   * Consumers interact with the data through related API Resources, not the internal model directly.
+   *
+   * The visibility MUST be equal to or more restrictive than the Entity Type resource's visibility.
+   *
+   * Only use `public` visibility when the internal model definition itself needs open access for standardization or documentation purposes.
+   */
+  visibility: "public" | "internal" | "private";
+}
+/**
  * Capabilities can be used to describe use case specific capabilities, most notably supported features or additional information (like configuration) that needs to be understood from outside.
  * This is a generic ORD concept that aims to cover many different capability discovery use cases that would otherwise need be implemented as individual service provider interfaces (SPIs).
+ * To avoid accidental ORD ID collisions between capabilities of different types, publishers are RECOMMENDED to include the capability type in the ORD ID.
+ * The type can be represented either as a sub-context namespace, for example `foo.bar.skill:capability:disputeSummarization:v1`, or as a suffix in the local identifier, for example `foo.bar:capability:disputeSummarizationSkill:v1`.
  *
  * If a capability needs to expose more information than possible with generic capability properties, a custom capability definition can be defined and referenced in ORD.
  * This is the same idea and mechanism as with API resources and their resource definition formats.
@@ -2009,7 +2254,7 @@ export interface Capability {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -2027,17 +2272,17 @@ export interface Capability {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
    * Type of the Capability
    */
-  type: (string | "sap.mdo:mdi-capability:v1" | "custom") & string;
+  type: (string | "agent-skill" | "agent-plugin" | "sap.mdo:mdi-capability:v1" | "workflow" | "custom") & string;
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -2064,6 +2309,14 @@ export interface Capability {
    */
   description?: string;
   /**
+   * Hint for AI consumers (LLMs, agent orchestrators) on how to use or interpret this resource.
+   * Intentionally separate from human-facing `description` so both can evolve independently.
+   * SHOULD be written in [CommonMark](https://spec.commonmark.org/) (Markdown).
+   *
+   * For guidance and best practices, see [AI Agents and Protocols](../concepts/ai-agents-and-protocols#ai-hints-on-ord-resources).
+   */
+  aiHint?: string;
+  /**
    * Defines which Package the resource is part of.
    *
    * MUST be a valid reference to a [Package](#package) ORD ID.
@@ -2081,8 +2334,26 @@ export interface Capability {
    * If an "identity / equals" relationship needs to be expressed, use the `correlationIds` instead.
    *
    * All resources that share the same group ID assignment are effectively grouped together.
+   *
+   * **Visibility:** Groups and Group Types may carry a `visibility`. Aggregators and consumers MUST NOT expose
+   * group assignments to audiences whose access level exceeds the referenced Group's (or Group Type's) visibility.
+   * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
    */
   partOfGroups?: string[];
+  /**
+   * List of products this package and its resources are a part of.
+   *
+   * MUST be a valid reference to a [Product](#product) ORD ID.
+   *
+   * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
+   *
+   * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
+   * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
+   *
+   * @minItems 0
+   */
+  partOfProducts?: string[];
   /**
    * The complete [SemVer](https://semver.org/) version string.
    *
@@ -2090,13 +2361,14 @@ export interface Capability {
    * It SHOULD be changed if the ORD information or referenced resource definitions changed.
    * It SHOULD express minor and patch changes that don't lead to incompatible changes.
    *
-   * When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-   * In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
    *
    * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
    * The `version` MUST not be bumped for changes in extensions.
    *
-   * The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
    *
    * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
    * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -2132,7 +2404,7 @@ export interface Capability {
    *
    * Note: This is independent of `visibility` and does not imply availability guarantees or SLAs - it concerns only the API contract stability.
    *
-   * See [Lifecycle](../index.md#lifecycle) and [Compatibility](../concepts/compatibility.md) for more details.
+   * See [Lifecycle](../concepts/versioning-and-lifecycle.md#lifecycle) and [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility) for more details.
    */
   releaseStatus: "development" | "beta" | "active" | "deprecated" | "sunset";
   /**
@@ -2155,6 +2427,39 @@ export interface Capability {
    * It MUST follow the [Semantic Versioning 2.0.0](https://semver.org/) standard.
    */
   minSystemVersion?: string;
+  /**
+   * Contains typically the organization that is responsible in the sense of RACI matrix for this ORD resource. This includes support and feature requests. It is maintained as correlation id to for example support components.
+   */
+  responsible?: string;
+  /**
+   * The deprecation date defines when the resource has been set as deprecated.
+   * This is not to be confused with the `sunsetDate` which defines when the resource will be actually sunset, aka. decommissioned / removed / archived.
+   *
+   * The date format MUST comply with [RFC 3339, section 5.6](https://tools.ietf.org/html/rfc3339#section-5.6).
+   */
+  deprecationDate?: string;
+  /**
+   * The sunset date defines when the resource is scheduled to be decommissioned / removed / archived.
+   *
+   * If the `releaseStatus` is set to `deprecated`, the `sunsetDate` SHOULD be provided (if already known).
+   * Once the sunset date is known and ready to be communicated externally, it MUST be provided here.
+   *
+   * The date format MUST comply with [RFC 3339, section 5.6](https://tools.ietf.org/html/rfc3339#section-5.6).
+   */
+  sunsetDate?: string;
+  /**
+   * The successor resource(s).
+   *
+   * MUST be a valid reference to an ORD ID.
+   *
+   * If the `releaseStatus` is set to `deprecated`, `successors` MUST be provided if one exists.
+   * If `successors` is given, the described resource SHOULD set its `releaseStatus` to `deprecated`.
+   */
+  successors?: string[];
+  /**
+   * Contains changelog entries that summarize changes with special regards to version and releaseStatus
+   */
+  changelogEntries?: ChangelogEntry[];
   /**
    * Optional list of related EntityType Resources.
    * MUST be a valid reference to an [EntityType Resource](#entity-type) ORD ID.
@@ -2179,12 +2484,31 @@ export interface Capability {
    */
   relatedCapabilities?: RelatedCapability[];
   /**
-   * List of available machine-readable definitions, which describe the resource or capability in detail.
+   * Optional list of integration dependencies that the capability relies on.
+   *
+   * This is particularly useful for capabilities of type `agent-skill` or `agent-plugin`, which may require access to API Resources, Event Resources, or other Capabilities to function.
+   * The mechanism is the same as for [Agents](#agent), and the direct analogue of `inputPorts` on [Data Products](#data-product): the artifact itself declares what it needs to run.
+   * Runtime-specific connector configuration, credentials, guardrails, provisioning, and activation behavior remain outside this definition.
+   *
+   * MUST be a valid reference to an [Integration Dependency](#integration-dependency) ORD ID.
+   */
+  integrationDependencies?: string[];
+  /**
+   * List of available machine-readable definitions, which describe the resource in detail.
    * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
-   * Each definition is to be understood as an alternative description format, describing the same resource / capability.
-   * As a consequence the same definition type MUST NOT be provided more than once.
-   * The exception is when the same definition type is provided more than once, but with a different `visibility`.
+   * Every entry MUST describe the *same* underlying resource. Allowed variations are alternative
+   * representations (different formats) and complementary artifacts distinguished by `purpose`
+   * (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+   * This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
+   * Model those as separate ORD resources instead.
+   *
+   * The entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;
+   * consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
+   * default per `(type, visibility)` combination.
+   *
+   * The combination of `type` (or `customType` for `type: "custom"`), `purpose`, and `visibility` MUST
+   * be unique within the list.
    *
    * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
    * If the definitions are added or changed, the `version` MUST be incremented.
@@ -2195,6 +2519,88 @@ export interface Capability {
    * Generic Links with arbitrary meaning and content.
    */
   links?: Link[];
+  extensible?: Extensible;
+  /**
+   * List of countries that the Package resources are applicable to.
+   *
+   * MUST be expressed as an array of country codes according to [IES ISO-3166 ALPHA-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).
+   *
+   * `countries` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   */
+  countries?: string[];
+  /**
+   * List of line of business tags.
+   * No special characters are allowed except `-`, `_`, `.`, `/` and ` `.
+   *
+   * `lineOfBusiness` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   */
+  lineOfBusiness?: ((
+    | string
+    | "Asset Management"
+    | "Commerce"
+    | "Finance"
+    | "Human Resources"
+    | "Manufacturing"
+    | "Marketing"
+    | "R&D Engineering"
+    | "Sales"
+    | "Service"
+    | "Sourcing and Procurement"
+    | "Strategy, Compliance, and Governance"
+    | "Supply Chain"
+    | "Sustainability"
+    | "Metering"
+    | "Grid Operations and Maintenance"
+    | "Plant Operations and Maintenance"
+    | "Maintenance and Engineering"
+  ) &
+    string)[];
+  /**
+   * List of industry tags.
+   * No special characters are allowed except `-`, `_`, `.`, `/` and ` `.
+   *
+   * `industry` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   */
+  industry?: ((
+    | string
+    | "Aerospace and Defense"
+    | "Agribusiness"
+    | "Automotive"
+    | "Banking"
+    | "Building Materials"
+    | "Chemicals"
+    | "Consumer Industries"
+    | "Consumer Products"
+    | "Defense and Security"
+    | "Discrete Industries"
+    | "Energy and Natural Resources"
+    | "Engineering Construction and Operations"
+    | "Fashion"
+    | "Financial Services"
+    | "Future Cities"
+    | "Healthcare"
+    | "High Tech"
+    | "Higher Education and Research"
+    | "Industrial Machinery and Components"
+    | "Insurance"
+    | "Life Sciences"
+    | "Media"
+    | "Mill Products"
+    | "Mining"
+    | "Oil and Gas"
+    | "Professional Services"
+    | "Public Sector"
+    | "Public Services"
+    | "Real Estate"
+    | "Retail"
+    | "Service Industries"
+    | "Sports and Entertainment"
+    | "Telecommunications"
+    | "Travel and Transportation"
+    | "Utilities"
+    | "Wholesale Distribution"
+  ) &
+    string)[];
   /**
    * List of free text style tags.
    * No special characters are allowed except `-`, `_`, `.`, `/` and ` `.
@@ -2204,6 +2610,15 @@ export interface Capability {
   tags?: string[];
   labels?: Labels;
   documentationLabels?: DocumentationLabels;
+  /**
+   * A list of [policy levels](../../spec-extensions/policy-levels/) that the described resources need to be compliant with.
+   * For each chosen policy level, additional expectations and validations rules will be applied.
+   *
+   * Policy levels can be defined on ORD Document level, but also be overwritten on an individual package or resource level.
+   *
+   * A policy level MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
+   */
+  policyLevels?: string[];
   /**
    * Defines whether this ORD resource is **system-instance-aware**.
    * This is the case when the referenced resource definitions are potentially different between **system instances**.
@@ -2225,11 +2640,11 @@ export interface RelatedCapability {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
-   * Optional type of the relationship as a [Concept ID](../index.md#concept-id).
+   * Optional type of the relationship as a [Concept ID](../concepts/identifiers.md#concept-id).
    *
    * Defines the semantic meaning of the relationship.
    * If not provided, the relationship has no specific semantics ("related somehow").
@@ -2243,11 +2658,14 @@ export interface CapabilityDefinition {
   /**
    * Type of the capability resource definition
    */
-  type: (string | "sap.mdo:mdi-capability-definition:v1" | "custom") & string;
+  type: (
+    string | "agent-skill-zip" | "agent-plugin-zip" | "sap.mdo:mdi-capability-definition:v1" | "arazzo-v1" | "custom"
+  ) &
+    string;
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -2265,7 +2683,8 @@ export interface CapabilityDefinition {
   /**
    * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
    *
-   * It is RECOMMENDED to provide a relative URL (to base URL).
+   * It is RECOMMENDED to provide a relative URL.
+   * If relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
    */
   url: string;
   /**
@@ -2292,9 +2711,23 @@ export interface CapabilityDefinition {
    * in case that some metadata must only be made accessible to internal consumers.
    */
   visibility?: "public" | "internal" | "private";
+  /**
+   * Marks a resource definition as a *complementary* variant of the resource's default definition,
+   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+   * All entries in the definitions list, with or without `purpose`, MUST describe the same
+   * underlying resource; see the list property for the full modelling rules.
+   *
+   * Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
+   * key for entries in the definitions list.
+   *
+   * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
+   * values standardized by the ORD specification itself; custom values MUST use a vendor- or
+   * product-specific namespace prefix (e.g. `foo.bar:my-purpose`).
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
 }
 /**
- * A [Data Product](../concepts/data-product) is a data set exposed for consumption outside the boundaries of the producing application via APIs and described by high quality metadata that can be accessed through the [ORD Aggregator](../../spec-v1/#ord-aggregator).
+ * A [Data Product](../concepts/data-product) is a data set exposed for consumption outside the boundaries of the producing application via APIs and described by high quality metadata that can be accessed through the [ORD Aggregator](../../spec-v1/index.md#ord-aggregator).
  *
  * Please note that this concept is in beta, see [Data Product - Current Status](../concepts/data-product#current-status).
  */
@@ -2302,7 +2735,7 @@ export interface DataProduct {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -2320,7 +2753,7 @@ export interface DataProduct {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -2345,6 +2778,14 @@ export interface DataProduct {
    */
   description: string;
   /**
+   * Hint for AI consumers (LLMs, agent orchestrators) on how to use or interpret this resource.
+   * Intentionally separate from human-facing `description` so both can evolve independently.
+   * SHOULD be written in [CommonMark](https://spec.commonmark.org/) (Markdown).
+   *
+   * For guidance and best practices, see [AI Agents and Protocols](../concepts/ai-agents-and-protocols#ai-hints-on-ord-resources).
+   */
+  aiHint?: string;
+  /**
    * Defines which Package the resource is part of.
    *
    * MUST be a valid reference to a [Package](#package) ORD ID.
@@ -2362,6 +2803,10 @@ export interface DataProduct {
    * If an "identity / equals" relationship needs to be expressed, use the `correlationIds` instead.
    *
    * All resources that share the same group ID assignment are effectively grouped together.
+   *
+   * **Visibility:** Groups and Group Types may carry a `visibility`. Aggregators and consumers MUST NOT expose
+   * group assignments to audiences whose access level exceeds the referenced Group's (or Group Type's) visibility.
+   * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
    */
   partOfGroups?: string[];
   /**
@@ -2369,7 +2814,11 @@ export interface DataProduct {
    *
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
-   * `partOfProducts` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
+   *
+   * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
+   * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
    *
    * @minItems 0
    */
@@ -2381,13 +2830,14 @@ export interface DataProduct {
    * It SHOULD be changed if the ORD information or referenced resource definitions changed.
    * It SHOULD express minor and patch changes that don't lead to incompatible changes.
    *
-   * When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-   * In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
    *
    * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
    * The `version` MUST not be bumped for changes in extensions.
    *
-   * The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
    *
    * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
    * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -2502,6 +2952,13 @@ export interface DataProduct {
    */
   entityTypes?: string[];
   /**
+   * Optional list of related Data Products.
+   *
+   * Use this to indicate which other Data Products are associated with this Data Product.
+   * The optional `relationType` on each reference can express the semantics of the relationship.
+   */
+  relatedDataProducts?: RelatedDataProduct[];
+  /**
    * The input ports of a data product indicate the data inputs for lineage purposes.
    *
    * It is a list of Integration Dependencies, whose aspects will form the actual input ports.
@@ -2549,6 +3006,7 @@ export interface DataProduct {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -2556,6 +3014,7 @@ export interface DataProduct {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -2571,6 +3030,7 @@ export interface DataProduct {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -2637,7 +3097,7 @@ export interface DataProduct {
    * The policy level is inherited from packages to resources they contain, but can be overwritten at resource level.
    *
    * MUST only be provided if `policyLevel` is set to `custom`.
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   customPolicyLevel?: string;
   /**
@@ -2646,7 +3106,7 @@ export interface DataProduct {
    *
    * Policy levels can be defined on ORD Document level, but also be overwritten on an individual package or resource level.
    *
-   * A policy level MUST be a valid [Specification ID](../index.md#specification-id).
+   * A policy level MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   policyLevels?: string[];
   /**
@@ -2664,6 +3124,24 @@ export interface DataProduct {
   systemInstanceAware?: boolean;
 }
 /**
+ * Defines a relation to another Data Product (via its ORD ID).
+ */
+export interface RelatedDataProduct {
+  /**
+   * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
+   *
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
+   */
+  ordId: string;
+  /**
+   * Optional type of the relationship as a [Concept ID](../index.md#concept-id).
+   *
+   * Defines the semantic meaning of the relationship.
+   * If not provided, the relationship has no specific semantics ("related somehow").
+   */
+  relationType?: string;
+}
+/**
  * An input port of a data product states where it retrieves its data inputs from.
  *
  * It is described as via an ORD Integration Dependency.
@@ -2672,7 +3150,7 @@ export interface DataProductInputPort {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
 }
@@ -2688,7 +3166,7 @@ export interface DataProductOutputPort {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
 }
@@ -2701,7 +3179,7 @@ export interface DataProductLink {
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -2710,7 +3188,7 @@ export interface DataProductLink {
    * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the Data Product Link.
    *
    * The link target SHOULD be absolute and SHOULD be openly accessible.
-   * If a relative link is given, it is relative to the [`describedSystemInstance.baseUrl`](#system-instance_baseurl).
+   * If a relative link is given, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
    */
   url: string;
 }
@@ -2727,7 +3205,7 @@ export interface Agent {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -2745,7 +3223,7 @@ export interface Agent {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -2770,6 +3248,14 @@ export interface Agent {
    */
   description?: string;
   /**
+   * Hint for AI consumers (LLMs, agent orchestrators) on how to use or interpret this resource.
+   * Intentionally separate from human-facing `description` so both can evolve independently.
+   * SHOULD be written in [CommonMark](https://spec.commonmark.org/) (Markdown).
+   *
+   * For guidance and best practices, see [AI Agents and Protocols](../concepts/ai-agents-and-protocols#ai-hints-on-ord-resources).
+   */
+  aiHint?: string;
+  /**
    * Defines which Package the resource is part of.
    *
    * MUST be a valid reference to a [Package](#package) ORD ID.
@@ -2787,6 +3273,10 @@ export interface Agent {
    * If an "identity / equals" relationship needs to be expressed, use the `correlationIds` instead.
    *
    * All resources that share the same group ID assignment are effectively grouped together.
+   *
+   * **Visibility:** Groups and Group Types may carry a `visibility`. Aggregators and consumers MUST NOT expose
+   * group assignments to audiences whose access level exceeds the referenced Group's (or Group Type's) visibility.
+   * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
    */
   partOfGroups?: string[];
   /**
@@ -2796,13 +3286,14 @@ export interface Agent {
    * It SHOULD be changed if the ORD information or referenced resource definitions changed.
    * It SHOULD express minor and patch changes that don't lead to incompatible changes.
    *
-   * When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-   * In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
    *
    * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
    * The `version` MUST not be bumped for changes in extensions.
    *
-   * The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
    *
    * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
    * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -2838,7 +3329,7 @@ export interface Agent {
    *
    * Note: This is independent of `visibility` and does not imply availability guarantees or SLAs - it concerns only the API contract stability.
    *
-   * See [Lifecycle](../index.md#lifecycle) and [Compatibility](../concepts/compatibility.md) for more details.
+   * See [Lifecycle](../concepts/versioning-and-lifecycle.md#lifecycle) and [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility) for more details.
    */
   releaseStatus: "development" | "beta" | "active" | "deprecated" | "sunset";
   /**
@@ -2862,11 +3353,15 @@ export interface Agent {
    */
   minSystemVersion?: string;
   /**
-   * List of products the resources of the Package are a part of.
+   * List of products this package and its resources are a part of.
    *
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
-   * `partOfProducts` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
+   *
+   * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
+   * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
    *
    * @minItems 0
    */
@@ -2910,7 +3405,7 @@ export interface Agent {
    *
    * Policy levels can be defined on ORD Document level, but also be overwritten on an individual package or resource level.
    *
-   * A policy level MUST be a valid [Specification ID](../index.md#specification-id).
+   * A policy level MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   policyLevels?: string[];
   /**
@@ -2960,6 +3455,7 @@ export interface Agent {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -2967,6 +3463,7 @@ export interface Agent {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -2982,6 +3479,7 @@ export interface Agent {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -3010,16 +3508,17 @@ export interface Agent {
    */
   integrationDependencies?: string[];
   /**
-   * List of available machine-readable definitions, which describe the resource or capability in detail.
-   * See also [Resource Definitions](../index.md#resource-definitions) for more context.
+   * Optional list of machine-readable definitions that describe protocol-independent aspects of this Agent, such as business KPIs or test cases.
+   * Every entry MUST describe the same Agent; different definition types MAY describe complementary aspects of that Agent.
+   * The same definition type MUST NOT be provided more than once, except with a different visibility.
    *
-   * Each definition is to be understood as an alternative description format, describing the same resource / capability.
-   * As a consequence the same definition type MUST NOT be provided more than once.
-   * The exception is when the same definition type is provided more than once, but with a different `visibility`.
+   * A2A Agent Cards describe the interaction API and MUST be provided through the exposed API Resource's `resourceDefinitions`, not through `Agent.definitions`.
+   * The Agent references that API Resource through `exposedApiResources`.
    *
-   * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
-   * If the definitions are added or changed, the `version` MUST be incremented.
-   * An ORD aggregator MAY only (re)fetch the definitions again when the `version` was incremented.
+   * If pre-delivered definitions are added or changed, the Agent's `version` MUST be incremented.
+   * An ORD aggregator MAY only (re)fetch pre-delivered definitions again when the `version` was incremented.
+   * Runtime customizations MUST update `lastUpdate` and MUST NOT increment `version`, except that a SemVer build-metadata suffix MAY be added or incremented.
+   * See [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md#the-version-field).
    */
   definitions?: AgentDefinition[];
   /**
@@ -3050,11 +3549,15 @@ export interface ExposedAPIResource {
   ordId: string;
 }
 /**
- * Link and categorization of a machine-readable agent definition.
+ * Link and categorization of a machine-readable definition of a protocol-independent aspect of an Agent.
+ * Definition types identify the specification of the linked artifact; ORD does not standardize the artifact's content.
+ * A2A Agent Cards belong to the exposed API Resource's `resourceDefinitions`.
  */
 export interface AgentDefinition {
   /**
-   * Type of the agent resource definition
+   * Type of the Agent definition.
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
+   * The examples illustrate proposed SAP-internal definition specifications, not ORD-standardized definition types.
    */
   type: string;
   /**
@@ -3070,7 +3573,247 @@ export interface AgentDefinition {
   /**
    * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
    *
-   * It is RECOMMENDED to provide a relative URL (to base URL).
+   * It is RECOMMENDED to provide a relative URL.
+   * If relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
+   */
+  url: string;
+  /**
+   * List of supported access strategies for retrieving metadata from the ORD provider.
+   * An ORD Consumer/ORD Aggregator MAY choose any of the strategies.
+   *
+   * The access strategies only apply to the metadata access and not the actual API access.
+   * The actual access to the APIs for clients is described via Consumption Bundles.
+   *
+   * If this property is not provided, the definition URL will be available through the same access strategy as this ORD document.
+   * It is RECOMMENDED anyway that the attached metadata definitions are available with the same access strategies, to simplify the aggregator crawling process.
+   *
+   * @minItems 1
+   */
+  accessStrategies?: [MetadataDefinitionAccessStrategy, ...MetadataDefinitionAccessStrategy[]];
+  /**
+   * The visibility states who is allowed to "see" and access the resource definition, in case it differs from the resource visibility.
+   *
+   * If not given, the resource definition has the same visibility as the resource it describes.
+   * The visibility of a resource definition MUST be lower (more restrictive) than the visibility of the resource it describes.
+   * E.g. a public resource can have metadata definitions that are internal only. An internal resource can't declare to have a public metadata definition.
+   *
+   * This makes it also possible to provide both a public and an internal metadata description of the resource,
+   * in case that some metadata must only be made accessible to internal consumers.
+   */
+  visibility?: "public" | "internal" | "private";
+}
+/**
+ * An Overlay Resource is a standalone, versioned resource that references a metadata patch file.
+ * Overlays enrich / patch resource definition files (e.g. OpenAPI) without modifying the originals, e.g. to add AI-optimized descriptions, apply governance annotations, or adapt definitions for a specific audience / purpose.
+ *
+ * Use an Overlay Resource for independently managed enrichment, governance annotations, or audience-specific adaptations.
+ * New overlay publications SHOULD use an Overlay Resource, including producer-owned overlays that patch a single resource.
+ * Attaching overlays as API or Event resource definitions is deprecated; existing publications remain valid.
+ */
+export interface Overlay {
+  /**
+   * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
+   *
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
+   */
+  ordId: string;
+  /**
+   * Human-readable title.
+   *
+   * MUST NOT exceed 255 chars.
+   * MUST NOT contain line breaks.
+   */
+  title?: string;
+  /**
+   * Full description, notated in [CommonMark](https://spec.commonmark.org/) (Markdown).
+   *
+   * The description SHOULD not be excessive in length and is not meant to provide full documentation.
+   * Detailed documentation SHOULD be attached as (typed) links.
+   */
+  description?: string;
+  /**
+   * The complete [SemVer](https://semver.org/) version string.
+   *
+   * It MUST follow the [Semantic Versioning 2.0.0](https://semver.org/) standard.
+   * It SHOULD be changed if the ORD information or referenced resource definitions changed.
+   * It SHOULD express minor and patch changes that don't lead to incompatible changes.
+   *
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
+   *
+   * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
+   * The `version` MUST not be bumped for changes in extensions.
+   *
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
+   *
+   * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
+   * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
+   */
+  version: string;
+  /**
+   * Optional, but RECOMMENDED indicator when (date-time) the last change to the resource (including its definitions) happened.
+   *
+   * The date format MUST comply with [RFC 3339, section 5.6](https://tools.ietf.org/html/rfc3339#section-5.6).
+   *
+   * When retrieved from an ORD aggregator, `lastUpdate` will be reliable there and reflect either the provider based update time or the aggregator processing time.
+   * Therefore consumers MAY rely on it to detect changes to the metadata and the attached resource definition files.
+   *
+   * If the resource has attached definitions, either the `version` or `lastUpdate` property MUST be defined and updated to let the ORD aggregator know that they need to be fetched again.
+   *
+   * Together with `perspectives`, this property SHOULD be used to optimize the metadata crawling process of the ORD aggregators.
+   */
+  lastUpdate?: string;
+  /**
+   * Defines metadata access control - which categories of consumers are allowed to discover and access the resource and its metadata.
+   *
+   * This controls who can see that the resource exists and retrieve its metadata level information.
+   * It does NOT control runtime access to the resource itself - that is managed separately through authentication and authorization mechanisms.
+   *
+   * Use this to prevent exposing internal implementation details to inappropriate consumer audiences.
+   */
+  visibility: "public" | "internal" | "private";
+  /**
+   * Optional purpose of the resource definition produced by applying this overlay.
+   * This describes the output; `targets[].resourceDefinition.purpose` selects the input.
+   * If omitted, the output definition has no purpose.
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
+  /**
+   * Defines the maturity level and stability commitment for the resource's API contract (interface, behavior, data models).
+   *
+   * This indicates whether the resource may undergo backward-incompatible changes. It helps consumers understand the risk
+   * of depending on the resource and whether it's suitable for production use.
+   *
+   * Note: This is independent of `visibility` and does not imply availability guarantees or SLAs - it concerns only the API contract stability.
+   *
+   * See [Lifecycle](../concepts/versioning-and-lifecycle.md#lifecycle) and [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility) for more details.
+   */
+  releaseStatus: "development" | "beta" | "active" | "deprecated" | "sunset";
+  /**
+   * Required explicit selection of the input resource definition patched by the referenced overlay files.
+   * MUST contain exactly one target so consumers can resolve the input from the ORD Document.
+   * If an overlay file also provides target metadata, it MUST identify the same input.
+   *
+   * @minItems 1
+   * @maxItems 1
+   */
+  targets: [OverlayResourceTarget];
+  /**
+   * Optional legacy list of API Resources whose definition files this overlay patches.
+   * Consumers use the required `targets` entry for input-definition selection.
+   * Existing related-resource lists remain valid but do not replace that selection.
+   * Use `relationType: ord:patches` to express the patching relationship.
+   */
+  relatedApiResources?: RelatedAPIResource[];
+  /**
+   * Optional legacy list of Event Resources whose definition files this overlay patches.
+   * Consumers use the required `targets` entry for input-definition selection.
+   * Existing related-resource lists remain valid but do not replace that selection.
+   * Use `relationType: ord:patches` to express the patching relationship.
+   */
+  relatedEventResources?: RelatedEventResource[];
+  /**
+   * List of overlay definition files referenced by this ORD Overlay Resource.
+   * Each entry points to an overlay document that contains the actual patches.
+   */
+  definitions?: OverlayDefinition[];
+  /**
+   * List of free text style tags.
+   * No special characters are allowed except `-`, `_`, `.`, `/` and ` `.
+   *
+   * Tags that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   */
+  tags?: string[];
+  labels?: Labels;
+}
+/**
+ * Selects one ORD resource and one concrete input resource definition in the aggregation context.
+ * Consumers MUST resolve exactly one input definition; zero or multiple matches MUST report an error.
+ * This selection does not change the target resource's identity or the overlay's output visibility and purpose.
+ */
+export interface OverlayResourceTarget {
+  /**
+   * ORD ID of the resource whose definition is patched.
+   */
+  ordId: string;
+  resourceDefinition: OverlayTargetResourceDefinition;
+}
+/**
+ * Exact matching criteria for the input definition, independent of the overlay's output visibility and purpose.
+ * `type`, `mediaType`, and effective `visibility` MUST match the input definition.
+ * Effective visibility includes visibility inherited from the target resource.
+ * If `purpose` is omitted, select the primary definition without a purpose; omission is not a wildcard.
+ * For legacy input definitions with `type: custom`, match `type` against the input's `customType`.
+ */
+export interface OverlayTargetResourceDefinition {
+  /**
+   * Type of the input resource definition, using its resource-definition type vocabulary.
+   */
+  type: (
+    | string
+    | "openapi-v2"
+    | "openapi-v3"
+    | "openapi-v3.1+"
+    | "raml-v1"
+    | "edmx"
+    | "csdl-json"
+    | "graphql-sdl"
+    | "wsdl-v1"
+    | "wsdl-v2"
+    | "a2a-agent-card"
+    | "sap-rfc-metadata-v1"
+    | "sap-sql-api-definition-v1"
+    | "sap-csn-interop-effective-v1"
+    | "asyncapi-v2"
+    | "sap.mdo:mdi-capability-definition:v1"
+    | "oas-overlay-v1"
+    | "arazzo-v1"
+  ) &
+    string;
+  /**
+   * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
+   * A consuming application can use this information to know which file format parser it needs to use.
+   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   *
+   * If no Media Type is registered for the referenced file,
+   * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
+   *
+   */
+  mediaType: string;
+  /**
+   * Required effective visibility of the input definition, including inheritance from its resource.
+   * MUST be provided explicitly; there is no default visibility for target selection.
+   */
+  visibility: "public" | "internal" | "private";
+  /**
+   * Optional purpose of the input definition; omit to select a definition without a purpose.
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
+}
+/**
+ * Link to a machine-readable [ORD Overlay](../../spec-v1/interfaces/OrdOverlay) document.
+ */
+export interface OverlayDefinition {
+  /**
+   * Type of the overlay definition
+   */
+  type: ("ord:overlay:v1" | "oas-overlay-v1" | string) & string;
+  /**
+   * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
+   * A consuming application can use this information to know which file format parser it needs to use.
+   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   *
+   * If no Media Type is registered for the referenced file,
+   * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
+   *
+   */
+  mediaType: string;
+  /**
+   * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
+   *
+   * It is RECOMMENDED to provide a relative URL.
+   * If relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
    */
   url: string;
   /**
@@ -3123,7 +3866,7 @@ export interface IntegrationDependency {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -3141,7 +3884,7 @@ export interface IntegrationDependency {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -3183,6 +3926,10 @@ export interface IntegrationDependency {
    * If an "identity / equals" relationship needs to be expressed, use the `correlationIds` instead.
    *
    * All resources that share the same group ID assignment are effectively grouped together.
+   *
+   * **Visibility:** Groups and Group Types may carry a `visibility`. Aggregators and consumers MUST NOT expose
+   * group assignments to audiences whose access level exceeds the referenced Group's (or Group Type's) visibility.
+   * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
    */
   partOfGroups?: string[];
   /**
@@ -3192,13 +3939,14 @@ export interface IntegrationDependency {
    * It SHOULD be changed if the ORD information or referenced resource definitions changed.
    * It SHOULD express minor and patch changes that don't lead to incompatible changes.
    *
-   * When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-   * In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
    *
    * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
    * The `version` MUST not be bumped for changes in extensions.
    *
-   * The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
    *
    * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
    * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -3234,7 +3982,7 @@ export interface IntegrationDependency {
    *
    * Note: This is independent of `visibility` and does not imply availability guarantees or SLAs - it concerns only the API contract stability.
    *
-   * See [Lifecycle](../index.md#lifecycle) and [Compatibility](../concepts/compatibility.md) for more details.
+   * See [Lifecycle](../concepts/versioning-and-lifecycle.md#lifecycle) and [Compatibility](../concepts/versioning-and-lifecycle.md#compatibility) for more details.
    */
   releaseStatus: "development" | "beta" | "active" | "deprecated" | "sunset";
   /**
@@ -3262,7 +4010,8 @@ export interface IntegrationDependency {
   /**
    * List of integration aspects that make up the Integration Dependency.
    *
-   * Each aspect listed is a dedicated, constituent part (AND condition).
+   * Each mandatory aspect is a dedicated, constituent part that needs to be fulfilled (AND condition).
+   * System-type aspects can be combined with more detailed API-resource, event-resource or capability aspects.
    */
   aspects?: Aspect[];
   /**
@@ -3290,7 +4039,7 @@ export interface IntegrationDependency {
  * Each aspect can list references to resources, which could be owned and defined by the integration target or by the described system itself.
  * In case the reference links to own resources, it is implied that they are to be used by the integration target to fulfill the Integration Dependency.
  *
- * If multiple resources are given within an aspect, they are considered alternatives to each other (OR condition).
+ * If multiple dependencies are given within an aspect, including across `systemTypes`, `apiResources`, `eventResources` and `capabilities`, they are considered alternatives to each other (OR condition).
  * In case an AND condition is needed, multiple aspects need to be added to the Integration Dependency.
  */
 export interface Aspect {
@@ -3300,7 +4049,7 @@ export interface Aspect {
    * MUST NOT exceed 255 chars.
    * MUST NOT contain line breaks.
    */
-  title: string;
+  title?: string;
   /**
    * Full description, notated in [CommonMark](https://spec.commonmark.org/) (Markdown).
    *
@@ -3329,6 +4078,17 @@ export interface Aspect {
    * List of Capability Dependencies.
    */
   capabilities?: CapabilityIntegrationAspect[];
+  /**
+   * List of alternative system types that can fulfill this aspect without requiring a specific API resource, event resource or capability (OR condition).
+   *
+   * Each entry identifies a [system type](../index.md#system-type) by its system namespace and can optionally require a minimum system version.
+   * Use separate aspects when multiple system types are required (AND condition).
+   * System-type aspects can be combined with more detailed resource or capability aspects in the same Integration Dependency.
+   *
+   * @minItems 1
+   */
+  systemTypes?: [SystemTypeIntegrationAspect, ...SystemTypeIntegrationAspect[]];
+  labels?: Labels;
 }
 /**
  * API resource related integration aspect
@@ -3337,7 +4097,7 @@ export interface ApiResourceIntegrationAspect {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -3346,15 +4106,24 @@ export interface ApiResourceIntegrationAspect {
    */
   minVersion?: string;
   /**
-   * List of individual API operations that are sufficient to achieve the aspect.
+   * Narrows the dependency to only the listed API operations (or MCP tools) that are required to achieve the aspect.
+   *
+   * If `subset` is not provided, the dependency implies that all operations of the referenced resource may be used.
+   * If `subset` is provided, only the listed operations are required — consumers MUST NOT assume that other operations are available or permitted.
+   *
+   * For more details and examples, see [Integration Dependency](../concepts/integration-dependency).
    */
   subset?: APIResourceIntegrationAspectSubset[];
+  labels?: Labels;
 }
 /**
- * Defines that API Resource Integration Aspect only requires a subset of the referenced contract.
+ * Defines that the API Resource Integration Aspect only requires a subset of the referenced contract.
  *
  * For APIs, this is a list of the operations or tools that need to be available in order to make the integration work.
- * This information helps to narrow down what is really necessary and can help optimize the integration.
+ * Without a `subset`, the dependency implies access to the full resource.
+ * With a `subset`, only the listed operations are required, allowing consumers to understand /load only the minimal surface area needed.
+ *
+ * For more details and examples, see [Integration Dependency](../concepts/integration-dependency).
  */
 export interface APIResourceIntegrationAspectSubset {
   /**
@@ -3372,7 +4141,7 @@ export interface EventResourceIntegrationAspect {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -3385,14 +4154,18 @@ export interface EventResourceIntegrationAspect {
    */
   subset?: EventResourceIntegrationAspectSubset[];
   /**
-   * In case that the event subscriptions are limited to known [system types](../index.md#system-type), they can be listed here as [system namespaces](../index.md#system-namespace).
+   * In case that the event subscriptions are limited to known [system types](../index.md#system-type), they can be listed here as [system namespaces](../concepts/identifiers.md#system-namespace).
    *
    * If given, only system types of the defined namespaces are supported as integration partners.
    * If not given, there is no restriction which system type provides the events.
    *
    * @minItems 1
+   *
+   * Items: Valid [system namespace](../concepts/identifiers.md#system-namespace).
+   *
    */
   systemTypeRestriction?: [string, ...string[]];
+  labels?: Labels;
 }
 /**
  * Defines that Event Resource Integration Aspect only requires a subset of the referenced contract.
@@ -3416,7 +4189,7 @@ export interface CapabilityIntegrationAspect {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -3424,18 +4197,58 @@ export interface CapabilityIntegrationAspect {
    *
    */
   minVersion?: string;
+  /**
+   * List of skills within the referenced capability that are required.
+   *
+   * This is primarily intended for bundling capabilities such as `agent-plugin`, which package multiple agent skills.
+   * If `subset` is not provided, the dependency implies the whole capability (e.g. the consumer installs the entire plugin).
+   * If `subset` is provided, only the listed skills are required, letting consumers load only the minimal surface area into the harness / context.
+   */
+  subset?: CapabilityIntegrationAspectSubset[];
+  labels?: Labels;
+}
+/**
+ * Defines that the Capability Integration Aspect only requires a subset of the referenced capability.
+ *
+ * For bundling capabilities such as `agent-plugin`, this is the list of contained skills that need to be available to make the integration work.
+ * Without a `subset`, the dependency implies the whole capability (e.g. the entire plugin).
+ * With a `subset`, only the listed skills are required, allowing consumers to understand / load only the minimal surface area needed.
+ */
+export interface CapabilityIntegrationAspectSubset {
+  /**
+   * The name of the individual skill within the referenced capability.
+   *
+   * This MUST be a name that is understood within the referenced capability's definition (e.g. the skill `name` inside an `agent-plugin` bundle).
+   * Where the referenced capability uses the Agent Skills format, `skillName` MUST match the `name` field in the referenced skill's `SKILL.md` frontmatter.
+   */
+  skillName: string;
+}
+/**
+ * System-type related integration aspect.
+ */
+export interface SystemTypeIntegrationAspect {
+  /**
+   * The [system namespace](../concepts/identifiers.md#system-namespace) that identifies the required system type.
+   */
+  systemNamespace: string;
+  /**
+   * Minimum [system version](../index.md#system-version) that the integration requires.
+   * The target system version MUST be greater than or equal to this value according to Semantic Versioning precedence.
+   */
+  minSystemVersion?: string;
 }
 /**
  * The vendor of a product or a package, usually a corporation or a customer / user.
  *
- * The vendor of a `Package` is the owner or creator of the content of the package.
+ * The vendor of a `Package` is the authoritative statement of the current ownership attribution for the content of the Package.
+ * It is independent of the namespaces of the resource ORD IDs and MUST NOT be derived from them.
  * The vendor of a `Product` is the owner of the product.
  *
- * If the resources are created by the customer / user of the described system, `customer:vendor:Customer:` MUST be used as vendor.
+ * If ownership of the Package contents is attributed to the customer / user of the described system, `customer:vendor:Customer:` MUST be used as vendor.
  *
- * Both have already a [vendor namespace](../index.md#vendor-namespace) within their ORD ID.
- * The `Vendor` entity is giving more details on the vendor namespace.
- * For one vendor namespace there MUST only be exactly one `Vendor` ORD entity describing it.
+ * Every Vendor ORD ID contains its [vendor namespace](../concepts/identifiers.md#vendor-namespace).
+ * The `Vendor` entity provides more details about that vendor namespace.
+ * Exactly one `Vendor` ORD entity MUST describe each vendor namespace.
  *
  * For example: The only correct value for a SAP vendor reference is `sap:vendor:SAP:`.
  */
@@ -3443,7 +4256,7 @@ export interface Vendor {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -3453,6 +4266,16 @@ export interface Vendor {
    * MUST NOT contain line breaks.
    */
   title: string;
+  /**
+   * Correlation IDs can be used to create a reference to related data in other repositories (especially to the system of record).
+   *
+   * They express an "identity" / "equals" / "mappable" relationship to the target ID.
+   *
+   * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
+   *
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
+   */
+  correlationIds?: string[];
   /**
    * Optional list of partner vendors, referenced through their ORD ID.
    *
@@ -3488,7 +4311,7 @@ export interface Product {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -3498,7 +4321,7 @@ export interface Product {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -3547,9 +4370,9 @@ export interface Product {
 /**
  * A [**Package**](../concepts/grouping-and-bundling#package) organizes a set of related resources together, by publishing and catalog presentation concerns.
  *
- * The Package can also be used to indicate which products or vendors provided the packaged resources.
- * For partner or customer content, the Package can indicate this via the `vendor` and `partOfProducts` assignments.
- * In any case, the Package `ordID` namespace MUST reflect the namespace of the providing application (which hosts the resource), not the resource definition owner, which could be a customer or partner.
+ * The Package can also indicate which vendor owns the packaged resources and which products they are part of.
+ * For partner or customer content, the Package indicates current ownership attribution through `vendor`.
+ * The independent `partOfProducts` assignment indicates the associated product offerings.
  *
  * A Package SHOULD contain at least one resource. Avoid empty Packages.
  *
@@ -3564,7 +4387,7 @@ export interface Package {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -3575,6 +4398,16 @@ export interface Package {
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
    */
   localId?: string;
+  /**
+   * Correlation IDs can be used to create a reference to related data in other repositories (especially to the system of record).
+   *
+   * They express an "identity" / "equals" / "mappable" relationship to the target ID.
+   *
+   * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
+   *
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
+   */
+  correlationIds?: string[];
   /**
    * Human-readable title.
    *
@@ -3603,13 +4436,14 @@ export interface Package {
    * It SHOULD be changed if the ORD information or referenced resource definitions changed.
    * It SHOULD express minor and patch changes that don't lead to incompatible changes.
    *
-   * When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-   * In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
    *
    * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
    * The `version` MUST not be bumped for changes in extensions.
    *
-   * The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
    *
    * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
    * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -3628,7 +4462,7 @@ export interface Package {
    * The policy level is inherited from packages to resources they contain, but can be overwritten at resource level.
    *
    * MUST only be provided if `policyLevel` is set to `custom`.
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   customPolicyLevel?: string;
   /**
@@ -3637,7 +4471,7 @@ export interface Package {
    *
    * Policy levels can be defined on ORD Document level, but also be overwritten on an individual package or resource level.
    *
-   * A policy level MUST be a valid [Specification ID](../index.md#specification-id).
+   * A policy level MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    */
   policyLevels?: string[];
   /**
@@ -3670,21 +4504,27 @@ export interface Package {
    */
   supportInfo?: string;
   /**
-   * Vendor / organization that is the creator (or responsible party) of the resources that are part of the `Package`.
+   * Vendor / organization to which ownership of the resources in the `Package` is currently attributed.
+   * This value is authoritative for current ownership attribution and is independent of the namespaces of the resource ORD IDs.
+   * It MUST NOT be derived from those namespaces.
    *
    * MUST be a valid reference to a [Vendor](#vendor) ORD ID.
    *
-   * MUST be set to `customer:vendor:Customer:` if the contents of the Package are created by the customer / user.
+   * MUST be set to `customer:vendor:Customer:` if ownership of the Package contents is attributed to the customer / user.
    *
-   * MUST be set to a registered partner vendor, if the contents of the Package are created by a partner / third party.
+   * MUST be set to a registered partner vendor if ownership of the Package contents is attributed to a partner / third party.
    */
   vendor: string;
   /**
-   * List of products the resources of the Package are a part of.
+   * List of products this package and its resources are a part of.
    *
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
-   * `partOfProducts` that are assigned to a `Package` are inherited to all of the ORD resources it contains.
+   * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
+   *
+   * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
+   * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
    *
    * @minItems 0
    */
@@ -3736,6 +4576,7 @@ export interface Package {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -3743,6 +4584,7 @@ export interface Package {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -3758,6 +4600,7 @@ export interface Package {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -3770,7 +4613,7 @@ export interface Package {
   /**
    * If provided, all resources that are part of this Package can only run on the listed runtime.
    *
-   * MUST be a valid [system namespace](../index.md#system-namespace).
+   * MUST be a valid [system namespace](../concepts/identifiers.md#system-namespace).
    */
   runtimeRestriction?: string;
   /**
@@ -3804,7 +4647,7 @@ export interface PackageLink {
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -3815,7 +4658,7 @@ export interface PackageLink {
    * The link target MUST be absolute and SHOULD be openly accessible.
    */
   url: string;
-  [k: string]: unknown | undefined;
+  [k: string]: unknown;
 }
 /**
  * File that can be attached on ORD package level.
@@ -3832,7 +4675,7 @@ export interface File {
    * [URL](https://tools.ietf.org/html/rfc3986) of the link.
    *
    * The file target MAY be relative or absolute.
-   * If a relative URL is given, it is relative to the [`describedSystemInstance.baseUrl`](#system-instance_baseurl).
+   * If a relative URL is given, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
    * If an absolute URL is given, then it MUST be openly accessible.
    */
   url: string;
@@ -3851,7 +4694,7 @@ export interface File {
    *
    */
   mediaType: string;
-  [k: string]: unknown | undefined;
+  [k: string]: unknown;
 }
 /**
  * A [**Consumption Bundle**](../concepts/grouping-and-bundling#consumption-bundle) groups APIs and Events together that can be consumed with the same credentials and auth mechanism.
@@ -3871,7 +4714,7 @@ export interface ConsumptionBundle {
   /**
    * The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.
    *
-   * It MUST be a valid [ORD ID](../index.md#ord-id) of the appropriate ORD type.
+   * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
   /**
@@ -3889,7 +4732,7 @@ export interface ConsumptionBundle {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -3920,13 +4763,14 @@ export interface ConsumptionBundle {
    * It SHOULD be changed if the ORD information or referenced resource definitions changed.
    * It SHOULD express minor and patch changes that don't lead to incompatible changes.
    *
-   * When the `version` major version changes, the [ORD ID](../index.md#ord-id) `<majorVersion>` fragment MUST be updated to be identical.
-   * In case that a resource definition file also contains a version number (e.g. [OpenAPI `info`.`version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it MUST be equal with the resource `version` to avoid inconsistencies.
+   * When the `version` major version changes, the [ORD ID](../concepts/identifiers.md#ord-id) `<majorVersion>` fragment SHOULD be updated to be identical.
+   * If a resource definition file also contains a version number (e.g. [OpenAPI `info.version`](https://spec.openapis.org/oas/v3.1.1.html#info-object)), it SHOULD match the resource `version` whenever possible.
+   * If the native version does not follow SemVer, it MUST be converted to valid SemVer for ORD, preserving its ordering and compatibility semantics as closely as possible.
    *
    * If the resource has been extended by the user, the change MUST be indicated via `lastUpdate`.
    * The `version` MUST not be bumped for changes in extensions.
    *
-   * The general [Version and Lifecycle](../index.md#version-and-lifecycle) flow MUST be followed.
+   * The general [Version and Lifecycle](../concepts/versioning-and-lifecycle.md) flow MUST be followed.
    *
    * Note: A change is only relevant for a version increment, if it affects the ORD resource or ORD taxonomy directly.
    * For example: If a resource within a `Package` changes, but the Package itself did not, the Package version does not need to be incremented.
@@ -3992,7 +4836,7 @@ export interface CredentialExchangeStrategy {
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
-   * MUST be a valid [Specification ID](../index.md#specification-id).
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
    *
    * MUST only be provided if `type` is set to `custom`.
    */
@@ -4061,7 +4905,7 @@ export interface Group {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -4071,15 +4915,22 @@ export interface Group {
    * This relationship does not imply inheritance, but can be interpreted as such for specific group types and scenarios.
    */
   partOfGroups?: string[];
-  [k: string]: unknown | undefined;
+  /**
+   * Defines who is allowed to discover and access this Group and its metadata.
+   * Defaults to `public` if not set.
+   * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
+   */
+  visibility?: "public" | "internal" | "private";
+  [k: string]: unknown;
 }
 /**
  * A Group Type defines the semantics of [group assignments](#group).
  * What the Group Type means and how it is to be used correctly SHOULD be described in the `description` (which may include markdown links).
  *
- * Group Types can be defined centrally (ownership by authority namespace) or decentrally (defined by application / service itself).
+ * Group Types can be defined centrally (ownership by an authority namespace or another shared owning namespace) or decentrally (defined by the application / service itself).
  *
  * To learn more about the concept, see [Group Concept Documentation](../concepts/grouping-and-bundling#groups).
+ * For the distinction between system-scoped and system-independent shared taxonomy, see [Shared Taxonomy, Resources and Contracts](../concepts/shared-resources).
  */
 export interface GroupType {
   /**
@@ -4105,7 +4956,7 @@ export interface GroupType {
    *
    * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
    *
-   * MUST be a valid [Correlation ID](../index.md#correlation-id).
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
    */
   correlationIds?: string[];
   /**
@@ -4115,7 +4966,13 @@ export interface GroupType {
    * This relationship does not imply inheritance, but can be interpreted as such for specific group types and scenarios.
    */
   partOfGroupTypes?: string[];
-  [k: string]: unknown | undefined;
+  /**
+   * Defines who is allowed to discover and access this Group Type and its metadata.
+   * Defaults to `public` if not set.
+   * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
+   */
+  visibility?: "public" | "internal" | "private";
+  [k: string]: unknown;
 }
 /**
  * A tombstone indicates that a previously published ORD resource or taxonomy has been removed / decommissioned / archived.
@@ -4127,7 +4984,7 @@ export interface GroupType {
  */
 export interface Tombstone {
   /**
-   * [ORD ID](../index.md#ord-id) of the ORD resource/taxonomy that has been removed.
+   * [ORD ID](../concepts/identifiers.md#ord-id) of the ORD resource/taxonomy that has been removed.
    */
   ordId?: string;
   /**
@@ -4151,5 +5008,5 @@ export interface Tombstone {
    * The description of a Tombstone MAY be added to the changelog of the removed resource by an ORD aggregator.
    */
   description?: string;
-  [k: string]: unknown | undefined;
+  [k: string]: unknown;
 }

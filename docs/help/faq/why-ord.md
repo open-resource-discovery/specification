@@ -90,7 +90,11 @@ ORD can be used to describe two different application perspectives:
 - The **static catalog** ("yellow-pages") view for publishing to [SAP Business Accelerator Hub](https://api.sap.com/).
 - The **as-is** view that describe the actual, customer specific runtime view (reflecting customizations and extensions).
 
+<div className="img-box" style={{aspectRatio: "1229/515"}}>
+
 ![Reduce ORD Provider TCO](/img/ord-motivation-reduce-provider-tco.svg)
+
+</div>
 
 Without a single, aligned standard many of those use cases would need a special, proprietary integration.
 Through ORD, we can reduce the integration complexity to O(1) instead of O(n) for each affected application / use case.
@@ -122,7 +126,11 @@ While each LoB may handle their internal metadata differently, with ORD we stand
 ORD also comes with the concept of an ORD Aggregator, which is a central service that aggregates and exposes the ORD information.
 This saves metadata consumers from point-to-point integrations with each metadata provider they are interested in.
 
+<div className="img-box" style={{aspectRatio: "1181/499"}}>
+
 ![Reduce ORD Consumer TCO](/img/ord-motivation-reduce-consumer-tco.svg)
+
+</div>
 
 Similar to the complexity on the provider's side, we can again reduce the integration complexity to O(1) instead of O(n) for each ORD provider from which information needs to be retrieved.
 
@@ -130,4 +138,4 @@ Similar to the complexity on the provider's side, we can again reduce the integr
 
 If a consumer needs information that we don't have today, they can consider aligning it through the ORD standard. With this, they don't need to invent their own Service Provider Interface and convince all of their information providers to create new integrations to them.
 
-ORD even offers the concept of [Generic Capabilities](https://sap.sharepoint.com/:w:/r/teams/CPAIntegration/_layouts/15/Doc.aspx?sourcedoc=%7B9AFD0C50-1234-43E9-9E04-C881FAA3614B%7D&file=CPA_APIs_and-Events_ADR_ORD_Generic_Capabilities.docx&wdOrigin=OFFICECOM-WEB.MAIN.SEARCH&ct=1661765177310&action=default&mobileredirect=true) (agreed upon, but not yet rolled out) to further reduce the effort to introduce new capability / metadata discovery scenarios with less efforts for all parties involved.
+ORD even offers the concept of [generic capabilities](../../spec-v1/interfaces/Document.md#capability) to further reduce the effort to introduce new capability and metadata discovery scenarios for all parties involved.

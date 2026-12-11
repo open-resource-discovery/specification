@@ -1,0 +1,81 @@
+{
+  "$schema": "https://open-resource-discovery.github.io/specification/spec-v1/interfaces/Document.schema.json",
+  "openResourceDiscovery": "1.17",
+  "description": "Example ORD document showing standalone ORD Overlay Resources",
+  "overlays": [
+    {
+      "ordId": "sap.foo:overlay:astronomy-api-ai-enrichment:v1",
+      "title": "Astronomy API AI Enrichment Overlay",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "purpose": "ord:ai-enrichment",
+      "targets": [
+        {
+          "ordId": "sap.foo:apiResource:astronomy:v1",
+          "resourceDefinition": {
+            "type": "openapi-v3",
+            "mediaType": "application/json",
+            "visibility": "public"
+          }
+        }
+      ],
+      "definitions": [
+        {
+          "type": "ord:overlay:v1",
+          "mediaType": "application/json",
+          "url": "/open-resource-discovery/v1/overlays/astronomy-api-ai-enrichment.overlay.json"
+        }
+      ]
+    },
+    {
+      "ordId": "sap.foo:overlay:astronomy-api-governance:v1",
+      "title": "Astronomy API Governance Overlay",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "internal",
+      "purpose": "foo.bar:governance",
+      "targets": [
+        {
+          "ordId": "sap.foo:apiResource:astronomy:v1",
+          "resourceDefinition": {
+            "type": "openapi-v3",
+            "mediaType": "application/json",
+            "visibility": "public"
+          }
+        }
+      ],
+      "definitions": [
+        {
+          "type": "ord:overlay:v1",
+          "mediaType": "application/json",
+          "url": "/open-resource-discovery/v1/overlays/astronomy-api-governance.overlay.json"
+        }
+      ]
+    },
+    {
+      "ordId": "sap.foo:overlay:astronomy-api-openapi-overlay:v1",
+      "title": "Astronomy API OpenAPI Overlay",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "targets": [
+        {
+          "ordId": "sap.foo:apiResource:astronomy:v1",
+          "resourceDefinition": {
+            "type": "openapi-v3",
+            "mediaType": "application/json",
+            "visibility": "public"
+          }
+        }
+      ],
+      "definitions": [
+        {
+          "type": "oas-overlay-v1",
+          "mediaType": "application/yaml",
+          "url": "/open-resource-discovery/v1/overlays/astronomy-api.overlay.yaml"
+        }
+      ]
+    }
+  ]
+}
