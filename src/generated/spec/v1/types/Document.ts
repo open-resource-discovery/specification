@@ -4217,15 +4217,15 @@ export interface SystemTypeIntegrationAspect {
  * The namespace of the Vendor ORD ID identifies the authority that registers the Vendor entity.
  * A vendor namespace acts as its own authority when it is used as the namespace of a Vendor ORD ID.
  *
- * A Vendor registered under an authority namespace MAY declare the vendor namespace for which it is responsible
- * through `vendorNamespace`. A Vendor registered under a vendor namespace implies that vendor namespace;
- * if it declares `vendorNamespace`, the value MUST equal the namespace of its ORD ID.
+ * A Vendor MAY declare multiple vendor namespaces for which it is responsible through `vendorNamespaces`.
+ * A Vendor registered under a vendor namespace implies that vendor namespace;
+ * if it declares `vendorNamespaces`, the array MUST include the namespace of its ORD ID.
  *
  * Each declared or implied vendor namespace MUST resolve to exactly one Vendor entity in an ORD aggregate.
  * The authority that registers the Vendor entity is responsible for ensuring this uniqueness.
  *
  * For example, the SAP Vendor is `sap:vendor:SAP:`. An authority-registered partner Vendor can use
- * `example.prm:vendor:partner-123:`.
+ * `example.partners:vendor:partner-123:`.
  */
 export interface Vendor {
   /**
@@ -4235,18 +4235,21 @@ export interface Vendor {
    */
   ordId: string;
   /**
-   * Optional top-level vendor namespace for which this Vendor is responsible.
+   * Optional list of top-level vendor namespaces for which this Vendor is responsible.
    *
-   * MUST be a valid [vendor namespace](../concepts/identifiers.md#vendor-namespace).
-   * When the Vendor ORD ID uses a vendor namespace, this value, if provided, MUST equal that namespace.
-   * When the Vendor ORD ID uses an authority namespace, this value identifies the vendor namespace independently
+   * Each entry MUST be a valid [vendor namespace](../concepts/identifiers.md#vendor-namespace).
+   * When provided, the list MUST be non-empty and MUST NOT contain duplicate entries.
+   * When the Vendor ORD ID uses a vendor namespace, this list, if provided, MUST include that namespace.
+   * When the Vendor ORD ID uses an authority namespace, this list identifies the vendor namespaces independently
    * of the authority namespace.
    *
    * If this property is absent, an authority-registered Vendor makes no vendor namespace claim.
    * The Vendor remains globally identified by its ORD ID and its ownership attribution is expressed through
    * references from `Package.vendor` or `Product.vendor`.
+   *
+   * @minItems 1
    */
-  vendorNamespace?: string;
+  vendorNamespaces?: [string, ...string[]];
   /**
    * Human-readable title.
    *

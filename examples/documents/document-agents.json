@@ -184,6 +184,9 @@
   "vendors": [
     {
       "ordId": "sap:vendor:SAP:",
+      "vendorNamespaces": [
+        "sap"
+      ],
       "title": "SAP"
     }
   ],

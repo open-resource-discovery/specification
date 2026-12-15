@@ -103,12 +103,16 @@ A [Vendor](../interfaces/Document.md#vendor) entity can be registered in either 
 
 - **Namespace-aligned Vendor**: Its ORD ID uses its vendor namespace, for example `sap:vendor:SAP:`.
   The vendor namespace acts as the authority that registers the Vendor entity. The Vendor therefore implies responsibility
-  for `sap`. If it includes `vendorNamespace`, the value MUST be `sap`.
+  for `sap`. If it includes `vendorNamespaces`, the array MUST include `sap` and MAY include additional vendor namespaces.
 - **Authority-registered Vendor**: Its ORD ID uses an [authority namespace](#authority-namespace), for example
-  `example.prm:vendor:partner-123:`. The authority namespace identifies the authority that registers the Vendor entity.
-  The optional `vendorNamespace` property independently declares a top-level vendor namespace for which the Vendor is responsible.
+  `example.partners:vendor:partner-123:`. The authority namespace identifies the authority that registers the Vendor entity.
+  The optional `vendorNamespaces` property independently declares the top-level vendor namespaces for which the Vendor is responsible.
 
-An authority-registered Vendor without `vendorNamespace` makes no vendor namespace claim. Its ORD ID remains globally
+The optional `vendorNamespaces` property is an array of unique, top-level vendor namespace strings, for example
+`["partner123", "partner456"]`. When provided, the array MUST be non-empty, and each entry MUST follow the
+[vendor namespace](#vendor-namespace) syntax.
+
+An authority-registered Vendor without `vendorNamespaces` makes no vendor namespace claim. Its ORD ID remains globally
 unique, and ownership is stated through the Vendor references of Packages and Products.
 
 Each declared or implied vendor namespace MUST resolve to exactly one Vendor entity in an ORD aggregation. ORD aggregators
