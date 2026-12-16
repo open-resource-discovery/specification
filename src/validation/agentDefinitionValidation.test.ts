@@ -22,14 +22,14 @@ const example = JSON.parse(
 const agent = example.agents[0];
 
 describe("Agent definitions", () => {
-  it("accepts complementary KPI and test-case definitions alongside an exposed A2A API", () => {
+  it("accepts complementary objectives and test-case definitions alongside an exposed A2A API", () => {
     assert.ok(
       validate({
         ...agent,
         definitions: [
           ...agent.definitions,
           {
-            type: "sap.ai:test-cases:v1",
+            type: "example:agent-test-cases:v1",
             mediaType: "application/json",
             url: "/agents/fulfillment/test-cases.json",
             visibility: "internal",
@@ -51,7 +51,7 @@ describe("Agent definitions", () => {
     assert.ok(validate(existingAgent), JSON.stringify(validate.errors));
   });
 
-  it("accepts custom Specification IDs beyond the proposed SAP examples", () => {
+  it("accepts custom Specification IDs beyond the objectives example", () => {
     assert.ok(
       validate({
         ...agent,
@@ -69,9 +69,9 @@ describe("Agent definitions", () => {
 
   it("rejects unqualified definition types, including the API-only Agent Card token", () => {
     for (const type of [
-      "business-kpis",
+      "agent-objectives",
       "a2a-agent-card",
-      "sap.ai:test-cases:1",
+      "example:agent-test-cases:1",
     ]) {
       assert.equal(
         validate({

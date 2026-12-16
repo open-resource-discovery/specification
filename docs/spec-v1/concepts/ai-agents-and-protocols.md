@@ -70,9 +70,9 @@ After the Agent example, repeated generic metadata is omitted to focus on each r
       "exposedApiResources": [{"ordId": "sap.foo:apiResource:FulfillmentAgent:v1"}],
       "definitions": [
         {
-          "type": "sap.ai:business-kpis:v1",
+          "type": "example:agent-objectives:v1",
           "mediaType": "application/json",
-          "url": "/agents/fulfillment/business-kpis.json",
+          "url": "/definitions/fulfillment-agent-objectives.json",
           "visibility": "internal"
         }
       ],
@@ -99,7 +99,23 @@ Key aspects of this example:
 
 An Agent MAY use `definitions` to link machine-readable information describing the Agent itself, independently of its exposed API protocols.
 Each `type` is a [Specification ID](./identifiers.md#specification-id).
-The example uses `sap.ai:business-kpis:v1` as a proposed SAP-internal definition type; ORD does not standardize its content.
+The example uses `example:agent-objectives:v1`, a fictitious format for structured objectives, priorities, and success criteria.
+The [objectives file](https://github.com/open-resource-discovery/specification/blob/main/examples/definitions/fulfillment-agent-objectives.json) describes what the Fulfillment Agent is intended to achieve, independently of its interaction protocol.
+The format is illustrative; ORD does not standardize its fields or semantics.
+
+For example, one objective is:
+
+```json
+{
+  "id": "fulfill-orders",
+  "priority": "primary",
+  "description": "Complete eligible orders and identify orders that need human intervention.",
+  "successCriteria": [
+    "Each requested order has a confirmed outcome.",
+    "Orders requiring human intervention include a reason and a next step."
+  ]
+}
+```
 
 ## Connectivity & Protocols
 

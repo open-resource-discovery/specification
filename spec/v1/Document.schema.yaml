@@ -3342,7 +3342,7 @@ definitions:
           MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id) identifying the Agent definition format.
         pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
         examples:
-          - "sap.ai:business-kpis:v1"
+          - "example:agent-objectives:v1"
 
       mediaType:
         <<: *mediaType
@@ -3350,7 +3350,7 @@ definitions:
       url:
         <<: *resourceDefinitionUrl
         examples:
-          - /agents/fulfillment/business-kpis.json
+          - /definitions/fulfillment-agent-objectives.json
 
       accessStrategies:
         <<: *accessStrategies

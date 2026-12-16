@@ -65,9 +65,9 @@
       ],
       "definitions": [
         {
-          "type": "sap.ai:business-kpis:v1",
+          "type": "example:agent-objectives:v1",
           "mediaType": "application/json",
-          "url": "/agents/fulfillment/business-kpis.json",
+          "url": "/definitions/fulfillment-agent-objectives.json",
           "visibility": "internal"
         }
       ],
