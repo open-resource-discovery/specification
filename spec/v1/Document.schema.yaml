@@ -3594,33 +3594,6 @@ definitions:
           - "agent-skill"
           - "ontology"
 
-      ontologyLayers:
-        type: array
-        uniqueItems: true
-        minItems: 1
-        x-introduced-in-version: "1.18.0"
-        description: |-
-          Optional list of the model layers that the ontology describes.
-          This property SHOULD only be used when `type` is `ontology`.
-
-          An ontology can span several layers.
-          The layer MUST NOT be inferred from the definition language alone.
-          For example, SHACL shapes can constrain either a conceptual RDF graph or a concrete data representation.
-        items:
-          type: string
-          oneOf:
-            - const: domain-model
-              description: |-
-                The ontology describes conceptual domain meaning independently of a particular technical contract.
-            - const: data-model
-              description: |-
-                The ontology describes or constrains a concrete data representation.
-            - const: api-model
-              description: |-
-                The ontology describes or constrains the model exposed by an API contract.
-        examples:
-          - ["domain-model"]
-          - ["data-model", "api-model"]
 
       customType:
         <<: *customType

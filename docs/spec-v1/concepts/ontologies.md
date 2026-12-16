@@ -52,7 +52,6 @@ These are downstream concerns.
 
 ## Ontology model layers
 
-The optional `ontologyLayers` property states which model layers an ontology describes.
 It is an array because an ontology can span several layers.
 
 | `ontologyLayers` value | Scope | Typical content |
@@ -148,10 +147,11 @@ Their terms can appear in the same RDF graph, where each keeps its own meaning a
 
 | Definition `type` | Use for | `mediaType` |
 | --- | --- | --- |
-| `rdf-v1.1` | A generic [RDF 1.1](https://www.w3.org/TR/rdf11-concepts/) graph when no more specific type applies | An RDF serialization |
+| `rdf-v1.1` | A generic [RDF 1.1](https://www.w3.org/TR/rdf11-concepts/) graph when no more specific type applies | <todo> |
 | `rdfs-v1.1` | An RDF vocabulary or schema based on [RDF Schema 1.1](https://www.w3.org/TR/rdf-schema/) | An RDF serialization |
 | `owl-v2` | An [OWL 2](https://www.w3.org/TR/owl2-overview/) ontology represented as an RDF graph | An RDF serialization |
 | `shacl-v1.0` | A [SHACL](https://www.w3.org/TR/shacl/) shapes graph for validating RDF data graphs | An RDF serialization |
+| `skos-v1` | A [SKOS](https://www.w3.org/TR/2009/REC-skos-reference-20090818/) RDF vocabulary for defining taxonomies | <all the mime types from above like for RDF> |
 | `sap-csn-interop-effective-v1` | A [CSN Interop Effective](https://sap.github.io/csn-interop-specification/) domain model export | `application/json` |
 
 RDF serializations include `application/ld+json` (JSON-LD), `text/turtle` (Turtle), `application/rdf+xml` (RDF/XML), and `application/n-triples` (N-Triples).
