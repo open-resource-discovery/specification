@@ -17,10 +17,11 @@ export type ExtensibilitySupportLevel = "no" | "manual" | "automatic";
  *
  * The tombstone MUST be kept sufficiently long (at least 31 days) so that all ORD aggregators can learn about the tombstone.
  */
-export type Tombstone = Tombstone1 & Tombstone2;
-export type Tombstone1 = {
-  [k: string]: unknown;
-};
+export type Tombstone = {removalDate: string; description?: string; [key: string]: unknown} & (
+  | {ordId: string; groupId?: never; groupTypeId?: never}
+  | {ordId?: never; groupId: string; groupTypeId?: never}
+  | {ordId?: never; groupId?: never; groupTypeId: string}
+);
 
 /**
  * The [ORD Document](../index.md#ord-document) object serves as a wrapper for the **ORD resources** and **ORD taxonomy** and adds further top-level information
@@ -4917,33 +4918,5 @@ export interface GroupType {
    * See [Visibility of Groups and Group Types](../concepts/grouping-and-bundling#visibility-of-groups-and-group-types).
    */
   visibility?: "public" | "internal" | "private";
-  [k: string]: unknown;
-}
-export interface Tombstone2 {
-  /**
-   * [ORD ID](../concepts/identifiers.md#ord-id) of the ORD resource/taxonomy that has been removed.
-   */
-  ordId?: string;
-  /**
-   * Group ID of the group that has been removed.
-   */
-  groupId?: string;
-  /**
-   * Group Type ID of the group type that has been removed.
-   */
-  groupTypeId?: string;
-  /**
-   * The date when the ORD resource/taxonomy was removed.
-   * This is related to the `sunsetDate` that can be set to announce a resource as deprecated *before* the removal and setting of a tombstone.
-   *
-   * The date format MUST comply with [RFC 3339, section 5.6](https://tools.ietf.org/html/rfc3339#section-5.6).
-   */
-  removalDate: string;
-  /**
-   * Optional description, notated in [CommonMark](https://spec.commonmark.org/) (Markdown).
-   *
-   * The description of a Tombstone MAY be added to the changelog of the removed resource by an ORD aggregator.
-   */
-  description?: string;
   [k: string]: unknown;
 }
