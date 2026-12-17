@@ -12,7 +12,8 @@ export type ExtensibilitySupportLevel = "no" | "manual" | "automatic";
  * A tombstone indicates that a previously published ORD resource or taxonomy has been removed / decommissioned / archived.
  * This MUST be indicated explicitly, so ORD aggregators and consumers can learn about the removal.
  *
- * Exactly one of the IDs MUST be provided to state which ORD resource or taxonomy item the Tombstone addresses.
+ * Exactly one of `ordId`, `groupId`, or `groupTypeId` MUST be present to state which ORD resource or taxonomy item the Tombstone addresses.
+ * The other two properties MUST be absent.
  *
  * The tombstone MUST be kept sufficiently long (at least 31 days) so that all ORD aggregators can learn about the tombstone.
  */
