@@ -56,7 +56,7 @@ export interface OrdDocument {
    * Optional [base URL](../index.md#base-url) of the ORD provider system instance that serves this document.
    *
    * Used to resolve relative URLs to [resource definition](../index.md#resource-definition) files and resource definition metadata file
-   * references within this document (e.g., `resourceDefinitions[].url`, `overlayDefinitions[].url`, `File.url`).
+   * references within this document (e.g., `resourceDefinitions[].url`, `overlays[].definitions[].url`, `File.url`).
    * This differs from `describedSystemInstance.baseUrl`, which is used for entry point URLs.
    *
    * It may differ from `describedSystemInstance.baseUrl` when an ORD provider describes another system on its behalf.
@@ -148,8 +148,8 @@ export interface OrdDocument {
    * An ORD Overlay resource is a standalone, versioned resource that references an overlay document which patches
    * resource definitions (e.g. OpenAPI, AsyncAPI, OData CSDL) without modifying the originals.
    *
-   * For overlays that are tightly coupled to a single API or Event resource, consider attaching them directly
-   * as a `resourceDefinitions` entry with `type: ord:overlay:v1` instead.
+   * New overlay publications SHOULD use standalone Overlay Resources with patch files referenced through `definitions`.
+   * Attaching overlays as API or Event resource definitions is deprecated; existing publications remain valid.
    */
   overlays?: Overlay[];
   /**
@@ -230,10 +230,9 @@ export interface SystemType {
  * If multiple parties rely on the existence of certain label information,
  * standardization through ORD SHOULD be preferred.
  *
- * All labels attached to a `Package` will be inherited to the resources they contain.
- * Duplicate labels will be merged by the ORD aggregator according to the following rules:
- * * Values of the same label key will be merged.
- * * Duplicate values of the same label key will be removed.
+ * Labels apply only to the ORD object on which they are published.
+ * An ORD aggregator MUST NOT inherit labels attached to a `Package` to the resources it contains.
+ * To apply a label to a resource, the provider must publish it directly on that resource.
  *
  * **RECOMMENDATION**: Use a [Concept ID](../concepts/identifiers.md#concept-id) as the label key to indicate ownership and avoid naming conflicts.
  * The namespace in the Concept ID clearly identifies who owns and defines the label's semantics.
@@ -494,7 +493,7 @@ export interface ApiResource {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -671,6 +670,7 @@ export interface ApiResource {
     | "rest"
     | "graphql"
     | "delta-sharing"
+    | "opensharing"
     | "soap-inbound"
     | "soap-outbound"
     | "mcp"
@@ -825,6 +825,7 @@ export interface ApiResource {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -832,6 +833,7 @@ export interface ApiResource {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -847,6 +849,7 @@ export interface ApiResource {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -1460,7 +1463,7 @@ export interface EventResource {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -1725,6 +1728,7 @@ export interface EventResource {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -1732,6 +1736,7 @@ export interface EventResource {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -1747,6 +1752,7 @@ export interface EventResource {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -1988,7 +1994,7 @@ export interface EntityType {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -2275,26 +2281,6 @@ export interface Capability {
   type: (string | "agent-skill" | "agent-plugin" | "sap.mdo:mdi-capability:v1" | "workflow" | "ontology" | "custom") &
     string;
   /**
-   * Optional list of the model layers that the ontology describes.
-   * This property SHOULD only be used when `type` is `ontology`.
-   *
-   * An ontology can span several layers.
-   * The layer MUST NOT be inferred from the definition language alone.
-   * For example, SHACL shapes can constrain either a conceptual RDF graph or a concrete data representation.
-   *
-   * @minItems 1
-   */
-  ontologyLayers?: [
-    ("domain-model" | "data-model" | "api-model") &
-      ("domain-model" | "data-model" | "api-model") &
-      ("domain-model" | "data-model" | "api-model") &
-      ("domain-model" | "data-model" | "api-model"),
-    ...(("domain-model" | "data-model" | "api-model") &
-      ("domain-model" | "data-model" | "api-model") &
-      ("domain-model" | "data-model" | "api-model") &
-      ("domain-model" | "data-model" | "api-model"))[]
-  ];
-  /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
    * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).
@@ -2361,7 +2347,7 @@ export interface Capability {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -2582,6 +2568,7 @@ export interface Capability {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -2589,6 +2576,7 @@ export interface Capability {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -2604,6 +2592,7 @@ export interface Capability {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -2837,7 +2826,7 @@ export interface DataProduct {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -3028,6 +3017,7 @@ export interface DataProduct {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -3035,6 +3025,7 @@ export interface DataProduct {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -3050,6 +3041,7 @@ export interface DataProduct {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -3377,7 +3369,7 @@ export interface Agent {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -3474,6 +3466,7 @@ export interface Agent {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -3481,6 +3474,7 @@ export interface Agent {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -3496,6 +3490,7 @@ export interface Agent {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"
@@ -3554,8 +3549,9 @@ export interface ExposedAPIResource {
  * An Overlay Resource is a standalone, versioned resource that references a metadata patch file.
  * Overlays enrich / patch resource definition files (e.g. OpenAPI) without modifying the originals, e.g. to add AI-optimized descriptions, apply governance annotations, or adapt definitions for a specific audience / purpose.
  *
- * Use an Overlay Resource for overlays that serve a different concern or audience than the original metadata — such as AI enrichment, governance annotations, or audience-specific adaptations — and are managed independently or applied across multiple resources.
- * For producer-owned overlays that belong to a single resource, they SHOULD instead be attached directly as a `resourceDefinitions` entry with `type: ord:overlay:v1`.
+ * Use an Overlay Resource for independently managed enrichment, governance annotations, or audience-specific adaptations.
+ * New overlay publications SHOULD use an Overlay Resource, including producer-owned overlays that patch a single resource.
+ * Attaching overlays as API or Event resource definitions is deprecated; existing publications remain valid.
  */
 export interface Overlay {
   /**
@@ -3621,6 +3617,12 @@ export interface Overlay {
    */
   visibility: "public" | "internal" | "private";
   /**
+   * Optional purpose of the resource definition produced by applying this overlay.
+   * This describes the output; `targets[].resourceDefinition.purpose` selects the input.
+   * If omitted, the output definition has no purpose.
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
+  /**
    * Defines the maturity level and stability commitment for the resource's API contract (interface, behavior, data models).
    *
    * This indicates whether the resource may undergo backward-incompatible changes. It helps consumers understand the risk
@@ -3632,25 +3634,26 @@ export interface Overlay {
    */
   releaseStatus: "development" | "beta" | "active" | "deprecated" | "sunset";
   /**
-   * Optional list of API Resources whose definition files this overlay patches.
+   * Required explicit selection of the input resource definition patched by the referenced overlay files.
+   * MUST contain exactly one target so consumers can resolve the input from the ORD Document.
+   * If an overlay file also provides target metadata, it MUST identify the same input.
    *
-   * SHOULD be provided when the target resource is described in an ORD document accessible to the same aggregator,
-   * as it enables efficient indexing without requiring the aggregator to parse each overlay file.
+   * @minItems 1
+   * @maxItems 1
+   */
+  targets: [OverlayResourceTarget];
+  /**
+   * Optional legacy list of API Resources whose definition files this overlay patches.
+   * Consumers use the required `targets` entry for input-definition selection.
+   * Existing related-resource lists remain valid but do not replace that selection.
    * Use `relationType: ord:patches` to express the patching relationship.
-   *
-   * May be omitted when the target resource is not described in an accessible ORD document,
-   * or when the overlay is cross-cutting and patches resources from multiple providers.
    */
   relatedApiResources?: RelatedAPIResource[];
   /**
-   * Optional list of Event Resources whose definition files this overlay patches.
-   *
-   * SHOULD be provided when the target resource is described in an ORD document accessible to the same aggregator,
-   * as it enables efficient indexing without requiring the aggregator to parse each overlay file.
+   * Optional legacy list of Event Resources whose definition files this overlay patches.
+   * Consumers use the required `targets` entry for input-definition selection.
+   * Existing related-resource lists remain valid but do not replace that selection.
    * Use `relationType: ord:patches` to express the patching relationship.
-   *
-   * May be omitted when the target resource is not described in an accessible ORD document,
-   * or when the overlay is cross-cutting and patches resources from multiple providers.
    */
   relatedEventResources?: RelatedEventResource[];
   /**
@@ -3666,6 +3669,70 @@ export interface Overlay {
    */
   tags?: string[];
   labels?: Labels;
+}
+/**
+ * Selects one ORD resource and one concrete input resource definition in the aggregation context.
+ * Consumers MUST resolve exactly one input definition; zero or multiple matches MUST report an error.
+ * This selection does not change the target resource's identity or the overlay's output visibility and purpose.
+ */
+export interface OverlayResourceTarget {
+  /**
+   * ORD ID of the resource whose definition is patched.
+   */
+  ordId: string;
+  resourceDefinition: OverlayTargetResourceDefinition;
+}
+/**
+ * Exact matching criteria for the input definition, independent of the overlay's output visibility and purpose.
+ * `type`, `mediaType`, and effective `visibility` MUST match the input definition.
+ * Effective visibility includes visibility inherited from the target resource.
+ * If `purpose` is omitted, select the primary definition without a purpose; omission is not a wildcard.
+ * For legacy input definitions with `type: custom`, match `type` against the input's `customType`.
+ */
+export interface OverlayTargetResourceDefinition {
+  /**
+   * Type of the input resource definition, using its resource-definition type vocabulary.
+   */
+  type: (
+    | string
+    | "openapi-v2"
+    | "openapi-v3"
+    | "openapi-v3.1+"
+    | "raml-v1"
+    | "edmx"
+    | "csdl-json"
+    | "graphql-sdl"
+    | "wsdl-v1"
+    | "wsdl-v2"
+    | "a2a-agent-card"
+    | "sap-rfc-metadata-v1"
+    | "sap-sql-api-definition-v1"
+    | "sap-csn-interop-effective-v1"
+    | "asyncapi-v2"
+    | "sap.mdo:mdi-capability-definition:v1"
+    | "oas-overlay-v1"
+    | "arazzo-v1"
+  ) &
+    string;
+  /**
+   * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
+   * A consuming application can use this information to know which file format parser it needs to use.
+   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   *
+   * If no Media Type is registered for the referenced file,
+   * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
+   *
+   */
+  mediaType: string;
+  /**
+   * Required effective visibility of the input definition, including inheritance from its resource.
+   * MUST be provided explicitly; there is no default visibility for target selection.
+   */
+  visibility: "public" | "internal" | "private";
+  /**
+   * Optional purpose of the input definition; omit to select a definition without a purpose.
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
 }
 /**
  * Link to a machine-readable [ORD Overlay](../../spec-v1/interfaces/OrdOverlay) document.
@@ -3716,20 +3783,6 @@ export interface OverlayDefinition {
    * in case that some metadata must only be made accessible to internal consumers.
    */
   visibility?: "public" | "internal" | "private";
-  /**
-   * Marks a resource definition as a *complementary* variant of the resource's default definition,
-   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
-   * All entries in the definitions list, with or without `purpose`, MUST describe the same
-   * underlying resource; see the list property for the full modelling rules.
-   *
-   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
-   * uniqueness key for entries in the definitions list.
-   *
-   * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
-   * values standardized by the ORD specification itself; custom values MUST use a vendor- or
-   * product-specific namespace prefix (e.g. `foo.bar:my-purpose`).
-   */
-  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
 }
 /**
  * An [Integration Dependency](../concepts/integration-dependency) states that the described system (self) can integrate with external systems (integration target) to achieve an integration purpose.
@@ -4157,6 +4210,16 @@ export interface Vendor {
    */
   title: string;
   /**
+   * Correlation IDs can be used to create a reference to related data in other repositories (especially to the system of record).
+   *
+   * They express an "identity" / "equals" / "mappable" relationship to the target ID.
+   *
+   * If a "part of" relationship needs to be expressed, use the `partOfGroups` assignment instead.
+   *
+   * MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
+   */
+  correlationIds?: string[];
+  /**
    * Optional list of partner vendors, referenced through their ORD ID.
    *
    * MUST be a valid reference to a [Vendor](#vendor) ORD ID.
@@ -4401,7 +4464,7 @@ export interface Package {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -4456,6 +4519,7 @@ export interface Package {
     | "Agribusiness"
     | "Automotive"
     | "Banking"
+    | "Building Materials"
     | "Chemicals"
     | "Consumer Industries"
     | "Consumer Products"
@@ -4463,6 +4527,7 @@ export interface Package {
     | "Discrete Industries"
     | "Energy and Natural Resources"
     | "Engineering Construction and Operations"
+    | "Fashion"
     | "Financial Services"
     | "Future Cities"
     | "Healthcare"
@@ -4478,6 +4543,7 @@ export interface Package {
     | "Professional Services"
     | "Public Sector"
     | "Public Services"
+    | "Real Estate"
     | "Retail"
     | "Service Industries"
     | "Sports and Entertainment"

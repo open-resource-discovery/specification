@@ -61,6 +61,12 @@ IF the resources have already been published to the public [SAP Business Acceler
   - The correct value for a SAP vendor reference is `sap:vendor:SAP:`.
 - For OpenAPI documents which are already published on Business Accelerator Hub, the existing `x-sap-` extension properties MUST be kept even if the information is now also in the ORD Document. This is to not break end-consumers that only have access to the OpenAPI file. We MAY remove this requirement in the future, by automatically post-processing the ORD information into the OpenAPI files centrally (feature request).
 
+### ORD Specification Version
+
+ORD documents SHOULD use a recent ORD specification version in `openResourceDiscovery`.
+Validators SHOULD report a warning when the declared version is more than three minor versions behind the latest ORD version they support.
+This recommendation does not invalidate documents that conform to an older supported ORD version.
+
 ## Context Specific Policies
 
 ### Package
@@ -69,7 +75,7 @@ IF the resources have already been published to the public [SAP Business Acceler
   - This includes current limitations:
     - Packages MUST NOT be shared by multiple provider (source) systems
     - Packages MUST NOT contain mixed resource types. E.g., a Package must only contain either APIs or Events, but never both together.
-    - Packages MUST NOT contain content of mixed `visibility`
+- A Package can contain resources with different visibility values. Each resource and its definitions remain subject to their existing visibility rules.
 - The vendor of a Package MUST be set to `sap:vendor:SAP:`, `customer:vendor:Customer:`, or the registered Vendor of the partner to which ownership is attributed.
 
 ### Consumption Bundle
@@ -106,6 +112,10 @@ IF the resources have already been published to the public [SAP Business Acceler
       - Consequently, the producing application cannot describe how they are eventually consumed.
 - SAP Event Catalogs SHOULD be validated via the SAP API Metadata Validator, using `sap:core:v1` compliance level.
 
+### Workflow Capabilities
+
+For workflow capabilities published by SAP applications and services, if the `definitions` property is provided, it SHOULD contain at least one definition with `type: "arazzo-v1"`.
+
 ### Entity Type
 
 - For [Entity Types](../../spec-v1/interfaces/Document.md#entity-type):
@@ -124,7 +134,8 @@ IF the resources have already been published to the public [SAP Business Acceler
 
 ### ORD Overlays
 
-- [ORD Overlays](../../spec-v1/interfaces/OrdOverlay.md) MUST always provide a [`target.ordId`](../../spec-v1/interfaces/OrdOverlay.md#overlay-target_ordid) to identify the ORD resource being patched.
+- Standalone [Overlay Resources](../../spec-v1/interfaces/Document.md#overlay) MUST identify the input through their required [`targets`](../../spec-v1/interfaces/Document.md#overlay-resource-target) entry, including explicit input visibility.
+  Legacy attached [ORD Overlays](../../spec-v1/interfaces/OrdOverlay.md) MUST identify the resource being patched through the overlay file's [`target.ordId`](../../spec-v1/interfaces/OrdOverlay.md#overlay-target).
 - SAP applications and services MUST use `type: "ord:overlay:v1"` as the overlay format for all published overlays. The `oas-overlay-v1` type is supported by the ORD specification for interoperability with the OpenAPI Initiative Overlay ecosystem, but within SAP we standardize on ORD Overlay because it works uniformly across all metadata formats we publish (OpenAPI, AsyncAPI, OData EDMX/CSDL, A2A, MCP, CSN Interop) and integrates with ORD identifiers, `purpose`, and `visibility`.
 
 - All ORD Overlays governed by this policy MUST have an effective `visibility`

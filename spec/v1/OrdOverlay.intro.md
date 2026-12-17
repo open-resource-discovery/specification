@@ -21,8 +21,8 @@ For a detailed comparison and rationale, see
 [Appendix: Relation to the OpenAPI Initiative Overlay Specification](#appendix-relation-to-the-openapi-initiative-overlay-specification).
 
 If publishers prefer to author their overlays in the OpenAPI Initiative Overlay format directly,
-they can still expose them through ORD by attaching them as a resource definition with `type: oas-overlay-v1`.
-See the [API Resource Definition](../../spec-v1/interfaces/Document.md#api-resource-definition) type enum for details.
+they can expose them through an Overlay Resource whose `definitions` entry uses `type: oas-overlay-v1`.
+See [Overlay Definition](../../spec-v1/interfaces/Document.md#overlay-definition) for details.
 
 ```json
 {
@@ -43,13 +43,17 @@ See the [API Resource Definition](../../spec-v1/interfaces/Document.md#api-resou
 
 ## Publishing
 
+New overlay publications SHOULD use standalone Overlay Resources in an ORD Document.
+Attaching `ord:overlay:v1` or `oas-overlay-v1` files as API or Event resource definitions is deprecated; existing publications remain valid and supported.
+The ORD Overlay file format and its optional metadata are unchanged.
+
 Decision guidance for choosing a publishing approach is collected in the
 [Appendix: ORD Document Resource vs. Attached Resource Definition](#deep-dive-ord-document-resource-vs-attached-resource-definition).
 
 ### Attached to an ORD Resource
 
 Overlays can be attached directly to an API or Event resource as a `resourceDefinitions` entry with type `ord:overlay:v1`.
-This keeps the overlay co-located with the resource it patches and is the preferred approach when the same ORD Provider owns both.
+This keeps the overlay co-located with the resource it patches and remains supported for existing publications.
 
 A single resource can have multiple overlays with different `purpose` values.
 This allows independent concerns (e.g. AI enrichment, platform governance) to be managed by different teams
@@ -79,11 +83,15 @@ the processing order is not defined by this specification and MUST be establishe
 ### As an ORD Document Resource
 
 Overlays can be described as standalone `OrdOverlayResource` entries inside an [ORD Document](../../spec-v1/index.md#ord-document).
-This is the preferred approach for cross-cutting overlays that are not tightly coupled to a single resource,
-or for overlays managed by a different team than the resource provider.
+This is the preferred approach for new publications, including producer-owned overlays that patch a single resource
+and overlays managed by a different team than the resource provider.
 
 The ORD Overlay Resource acts as any other ORD resource: it has its own `ordId`, `version`, `releaseStatus`, and `visibility`,
 and references the actual overlay file via a `definitions` entry with `type: ord:overlay:v1`.
+Its required `targets` array selects exactly one input definition, including explicit input visibility.
+The Overlay Resource's optional `purpose` belongs next to its `visibility` and supplies the purpose of the merged output.
+The separate `targets[].resourceDefinition.purpose` selects the input definition's purpose; omit it to select the primary definition without a purpose.
+For example, an overlay with `purpose: "foo.bar:governance"` can select an AI-enriched input using `targets[0].resourceDefinition.purpose: "ord:ai-enrichment"`.
 
 ```json
 {
@@ -94,15 +102,22 @@ and references the actual overlay file via a `definitions` entry with `type: ord
       "version": "1.0.0",
       "releaseStatus": "active",
       "visibility": "public",
-      "relatedApiResources": [
-        { "ordId": "sap.foo:apiResource:astronomy:v1", "relationType": "ord:patches" }
+      "purpose": "ord:ai-enrichment",
+      "targets": [
+        {
+          "ordId": "sap.foo:apiResource:astronomy:v1",
+          "resourceDefinition": {
+            "type": "openapi-v3",
+            "mediaType": "application/json",
+            "visibility": "public"
+          }
+        }
       ],
       "definitions": [
         {
           "type": "ord:overlay:v1",
           "mediaType": "application/json",
-          "url": "/ord/overlays/ai-enrichment.overlay.json",
-          "purpose": "ord:ai-enrichment"
+          "url": "/ord/overlays/ai-enrichment.overlay.json"
         }
       ]
     }
@@ -227,9 +242,11 @@ An ORD Aggregator SHOULD support merging ORD Overlays into the resource definiti
 so that individual consumers do not need to implement overlay processing themselves.
 
 When an ORD Aggregator performs the merge, it SHOULD produce a new resource definition entry with the merged content.
-The new entry takes over the `type` from the original resource definition,
-the `visibility` from the overlay document,
-and the `purpose` from the overlay's definition entry.
+The new entry takes over the `type` from the original resource definition.
+For standalone overlays, its `purpose` comes from the Overlay Resource.
+Its `visibility` comes from the Overlay Resource, subject to the retained definition-level visibility override.
+The input selection's `targets[].resourceDefinition.purpose` does not supply the output purpose.
+For existing attached overlays, the output uses the overlay resource-definition entry's effective `visibility` and `purpose`.
 
 ## Overlay Document Metadata
 

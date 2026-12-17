@@ -3,11 +3,10 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
-This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) rules,
-but omits the **patch** level in the spec version number.
+Release versions use [Semantic Versioning](https://semver.org/spec/v2.0.0.html) notation, with compatibility exceptions explained in the release notes.
+The `openResourceDiscovery` version in ORD documents omits the **patch** component.
 
 For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMAP.md)
-
 
 ## [unreleased]
 
@@ -18,6 +17,67 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
   An OWL ontology and its SHACL shapes can be published as separate definitions of the same Capability.
 - Added the optional Capability property `ontologyLayers` to state whether an ontology describes a domain model, a data model, an API model, or several of these.
 - Added `mediaType` to the uniqueness key and default selection of resource definitions, so the same definition can be published in several serialization formats, such as JSON-LD and Turtle.
+
+## [[1.17.3](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.3)] - 2026-12-04
+
+### Added
+
+- Added `opensharing` as an `apiProtocol` for [OpenSharing](https://opensharing.io) shares.
+  Existing Delta Sharing publications remain valid.
+- Added the [Standardized ORD Identifiers](https://open-resource-discovery.org/spec-v1/concepts/standardized-ord-values) registry, listing the identifiers and keys that the ORD specification standardizes or reserves in the `ord:` namespace and the reserved Vendor entries.
+
+### Fixed
+
+- Fixed contradictory `partOfProducts` inheritance wording in the Package and Data Product descriptions.
+  This is a bugfix clarification of the existing aggregation rule: resource-level assignments MUST be merged with inherited Package assignments without duplicates.
+
+## [[1.17.2](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.2)] - 2026-11-27
+
+### Added
+
+- Added `Overlay.targets` to select exactly one resource definition to patch, and optional resource-level `Overlay.purpose`.
+  Input visibility is explicit; omitted input purpose selects the primary definition without a purpose.
+
+### Changed
+
+- Allowed complementary `sap-csn-interop-effective-v1` API Resource definitions across protocols that permit resource definitions, including SOAP, WebSocket, and RFC; protocol-specific required definitions and the JSON media type requirement still apply.
+- Standalone Overlay Resources now require `targets` with exactly one entry.
+  The standalone Overlay Resource interface in ORD is still in alpha, where incompatible changes remain possible.
+  This is an intentional incompatible change: existing standalone Overlay Resources must supply the target resource ORD ID and input definition's type, media type, and explicit visibility.
+  The ORD Overlay file format and its optional metadata remain unchanged.
+
+### Deprecated
+
+- Deprecated attaching `ord:overlay:v1` and `oas-overlay-v1` files as API or Event resource definitions in favor of standalone Overlay Resources.
+  New publications SHOULD use the standalone model; existing attached definitions remain valid and supported.
+  The ORD Overlay file format and optional metadata are unchanged.
+- Deprecated `Overlay.relatedApiResources`, `Overlay.relatedEventResources`, and `OverlayDefinition.visibility` while retaining their existing meaning and validity.
+  Deprecated properties remain accepted, and the ORD Overlay file format is unchanged.
+- Deprecated `Vendor.partners` without replacement. New ORD documents SHOULD omit this property; existing documents using it remain valid.
+
+### Removed
+
+- Removed `OverlayDefinition.purpose` from the alpha standalone Overlay Resource interface in ORD.
+  Move an existing `definitions[].purpose` to the containing `Overlay.purpose`; `targets[].resourceDefinition.purpose` continues to select the input definition independently.
+
+### Fixed
+
+- Corrected Package inheritance so `labels` apply only to the object on which they are published.
+  Aggregators MUST NOT propagate Package labels to contained resources.
+  Providers relying on inheritance must publish the relevant labels directly on resources.
+
+## [[1.17.1](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.1)] - 2026-11-06
+
+### Added
+
+- Added optional `correlationIds` to Vendors to correlate a vendor with identifiers in external systems using the existing ORD Correlation ID format.
+- Added `Building Materials`, `Fashion`, and `Real Estate` to the standardized `industry` values.
+
+### Changed
+
+- Removed the requirement for case-insensitive ORD ID comparison, lookup and deduplication.
+- Allowed different resource visibility levels within the same Package under SAP Core. Resources and their definitions remain subject to their individual visibility rules.
+- Documented `oas-overlay-v1` as a valid API Resource definition type for the `odata-v2`, `odata-v4`, and `rest` protocols, aligning the protocol definition-type lists with the OpenAPI Overlay support added in 1.17.0.
 
 ## [[1.17.0](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.0)] - 2026-10-12
 
@@ -47,7 +107,6 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 - Clarified native resource-definition version alignment: versions SHOULD match ORD versions where possible; non-SemVer versions must be converted while preserving ordering and compatibility semantics as closely as possible. Aligned the schema description with the existing overview and concept guidance.
 - Clarified identifier and lifecycle guidance: Specification IDs do not allow `/` in the specification identifier, runtime extensions MAY use SemVer build metadata but MUST update `lastUpdate`, and decommissioned resources or unused taxonomy require tombstones; resources may be removed or retained with `releaseStatus: sunset` and a `sunsetDate`.
 - `sap:core:v1` now requires all ORD Overlays to have effective `internal` or `private` visibility and requires SAP publishers to use `ord:overlay:v1` rather than `oas-overlay-v1` for published overlays.
-
 
 ## [1.16.4]
 
@@ -109,13 +168,9 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 - Added optional root-level `baseUrl` property to ORD Documents (analogous to the existing root-level `baseUrl` in the ORD Configuration).
   This property represents the base URL of the **ORD provider** and is used to resolve relative URLs to metadata files within the document (e.g., `resourceDefinitions[].url`).
 
-### Fixed
-
-- Fixed `Configuration.baseUrl` description: the property MUST NOT contain a **trailing** slash (was incorrectly documented as "leading slash").
-
 ### Changed
 
-- Relaxed the rule that `<majorVersion>` in the ORD ID and the major of `version` MUST be identical to a SHOULD (recommended). Strict enforcement created an unresolvable conflict with the ORD ID stability requirement: when a provider bumps the semver major without creating a new resource — whether because no breaking change occurred, or because they simply didn't follow best practice — the old MUST rule would have required changing the published ORD ID of an existing resource, breaking every downstream consumer that references it. Even when a breaking change did happen, forcing an ID change compounds the provider's mistake rather than containing it. The `<majorVersion>` is now explicitly defined as tracking *breaking API changes*, with `version` major as a strong signal that should be kept in sync but does not override ID stability. Validators SHOULD warn on a mismatch but MUST NOT treat it as a hard failure.
+- Relaxed the rule that `<majorVersion>` in the ORD ID and the major of `version` MUST be identical to a SHOULD (recommended). Strict enforcement created an unresolvable conflict with the ORD ID stability requirement: when a provider bumps the semver major without creating a new resource — whether because no breaking change occurred, or because they simply didn't follow best practice — the old MUST rule would have required changing the published ORD ID of an existing resource, breaking every downstream consumer that references it. Even when a breaking change did happen, forcing an ID change compounds the provider's mistake rather than containing it. The `<majorVersion>` is now explicitly defined as tracking _breaking API changes_, with `version` major as a strong signal that should be kept in sync but does not override ID stability. Validators SHOULD warn on a mismatch but MUST NOT treat it as a hard failure.
 - Documented the three URL reference types used in ORD documents:
   - **Absolute URLs** (`https://...`) — used as-is.
   - **Base-URL-relative URLs** (leading slash, e.g., `/path/file.json`) — resolved by appending to the applicable base URL (`baseUrl + "/" + path`). Note: this is an ORD-specific convention; it differs from RFC 3986 root-relative resolution, which strips the base path.
@@ -139,6 +194,10 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 - Clarified the resource definition uniqueness rule: `customType` (for `type: "custom"`) is explicitly part of the composite key alongside `type`, `purpose`, and `visibility`; the `purpose` field description cross-references this constraint.
 - Aligned ORD Overlay docs to the general resource definition uniqueness rule: the combination of `purpose` and `visibility` MUST be unique across overlay entries (`type: "ord:overlay:v1"`) on the same resource (was SHOULD — the MUST was already stated in the schema, so this is a documentation fix, not a stricter requirement).
 - Moved the Versioning and Lifecycle content into a dedicated [Versioning and Lifecycle](https://open-resource-discovery.org/spec-v1/concepts/versioning-and-lifecycle) concept page with expanded guidance.
+
+### Fixed
+
+- Fixed `Configuration.baseUrl` description: the property MUST NOT contain a **trailing** slash (was incorrectly documented as "leading slash").
 
 ## [1.15.0]
 
@@ -286,15 +345,6 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 - breaking: increased minimum Node.js version to v22 LTS
 - breaking: fixed namespace part check from `^([a-z0-9-]+(?:[.][a-z0-9-]+)*)` to `^([a-z0-9]+(?:[.][a-z0-9]+)*)` from multiple OrdID/CorrelationId/ConceptId/SpecificationID regular expressions
 
-### Fixed
-
-- make AccessStrategy from ORD Configuration consistent with AccessStrategy from ORD Document (both should use `anyOf` for the allowed values)
-- Breaking: The `minSystemVersion` was not properly validated against semver, although the version it refers to (`describedSystemVersion.version`) is a mandatory semver.
-  - Fixed the regex to properly validate against [Semantic Versioning 2.0.0](https://semver.org/) standard.
-  - Added to documentation that this is an association to `SystemVersion.version`.
-  - Introducing this as bugfix, as this property was presumed to be semver. This change just adds validation and explicit mentioning to ensure it.
-  - If `minSystemVersion` is not a SemVer, it would be unclear how to do the version comparison anyway.
-
 ### Removed
 
 - deleted SAP specific values from ORD Configuration:
@@ -305,6 +355,15 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
   - `ApiResource.implementationStandard` values: `sap:ord-document-api:v1`, `sap:csn-exposure:v1`, `sap:ape-api:v1`, `sap:cdi-api:v1`, `sap:delta-sharing:v1`, `sap:hana-cloud-sql:v1`, `sap.dp:data-subscription-api:v1` but any string with pattern `^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-]+):(v0|v[1-9][0-9]*)$` is allowed therefore using these values is still allowed
   - `Package.policyLevel`, `ApiResource.policyLevel`, `EventResource.policyLevel`, `EntityType.policyLevel`, `DataProduct.policyLevel` values: `sap:base:v1`, `sap:core:v1`, `sap:dp:v1` but any string with pattern `^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-]+):(v0|v[1-9][0-9]*)$` is allowed therefore using these values is still allowed
   - `AccessStrategy` values: `sap:oauth-client-credentials:v1`, `sap:cmp-mtls:v1`, `sap.businesshub:basic-auth:v1` but any string with pattern `^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-]+):(v0|v[1-9][0-9]*)$` is allowed therefore using these values is still allowed
+
+### Fixed
+
+- make AccessStrategy from ORD Configuration consistent with AccessStrategy from ORD Document (both should use `anyOf` for the allowed values)
+- Breaking: The `minSystemVersion` was not properly validated against semver, although the version it refers to (`describedSystemVersion.version`) is a mandatory semver.
+  - Fixed the regex to properly validate against [Semantic Versioning 2.0.0](https://semver.org/) standard.
+  - Added to documentation that this is an association to `SystemVersion.version`.
+  - Introducing this as bugfix, as this property was presumed to be semver. This change just adds validation and explicit mentioning to ensure it.
+  - If `minSystemVersion` is not a SemVer, it would be unclear how to do the version comparison anyway.
 
 ## [1.12.3]
 
@@ -432,15 +491,15 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [1.9.11]
 
+### Added
+
+- Added `sap:oauth-client-credentials:v1` access strategy
+
 ### Changed
 
 - The public ORD repository moved into its own GitHub organization
   - Old: https://sap.github.io/open-resource-discovery/
   - New: https://open-resource-discovery.github.io/specification
-
-### Added
-
-- Added `sap:oauth-client-credentials:v1` access strategy
 
 ## [1.9.10]
 
@@ -489,14 +548,14 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 - Added `lifecycleStatus` to data products, which replaces the boolean `disabled` property.
 
+### Removed
+
+- Removed optional `disabled` property on data products, as the new `lifecycleStatus` supersedes it.
+
 ### Fixed
 
 - Renamed some instances of `sap-csn-interop-v1` to `sap-csn-interop-effective-v1` (inconsistency)
   - Bugfix release. So far, this was not used yet, as CSN Interop Effective is still in development.
-
-### Removed
-
-- Removed optional `disabled` property on data products, as the new `lifecycleStatus` supersedes it.
 
 ## [1.9.5]
 
@@ -511,14 +570,14 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [1.9.4]
 
+### Added
+
+- added `sap-csn-interop-effective-v1` as a standardized resource definition format for API and event resources
+
 ### Changed
 
 - Renamed `sap:hdlf-delta-sharing:v1` implementation standard to `sap:delta-sharing:v1` to be more generic and not technology specific.
   - Incompatible change, but part of the "beta" Data Products, so we'll introduce it as a bugfix
-
-### Added
-
-- added `sap-csn-interop-effective-v1` as a standardized resource definition format for API and event resources
 
 ## [1.9.3]
 
@@ -596,15 +655,15 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [1.8.4]
 
-### Fixed
-
-- **Breaking**: The relation of a data product input port to the integration dependency was accidentally modeled as composition, not association,
-  - Since the Data Product concept is still in beta, we'll ship this change as a fix and notify current adopters
-
 ### Added
 
 - Added statement that there's a reserved `customer` vendor namespace
 - The `.well-known/open-resource-discovery` URI is now [officially registered](https://www.iana.org/assignments/well-known-uris/well-known-uris.xhtml).
+
+### Fixed
+
+- **Breaking**: The relation of a data product input port to the integration dependency was accidentally modeled as composition, not association,
+  - Since the Data Product concept is still in beta, we'll ship this change as a fix and notify current adopters
 
 ## [1.8.3]
 
