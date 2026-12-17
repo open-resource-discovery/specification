@@ -410,6 +410,9 @@ export interface ApiResource {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**
@@ -1380,6 +1383,9 @@ export interface EventResource {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**
@@ -1936,6 +1942,9 @@ export interface EntityType {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId: string;
   /**
@@ -2276,6 +2285,9 @@ export interface Capability {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**
@@ -2757,6 +2769,9 @@ export interface DataProduct {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**
@@ -3227,6 +3242,9 @@ export interface Agent {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**
@@ -3820,6 +3838,9 @@ export interface IntegrationDependency {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**
@@ -4341,6 +4362,9 @@ export interface Package {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**
@@ -4668,6 +4692,9 @@ export interface ConsumptionBundle {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**

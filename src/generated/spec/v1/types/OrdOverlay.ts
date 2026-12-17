@@ -294,6 +294,9 @@ export interface OverlaySystemInstance {
   baseUrl?: string;
   /**
    * Optional local ID for the system instance (usually tenant ID), as known by the described system.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**
@@ -361,6 +364,9 @@ export interface OverlaySystemInstance1 {
   baseUrl?: string;
   /**
    * Optional local ID for the system instance (usually tenant ID), as known by the described system.
+   *
+   * The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+   * It MUST NOT contain line breaks.
    */
   localId?: string;
   /**

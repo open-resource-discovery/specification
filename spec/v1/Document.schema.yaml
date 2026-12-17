@@ -419,7 +419,10 @@ definitions:
 
           It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
           But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
-        maxLength: 255
+
+          The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
+          It MUST NOT contain line breaks.
+        pattern: ^[^\n\r]*$
         examples:
           - "SuccessFactorsRecruiting"
           - "91cd9972-c05d-4d29-8b6e-dbef2a2d48e9"
@@ -436,8 +439,7 @@ definitions:
           MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
         items: &correlationId
           type: string
-          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([a-zA-Z0-9._\-\/]+)$
-          maxLength: 255
+          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([^\n\r]+)$
         examples:
           - ["foo.bar:conceptName:localIdentifier"]
 
