@@ -157,10 +157,6 @@ Their terms can appear in the same RDF graph, where each keeps its own meaning a
 The RDF-based types SHOULD use `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
 Other RDF 1.1 serializations MAY be used, but consumers might not support them.
 
-[SKOS](https://www.w3.org/TR/skos-reference/) is an RDF vocabulary, not a separate definition type.
-Its terms can be used in graphs of any of the RDF-based types.
-A standalone SKOS concept scheme uses `rdf-v1.1`, and a concept scheme that is part of an OWL ontology uses `owl-v2`.
-
 ### Choosing a definition type
 
 A known RDFS, OWL, or SHACL artifact SHOULD use the matching type instead of describing its semantics only through `purpose`.
@@ -169,6 +165,21 @@ Use `rdfs-v1.1` for lightweight vocabularies that define only RDFS classes, prop
 The generic `rdf-v1.1` type SHOULD be used when no more specific type applies.
 Its `purpose` SHOULD identify the graph's role if that role is not otherwise clear, such as mappings, annotations, or controlled values.
 For example, a mapping graph can use `type: "rdf-v1.1"` with `purpose: "example:ontology-mappings"`.
+
+### Business vocabularies with SKOS
+
+[SKOS](https://www.w3.org/TR/skos-reference/) is the W3C vocabulary for business vocabularies, thesauri, taxonomies, classification schemes, and code lists.
+A SKOS concept scheme describes concepts, their labels in one or more languages, and their broader, narrower, and related concepts.
+Widely used examples include [EuroVoc](https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/eurovoc), the multilingual thesaurus of the European Union, the [Library of Congress Subject Headings](https://id.loc.gov/authorities/subjects.html), and [AGROVOC](https://www.fao.org/agrovoc/), the multilingual agricultural thesaurus of the Food and Agriculture Organization.
+
+SKOS is an RDF vocabulary, not a separate definition type.
+A publisher can provide business terms, a taxonomy of these terms, or code values as a SKOS concept scheme in an ontology Capability.
+A standalone concept scheme uses `rdf-v1.1`, and its `purpose` can state its role, such as `example:business-vocabulary`.
+A concept scheme that is part of an OWL ontology uses `owl-v2`.
+
+An ontology can align its concepts with concepts in external SKOS vocabularies, for example with `skos:exactMatch` or `skos:closeMatch`, instead of republishing those vocabularies.
+These alignments belong in the ontology definition and are not modeled as ORD relationships.
+SKOS concept schemes are open by default, so a closed set of values needs [OWL enumerations](#schema-axioms-and-individual-assertions).
 
 ### Publishing multiple serializations
 
@@ -200,7 +211,7 @@ A legacy contract that needs this distinction can use a Specification ID.
 An OWL ontology can contain [schema axioms and assertions about individuals](https://www.w3.org/TR/owl2-syntax/#Axioms), also known as TBox and ABox content.
 An ontology definition can therefore include stable reference individuals, enumerated values, code values, and controlled concepts.
 OWL expresses closed enumerations of individuals or literals with [`ObjectOneOf`](https://www.w3.org/TR/owl2-syntax/#Enumeration_of_Individuals) and [`DataOneOf`](https://www.w3.org/TR/owl2-syntax/#Enumeration_of_Literals).
-[SKOS](https://www.w3.org/TR/skos-reference/) concept schemes are another option for controlled concepts, but they are open by default: they do not state that the listed concepts are exhaustive.
+[SKOS](#business-vocabularies-with-skos) concept schemes are another option for controlled concepts, but they are open by default: they do not state that the listed concepts are exhaustive.
 
 An ontology Capability is not a way to publish operational instance data, even if it contains stable reference individuals.
 Populated knowledge graphs, transactional records, and their query interfaces remain downstream concerns.
