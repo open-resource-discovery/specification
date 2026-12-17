@@ -50,17 +50,19 @@ An ORD aggregator can derive reverse navigation and combine this metadata into a
 Publishing an ontology Capability does not create a populated knowledge graph or a query interface.
 These are downstream concerns.
 
-## Ontology model layers
+## Domain, data, and API model ontologies
 
-It is an array because an ontology can span several layers.
+An ontology can describe one or more model levels.
+ORD does not provide a property to declare the level.
+The Capability description and its relationships can state the level where consumers need it.
 
-| `ontologyLayers` value | Scope | Typical content |
+| Model level | Scope | Typical content |
 | --- | --- | --- |
-| `domain-model` | Conceptual meaning within a declared domain or bounded context | Concepts, classifications, relationships, and constraints, independent of a technical contract |
-| `data-model` | A concrete data representation | Data structures, properties, keys, relationships, and validation shapes |
-| `api-model` | The model exposed by an API contract | API objects, fields, payload structures, and constraints |
+| Domain model | Conceptual meaning within a declared domain or bounded context | Concepts, classifications, relationships, and constraints, independent of a technical contract |
+| Data model | A concrete data representation | Data structures, properties, keys, relationships, and validation shapes |
+| API model | The model exposed by an API contract | API objects, fields, payload structures, and constraints |
 
-The definition language does not determine the layer.
+The definition language does not determine the model level.
 For example, SHACL can constrain a conceptual RDF graph as well as a concrete data or API representation.
 
 A data-model or API-model ontology can use `relatedEntityTypes` to identify the conceptual Entity Types it is based on.
@@ -77,7 +79,6 @@ Both definitions belong to one ontology Capability, which references the concept
       "ordId": "example:capability:workforceApiOntology:v1",
       "title": "Workforce API Ontology",
       "type": "ontology",
-      "ontologyLayers": ["api-model"],
       "version": "1.0.0",
       "releaseStatus": "active",
       "visibility": "public",
@@ -147,14 +148,18 @@ Their terms can appear in the same RDF graph, where each keeps its own meaning a
 
 | Definition `type` | Use for | `mediaType` |
 | --- | --- | --- |
-| `rdf-v1.1` | A generic [RDF 1.1](https://www.w3.org/TR/rdf11-concepts/) graph when no more specific type applies | <todo> |
-| `rdfs-v1.1` | An RDF vocabulary or schema based on [RDF Schema 1.1](https://www.w3.org/TR/rdf-schema/) | An RDF serialization |
-| `owl-v2` | An [OWL 2](https://www.w3.org/TR/owl2-overview/) ontology represented as an RDF graph | An RDF serialization |
-| `shacl-v1.0` | A [SHACL](https://www.w3.org/TR/shacl/) shapes graph for validating RDF data graphs | An RDF serialization |
-| `skos-v1` | A [SKOS](https://www.w3.org/TR/2009/REC-skos-reference-20090818/) RDF vocabulary for defining taxonomies | <all the mime types from above like for RDF> |
+| `rdf-v1.1` | A generic [RDF 1.1](https://www.w3.org/TR/rdf11-concepts/) graph when no more specific type applies | `text/turtle`, `application/ld+json`, or `application/rdf+xml` |
+| `rdfs-v1.1` | An RDF vocabulary or schema based on [RDF Schema 1.1](https://www.w3.org/TR/rdf-schema/) | `text/turtle`, `application/ld+json`, or `application/rdf+xml` |
+| `owl-v2` | An [OWL 2](https://www.w3.org/TR/owl2-overview/) ontology represented as an RDF graph | `text/turtle`, `application/ld+json`, or `application/rdf+xml` |
+| `shacl-v1.0` | A [SHACL](https://www.w3.org/TR/shacl/) shapes graph for validating RDF data graphs | `text/turtle`, `application/ld+json`, or `application/rdf+xml` |
 | `sap-csn-interop-effective-v1` | A [CSN Interop Effective](https://sap.github.io/csn-interop-specification/) domain model export | `application/json` |
 
-RDF serializations include `application/ld+json` (JSON-LD), `text/turtle` (Turtle), `application/rdf+xml` (RDF/XML), and `application/n-triples` (N-Triples).
+The RDF-based types SHOULD use `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
+Other RDF 1.1 serializations MAY be used, but consumers might not support them.
+
+[SKOS](https://www.w3.org/TR/skos-reference/) is an RDF vocabulary, not a separate definition type.
+Its terms can be used in graphs of any of the RDF-based types.
+A standalone SKOS concept scheme uses `rdf-v1.1`, and a concept scheme that is part of an OWL ontology uses `owl-v2`.
 
 ### Choosing a definition type
 
@@ -242,7 +247,6 @@ The optional Entity Type definition covers only Workforce Person, while both Cap
       "ordId": "example:capability:workforceOntology:v1",
       "title": "Workforce Ontology",
       "type": "ontology",
-      "ontologyLayers": ["domain-model"],
       "version": "1.0.0",
       "releaseStatus": "active",
       "visibility": "public",

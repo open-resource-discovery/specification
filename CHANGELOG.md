@@ -15,7 +15,6 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 - Added the Capability type `ontology` for publishing machine-readable ontologies.
   Capability definitions can use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, or `sap-csn-interop-effective-v1`.
   An OWL ontology and its SHACL shapes can be published as separate definitions of the same Capability.
-- Added the optional Capability property `ontologyLayers` to state whether an ontology describes a domain model, a data model, an API model, or several of these.
 - Added `mediaType` to the uniqueness key and default selection of resource definitions, so the same definition can be published in several serialization formats, such as JSON-LD and Turtle.
 
 ## [[1.17.3](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.3)] - 2026-12-04

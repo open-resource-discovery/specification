@@ -54,8 +54,8 @@
 
   <text class="label" x="64" y="124">CAPABILITY · TYPE: ONTOLOGY</text>
   <text class="title" x="64" y="148">Domain-Model Ontology</text>
-  <rect x="62" y="155" width="185" height="18" rx="3" fill="#f4f4f5"/>
-  <text class="code" x="67" y="168">ontologyLayers: domain-model</text>
+  <rect x="62" y="155" width="132" height="18" rx="3" fill="#f4f4f5"/>
+  <text class="code" x="67" y="168">definitions: owl-v2</text>
   <rect x="62" y="176" width="132" height="18" rx="3" fill="#f4f4f5"/>
   <text class="code" x="67" y="189">relatedEntityTypes</text>
   <text class="body" x="199" y="189">connects covered</text>
@@ -63,8 +63,8 @@
 
   <text class="label" x="426" y="124">CAPABILITY · TYPE: ONTOLOGY</text>
   <text class="title" x="426" y="148">Data / API-Model Ontology</text>
-  <rect x="424" y="155" width="230" height="18" rx="3" fill="#f4f4f5"/>
-  <text class="code" x="429" y="168">ontologyLayers: data-model · api-model</text>
+  <rect x="424" y="155" width="158" height="18" rx="3" fill="#f4f4f5"/>
+  <text class="code" x="429" y="168">definitions: shacl-v1.0</text>
   <text class="body" x="426" y="189">Entity Type IDs identify the conceptual</text>
   <text class="body" x="426" y="205">foundation</text>
 

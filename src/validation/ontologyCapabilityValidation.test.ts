@@ -25,7 +25,6 @@ function ontologyDocument(definitionType: string) {
         ordId: "example:capability:workforceOntology:v1",
         title: "Workforce Ontology",
         type: "ontology",
-        ontologyLayers: ["domain-model"],
         version: "1.0.0",
         releaseStatus: "active",
         visibility: "public",
@@ -63,12 +62,6 @@ describe("Ontology publication validation", () => {
     assert.equal(validate(ontologyDocument("sparql-v1.1")), false);
   });
 
-  it("accepts an ontology spanning data and API model layers", () => {
-    const document = ontologyDocument("shacl-v1.0");
-    document.capabilities[0].ontologyLayers = ["data-model", "api-model"];
-    assert.equal(validate(document), true);
-  });
-
   it("accepts parallel OWL ontology and SHACL shapes definitions", () => {
     const document = ontologyDocument("owl-v2");
     document.capabilities[0].definitions = [
@@ -86,12 +79,15 @@ describe("Ontology publication validation", () => {
     assert.equal(validate(document), true);
   });
 
-  it("rejects unknown or duplicate ontology layers", () => {
-    const document = ontologyDocument("owl-v2");
-    document.capabilities[0].ontologyLayers = ["domain-model", "domain-model"];
-    assert.equal(validate(document), false);
-
-    document.capabilities[0].ontologyLayers = ["physical-model"];
-    assert.equal(validate(document), false);
+  it("accepts CSN Interop Effective as an ontology definition", () => {
+    const document = ontologyDocument("sap-csn-interop-effective-v1");
+    document.capabilities[0].definitions = [
+      {
+        type: "sap-csn-interop-effective-v1",
+        mediaType: "application/json",
+        url: "/ontologies/workforce.csn.json",
+      },
+    ];
+    assert.equal(validate(document), true);
   });
 });

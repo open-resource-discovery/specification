@@ -3725,7 +3725,6 @@ definitions:
           - "agent-skill"
           - "ontology"
 
-
       customType:
         <<: *customType
         # Deprecate this in future?
@@ -3987,18 +3986,18 @@ definitions:
               A generic [RDF 1.1](https://www.w3.org/TR/rdf11-concepts/) graph for which no more specific definition type applies.
               The `purpose` SHOULD identify the graph's role if that role is not otherwise clear.
 
-              The `mediaType` MUST identify an RDF 1.1 serialization, such as
-              `application/ld+json` for JSON-LD, `text/turtle` for Turtle,
-              `application/rdf+xml` for RDF/XML, or `application/n-triples` for N-Triples.
+              The `mediaType` MUST identify an RDF 1.1 serialization of the graph.
+              It SHOULD be `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
+              To publish several serializations, add one definition per `mediaType` with the same `type`.
               The capability `type` SHOULD be set to `ontology`.
           - const: rdfs-v1.1
             x-introduced-in-version: "1.18.0"
             description: |-
               An RDF vocabulary or schema based on [RDF Schema 1.1](https://www.w3.org/TR/rdf-schema/).
 
-              The `mediaType` MUST identify an RDF 1.1 serialization, such as
-              `application/ld+json` for JSON-LD, `text/turtle` for Turtle,
-              `application/rdf+xml` for RDF/XML, or `application/n-triples` for N-Triples.
+              The `mediaType` MUST identify an RDF 1.1 serialization of the graph.
+              It SHOULD be `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
+              To publish several serializations, add one definition per `mediaType` with the same `type`.
               The capability `type` SHOULD be set to `ontology`.
           - const: owl-v2
             x-introduced-in-version: "1.18.0"
@@ -4006,9 +4005,9 @@ definitions:
               An [OWL 2](https://www.w3.org/TR/owl2-overview/) ontology represented as an RDF graph.
               The graph can also contain RDF and RDFS terms without requiring additional definition types.
 
-              The `mediaType` MUST identify an RDF serialization, such as
-              `application/ld+json` for JSON-LD, `text/turtle` for Turtle,
-              `application/rdf+xml` for RDF/XML, or `application/n-triples` for N-Triples.
+              The `mediaType` MUST identify an RDF 1.1 serialization of the graph.
+              It SHOULD be `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
+              To publish several serializations, add one definition per `mediaType` with the same `type`.
               The capability `type` SHOULD be set to `ontology`.
           - const: shacl-v1.0
             x-introduced-in-version: "1.18.0"
@@ -4016,9 +4015,9 @@ definitions:
               A [Shapes Constraint Language (SHACL)](https://www.w3.org/TR/shacl/) shapes graph for validating RDF data graphs.
               It can refer to classes and properties defined with RDF Schema or OWL without implying OWL reasoning.
 
-              The `mediaType` MUST identify an RDF serialization, such as
-              `application/ld+json` for JSON-LD, `text/turtle` for Turtle,
-              `application/rdf+xml` for RDF/XML, or `application/n-triples` for N-Triples.
+              The `mediaType` MUST identify an RDF 1.1 serialization of the graph.
+              It SHOULD be `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
+              To publish several serializations, add one definition per `mediaType` with the same `type`.
               The capability `type` SHOULD be set to `ontology`.
           - const: sap-csn-interop-effective-v1
             x-introduced-in-version: "1.18.0"
@@ -4041,6 +4040,23 @@ definitions:
 
       mediaType:
         <<: *mediaType
+        description: |
+          The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
+          A consuming application can use this information to know which file format parser it needs to use.
+          The same definition can be published in several serializations, with one definition entry per `mediaType`.
+
+          The `mediaType` MUST match the definition `type`:
+          `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, and `shacl-v1.0` MUST use an RDF 1.1 serialization, which SHOULD be `text/turtle`, `application/ld+json`, or `application/rdf+xml`.
+          `sap-csn-interop-effective-v1` and `sap.mdo:mdi-capability-definition:v1` MUST use `application/json`.
+          `arazzo-v1` MUST use `application/json` or `application/yaml`.
+          `agent-skill-zip` and `agent-plugin-zip` MUST use `application/zip`.
+
+          If no Media Type is registered for the referenced file,
+          `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
+        examples:
+          - application/json
+          - text/turtle
+          - application/ld+json
 
       url:
         <<: *resourceDefinitionUrl

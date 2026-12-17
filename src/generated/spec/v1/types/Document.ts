@@ -2684,7 +2684,13 @@ export interface CapabilityDefinition {
   /**
    * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
    * A consuming application can use this information to know which file format parser it needs to use.
-   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   * The same definition can be published in several serializations, with one definition entry per `mediaType`.
+   *
+   * The `mediaType` MUST match the definition `type`:
+   * `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, and `shacl-v1.0` MUST use an RDF 1.1 serialization, which SHOULD be `text/turtle`, `application/ld+json`, or `application/rdf+xml`.
+   * `sap-csn-interop-effective-v1` and `sap.mdo:mdi-capability-definition:v1` MUST use `application/json`.
+   * `arazzo-v1` MUST use `application/json` or `application/yaml`.
+   * `agent-skill-zip` and `agent-plugin-zip` MUST use `application/zip`.
    *
    * If no Media Type is registered for the referenced file,
    * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
