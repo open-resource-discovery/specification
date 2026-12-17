@@ -493,7 +493,7 @@ export interface ApiResource {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -670,6 +670,7 @@ export interface ApiResource {
     | "rest"
     | "graphql"
     | "delta-sharing"
+    | "opensharing"
     | "soap-inbound"
     | "soap-outbound"
     | "mcp"
@@ -1462,7 +1463,7 @@ export interface EventResource {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -1993,7 +1994,7 @@ export interface EntityType {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -2345,7 +2346,7 @@ export interface Capability {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -2814,7 +2815,7 @@ export interface DataProduct {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -3357,7 +3358,7 @@ export interface Agent {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
@@ -4452,7 +4453,7 @@ export interface Package {
    * MUST be a valid reference to a [Product](#product) ORD ID.
    *
    * `partOfProducts` assigned to a `Package` are inherited by all ORD resources it contains.
-   * Resources that belong to a different product than their package can override this directly.
+   * Resource-level `partOfProducts` assignments MUST be merged with the inherited Package assignments without duplicates.
    *
    * Every ORD resource SHOULD be assigned to at least one product, either directly or inherited from its package.
    * Setting `partOfProducts` on the package is the preferred approach, as it propagates automatically to all contained resources.
