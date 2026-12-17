@@ -36,7 +36,7 @@ describe("Vendor correlation IDs", () => {
     );
   });
 
-  it("accepts local identifiers without charset or length restrictions", () => {
+  it("accepts local identifiers beyond the old length and charset restrictions", () => {
     for (const correlationId of [
       `sap:crmCustomer:${"a".repeat(240)}`,
       "sap.cld:tenant:Tenant ID: äöü #1",
@@ -45,6 +45,24 @@ describe("Vendor correlation IDs", () => {
       assert.ok(
         validate({ ...vendor, correlationIds: [correlationId] }),
         JSON.stringify(validate.errors),
+      );
+    }
+  });
+
+  it("limits the complete correlation ID to 4096 Unicode code points", () => {
+    const prefix = "sap:crmCustomer:";
+    for (const character of ["a", "😀"]) {
+      const correlationId = prefix + character.repeat(4096 - prefix.length);
+      assert.ok(
+        validate({ ...vendor, correlationIds: [correlationId] }),
+        JSON.stringify(validate.errors),
+      );
+      assert.equal(
+        validate({ ...vendor, correlationIds: [correlationId + character] }),
+        false,
+      );
+      assert.ok(
+        validate.errors?.some((error) => error.keyword === "maxLength"),
       );
     }
   });

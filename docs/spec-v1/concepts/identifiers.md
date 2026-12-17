@@ -326,8 +326,10 @@ It MUST be constructed as defined here:
 
 The system of record application / service or responsible org unit is indicated through the [`<namespace>`](#namespaces) and MUST be able to resolve / correlate when given the `<conceptName>` and the `<localIdentifier>`.
 
-The `<localIdentifier>` is defined by the system of record, therefore ORD does not restrict its charset or length.
-Consumers MUST NOT assume a maximum length or a charset beyond the restrictions above.
+The `<localIdentifier>` is defined by the system of record.
+A Correlation ID MUST NOT exceed 4096 characters in total, including the `<namespace>`, `<conceptName>`, and both `:` separators.
+Length is measured in Unicode code points, as defined by JSON Schema `maxLength`, rather than bytes.
+Consumers MUST support values up to this limit and MUST NOT impose additional charset restrictions beyond those above.
 Since `<namespace>` and `<conceptName>` cannot contain `:`, everything after the second `:` is the `<localIdentifier>`.
 Consumers that embed a Correlation ID in a URL MUST encode it accordingly.
 

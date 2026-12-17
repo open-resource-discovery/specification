@@ -238,6 +238,7 @@ definitions:
         items:
           type: string
           pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([^\n\r]+)$
+          maxLength: 4096
         examples:
           - ["sap.s4:communicationScenario:SAP_COM_0008"]
       definitionType:
@@ -1073,9 +1074,10 @@ definitions:
         description: |-
           Optional local ID for the system instance (usually tenant ID), as known by the described system.
 
-          The local ID is defined by the described system, therefore ORD does not restrict its charset or length.
-          It MUST NOT contain line breaks.
+          The local ID is defined by the described system.
+          It MUST NOT contain line breaks or exceed 4096 characters.
         pattern: ^[^\n\r]*$
+        maxLength: 4096
         examples:
           - "LocalTenantId123"
 
@@ -1111,6 +1113,7 @@ definitions:
             Correlation ID identifying related records in external systems of record.
             MUST be a valid [Correlation ID](../../spec-v1/concepts/identifiers.md#correlation-id).
           pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([^\n\r]+)$
+          maxLength: 4096
         examples:
           - ["sap.cld:tenant:741234567"]
     additionalProperties: false
