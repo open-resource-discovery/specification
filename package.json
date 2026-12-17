@@ -79,7 +79,7 @@
     },
     "archiver-utils": {
       ".": "5.0.2",
-      "glob": "14.0.9"
+      "glob": "15.0.5"
     },
     "copy-webpack-plugin": {
       "serialize-javascript": "^7.1.4"
