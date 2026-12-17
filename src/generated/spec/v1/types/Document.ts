@@ -3510,7 +3510,10 @@ export interface Agent {
   /**
    * Optional list of machine-readable definitions that describe the Agent itself, independently of its exposed API protocols.
    * All entries MUST describe the same Agent; different types MAY provide complementary information.
-   * The combination of `type` and effective `visibility` MUST be unique within the list.
+   *
+   * The entry without a `purpose` value is the primary/default definition for its `type` and effective `visibility`;
+   * consumers that don't filter by `purpose` MUST fall back to it.
+   * The combination of `type`, `purpose`, and effective `visibility` MUST be unique within the list.
    *
    * A2A Agent Cards MUST be provided through the exposed API Resource's `resourceDefinitions`.
    *
@@ -3594,6 +3597,20 @@ export interface AgentDefinition {
    * in case that some metadata must only be made accessible to internal consumers.
    */
   visibility?: "public" | "internal" | "private";
+  /**
+   * Marks a resource definition as a *complementary* variant of the resource's default definition,
+   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+   * All entries in the definitions list, with or without `purpose`, MUST describe the same
+   * underlying resource; see the list property for the full modelling rules.
+   *
+   * Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
+   * key for entries in the definitions list.
+   *
+   * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
+   * values standardized by the ORD specification itself; custom values MUST use a vendor- or
+   * product-specific namespace prefix (e.g. `foo.bar:my-purpose`).
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
 }
 /**
  * An Overlay Resource is a standalone, versioned resource that references a metadata patch file.

@@ -3291,7 +3291,10 @@ definitions:
         description: |-
           Optional list of machine-readable definitions that describe the Agent itself, independently of its exposed API protocols.
           All entries MUST describe the same Agent; different types MAY provide complementary information.
-          The combination of `type` and effective `visibility` MUST be unique within the list.
+
+          The entry without a `purpose` value is the primary/default definition for its `type` and effective `visibility`;
+          consumers that don't filter by `purpose` MUST fall back to it.
+          The combination of `type`, `purpose`, and effective `visibility` MUST be unique within the list.
 
           A2A Agent Cards MUST be provided through the exposed API Resource's `resourceDefinitions`.
 
@@ -3357,6 +3360,9 @@ definitions:
 
       visibility:
         <<: *definitionVisibility
+
+      purpose:
+        <<: *resourceDefinitionPurpose
 
     additionalProperties: false
     required:
@@ -3464,8 +3470,8 @@ definitions:
           $ref: "#/definitions/OverlayDefinition"
 
       tags:
-        <<: *tags 
-        
+        <<: *tags
+
       labels:
         <<: *labels
 
