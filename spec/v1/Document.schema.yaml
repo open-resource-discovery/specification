@@ -419,7 +419,11 @@ definitions:
 
           It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
           But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
-        maxLength: 255
+
+          The local ID is defined by the described system.
+          It MUST NOT contain line breaks or exceed 4096 characters.
+        pattern: ^[^\n\r]*$
+        maxLength: 4096
         examples:
           - "SuccessFactorsRecruiting"
           - "91cd9972-c05d-4d29-8b6e-dbef2a2d48e9"
@@ -436,8 +440,8 @@ definitions:
           MUST be a valid [Correlation ID](../concepts/identifiers.md#correlation-id).
         items: &correlationId
           type: string
-          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([a-zA-Z0-9._\-\/]+)$
-          maxLength: 255
+          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([^\n\r]+)$
+          maxLength: 4096
         examples:
           - ["foo.bar:conceptName:localIdentifier"]
 
@@ -570,7 +574,7 @@ definitions:
           MUST be set to `customer:vendor:Customer:` if ownership of the Package contents is attributed to the customer / user.
 
           MUST be set to a registered partner vendor if ownership of the Package contents is attributed to a partner / third party.
-        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(vendor):([a-zA-Z0-9._\-]+):()$
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)?):(vendor):([a-zA-Z0-9._\-]+):()$
         maxLength: 256
         x-association-target:
           - "#/definitions/Vendor/ordId"
@@ -1447,18 +1451,18 @@ definitions:
           List of available machine-readable definitions, which describe the resource in detail.
           See also [Resource Definitions](../index.md#resource-definitions) for more context.
 
-          Every entry MUST describe the *same* underlying resource. Allowed variations are alternative
-          representations (different formats) and complementary artifacts distinguished by `purpose`
-          (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+          Every entry MUST describe the *same* underlying resource.
+          Allowed variations are alternative representations and complementary artifacts.
+          Each entry's role MUST be identified by its `type` and, if the type alone is not sufficient, by its `purpose` (e.g. overlays, AI-enriched variants, agent-security-permissions views).
           This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
           Model those as separate ORD resources instead.
 
-          The entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;
+          The entry without a `purpose` value is the primary/default definition for its `(type, mediaType, visibility)`;
           consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
-          default per `(type, visibility)` combination.
+          default per `(type, mediaType, visibility)` combination.
 
-          The combination of `type` (or `customType` for `type: "custom"`), `purpose`, and `visibility` MUST
-          be unique within the list.
+          The combination of `type` (or `customType` for `type: "custom"`), `mediaType`, `purpose`, and
+          `visibility` MUST be unique within the list.
 
           It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
           If the definitions are added or changed, the `version` MUST be incremented.
@@ -2029,7 +2033,7 @@ definitions:
       An [**Entity Type**](../concepts/grouping-and-bundling#entity-type) describes either a business concept / term or an underlying conceptual model (e.g. a business object / domain model).
       Entity Types can be related to API & Event resources, Data Products and other Entity Types, connecting exposed resources to business semantics.
 
-      To learn more about the concept, see [Entity Type](../concepts/grouping-and-bundling#entity-type).
+      To learn more about the concept, see [Entity Type](../concepts/grouping-and-bundling#entity-type) and [Ontologies and Entity Types](../concepts/ontologies.md).
     x-introduced-in-version: "1.8.0"
     properties:
       ## IDs
@@ -3000,8 +3004,8 @@ definitions:
           All entries in the definitions list, with or without `purpose`, MUST describe the same
           underlying resource; see the list property for the full modelling rules.
 
-          Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
-          key for entries in the definitions list.
+          Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
+          uniqueness key for entries in the definitions list.
 
           MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
           values standardized by the ORD specification itself; custom values MUST use a vendor- or
@@ -3284,6 +3288,26 @@ definitions:
         examples:
           - ["sap.foo.bar:integrationDependency:DisputeCaseManagement:v1"]
 
+      definitions:
+        type: array
+        x-feature-status: beta
+        x-introduced-in-version: "1.18.0"
+        description: |-
+          Optional list of machine-readable definitions that describe the Agent itself, independently of its exposed API protocols.
+          All entries MUST describe the same Agent; different types MAY provide complementary information.
+
+          The entry without a `purpose` value is the primary/default definition for its `type`, `mediaType`, and effective `visibility`;
+          consumers that don't filter by `purpose` MUST fall back to it.
+          There SHOULD be exactly one such default per `type`, `mediaType`, and effective `visibility` combination.
+          The combination of `type`, `mediaType`, `purpose`, and effective `visibility` MUST be unique within the list.
+
+          A2A Agent Cards MUST be provided through the exposed API Resource's `resourceDefinitions`.
+
+          Changes to pre-delivered definitions MUST increment the Agent's `version`.
+          Runtime customizations follow [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md#the-version-field).
+        items:
+          $ref: "#/definitions/AgentDefinition"
+
       links:
         <<: *links
         description: |-
@@ -3308,6 +3332,48 @@ definitions:
       - partOfPackage
     x-recommended:
       - lastUpdate
+
+  ############################################################################################################
+
+  AgentDefinition:
+    type: object
+    title: Agent Definition
+    x-feature-status: beta
+    x-introduced-in-version: "1.18.0"
+    x-ums-type: "custom"
+    description: |-
+      Reference to machine-readable information describing the Agent itself, independently of its exposed API protocols.
+    properties:
+      type:
+        type: string
+        description: |-
+          MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id) identifying the Agent definition format.
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$
+        examples:
+          - "example:agent-objectives:v1"
+
+      mediaType:
+        <<: *mediaType
+
+      url:
+        <<: *resourceDefinitionUrl
+        examples:
+          - /definitions/fulfillment-agent-objectives.json
+
+      accessStrategies:
+        <<: *accessStrategies
+
+      visibility:
+        <<: *definitionVisibility
+
+      purpose:
+        <<: *resourceDefinitionPurpose
+
+    additionalProperties: false
+    required:
+      - type
+      - mediaType
+      - url
 
   ############################################################################################################
 
@@ -3409,8 +3475,8 @@ definitions:
           $ref: "#/definitions/OverlayDefinition"
 
       tags:
-        <<: *tags 
-        
+        <<: *tags
+
       labels:
         <<: *labels
 
@@ -3707,12 +3773,23 @@ definitions:
               Workflow capabilities SHOULD list every API Resource they interact with in
               `relatedApiResources`, each with
               `relationType: "ord:orchestrates"`.
+          - const: ontology
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              Standardized capability representing a machine-readable ontology.
+              An ontology defines concepts, relationships, and constraints, ranging from conceptual domain models to data-aligned semantic models.
+              A Capability with `type: "ontology"` SHOULD provide at least one definition.
+              Its definitions SHOULD use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, `sap-csn-interop-effective-v1`, or an appropriate Specification ID.
+              To publish the same definition in several serializations, use the same `type` with different `mediaType` values.
+              OWL ontology definitions and complementary SHACL shapes definitions MAY be published together.
+              See [Ontologies and Entity Types](../concepts/ontologies.md) for guidance on choosing a definition type, serializations, combined profiles, and content.
           - const: custom
             description: |-
               If chosen, `customType` MUST be provided.
             # Deprecate this in future?
         examples:
           - "agent-skill"
+          - "ontology"
 
       customType:
         <<: *customType
@@ -3969,12 +4046,77 @@ definitions:
 
               The `mediaType` MUST be set to `application/json` or `application/yaml`.
               The capability `type` SHOULD be set to `workflow`.
+          - const: rdf-v1.1
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              A generic [RDF 1.1](https://www.w3.org/TR/rdf11-concepts/) graph for which no more specific definition type applies.
+              The `purpose` SHOULD identify the graph's role if that role is not otherwise clear.
+
+              The `mediaType` MUST identify an RDF 1.1 serialization of the graph.
+              It SHOULD be `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
+              To publish several serializations, add one definition per `mediaType` with the same `type`.
+              The capability `type` SHOULD be set to `ontology`.
+          - const: rdfs-v1.1
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              An RDF vocabulary or schema based on [RDF Schema 1.1](https://www.w3.org/TR/rdf-schema/).
+
+              The `mediaType` MUST identify an RDF 1.1 serialization of the graph.
+              It SHOULD be `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
+              To publish several serializations, add one definition per `mediaType` with the same `type`.
+              The capability `type` SHOULD be set to `ontology`.
+          - const: owl-v2
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              An [OWL 2](https://www.w3.org/TR/owl2-overview/) ontology represented as an RDF graph.
+              The graph can also contain RDF and RDFS terms without requiring additional definition types.
+
+              The `mediaType` MUST identify an RDF 1.1 serialization of the graph.
+              It SHOULD be `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
+              To publish several serializations, add one definition per `mediaType` with the same `type`.
+              The capability `type` SHOULD be set to `ontology`.
+          - const: shacl-v1.0
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              A [Shapes Constraint Language (SHACL)](https://www.w3.org/TR/shacl/) shapes graph for validating RDF data graphs.
+              It can refer to classes and properties defined with RDF Schema or OWL without implying OWL reasoning.
+
+              The `mediaType` MUST identify an RDF 1.1 serialization of the graph.
+              It SHOULD be `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
+              To publish several serializations, add one definition per `mediaType` with the same `type`.
+              The capability `type` SHOULD be set to `ontology`.
+          - const: linkml
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              A native [LinkML](https://linkml.io/linkml/) schema describing classes, properties, relationships, and constraints of a domain or data model.
+              This type identifies the LinkML schema, rather than a generated artifact such as JSON Schema, OWL, or SHACL.
+
+              The `mediaType` MUST be set to `application/yaml` or `application/json`.
+              The capability `type` SHOULD be set to `ontology`.
+          - const: ossie-ontology
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              A native [Apache Ossie ontology document](https://github.com/apache/ossie/blob/main/ontology/ontology.md) describing enterprise concepts, relationships, and business rules.
+              This type identifies the ontology format, rather than the separate Ossie core semantic-model or mapping formats.
+              The document MUST declare the applicable Ossie specification version in its `version` property.
+              The upstream ontology specification is currently in development; consumers need to check support for the declared version.
+
+              The `mediaType` MUST be set to `application/yaml` or `application/json`.
+              The capability `type` SHOULD be set to `ontology`.
+          - const: sap-csn-interop-effective-v1
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              [CSN Interop Effective](https://sap.github.io/csn-interop-specification/) is a standardized and interoperable
+              [CSN](https://cap.cloud.sap/docs/cds/csn) export that can describe a complete CDS domain model.
+
+              The `mediaType` MUST be set to `application/json`.
+              The capability `type` SHOULD be set to `ontology`.
           - const: custom
             description: |-
               If chosen, a custom type MUST be provided via `customType`
             # Deprecate this?
         examples:
-          - custom
+          - owl-v2
 
       customType:
         # TODO: Deprecate this?
@@ -3982,6 +4124,25 @@ definitions:
 
       mediaType:
         <<: *mediaType
+        description: |
+          The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
+          A consuming application can use this information to know which file format parser it needs to use.
+          The same definition can be published in several serializations, with one definition entry per `mediaType`.
+
+          The `mediaType` MUST match the definition `type`:
+          `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, and `shacl-v1.0` MUST use an RDF 1.1 serialization, which SHOULD be `text/turtle`, `application/ld+json`, or `application/rdf+xml`.
+          `linkml` and `ossie-ontology` MUST use `application/yaml` or `application/json`.
+          `sap-csn-interop-effective-v1` and `sap.mdo:mdi-capability-definition:v1` MUST use `application/json`.
+          `arazzo-v1` MUST use `application/json` or `application/yaml`.
+          `agent-skill-zip` and `agent-plugin-zip` MUST use `application/zip`.
+
+          If no Media Type is registered for the referenced file,
+          `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
+        examples:
+          - application/json
+          - text/turtle
+          - application/ld+json
+          - application/yaml
 
       url:
         <<: *resourceDefinitionUrl
@@ -4502,19 +4663,51 @@ definitions:
 
       If ownership of the Package contents is attributed to the customer / user of the described system, `customer:vendor:Customer:` MUST be used as vendor.
 
-      Every Vendor ORD ID contains its [vendor namespace](../concepts/identifiers.md#vendor-namespace).
-      The `Vendor` entity provides more details about that vendor namespace.
-      Exactly one `Vendor` ORD entity MUST describe each vendor namespace.
+      A Vendor can be registered either under its [vendor namespace](../concepts/identifiers.md#vendor-namespace)
+      or under an [authority namespace](../concepts/identifiers.md#authority-namespace).
+      The namespace of the Vendor ORD ID identifies the authority that registers the Vendor entity.
+      A vendor namespace acts as its own authority when it is used as the namespace of a Vendor ORD ID.
 
-      For example: The only correct value for a SAP vendor reference is `sap:vendor:SAP:`.
+      A Vendor MAY declare multiple vendor namespaces for which it is responsible through `vendorNamespaces`.
+      A Vendor registered under a vendor namespace implies that vendor namespace;
+      if it declares `vendorNamespaces`, the array MUST include the namespace of its ORD ID.
+
+      Each declared or implied vendor namespace MUST resolve to exactly one Vendor entity in an ORD aggregate.
+      The authority that registers the Vendor entity is responsible for ensuring this uniqueness.
+
+      For example, the SAP Vendor is `sap:vendor:SAP:`. An authority-registered partner Vendor can use
+      `example.partners:vendor:partner-123:`.
     properties:
       ordId:
         <<: *ordId
-        pattern: ^([a-z0-9]+):(vendor):([a-zA-Z0-9._\-]+):()$
+        pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)?):(vendor):([a-zA-Z0-9._\-]+):()$
         examples:
           - "sap:vendor:SAP:"
           - "customer:vendor:Customer:"
-          - "microsoft:vendor:Microsoft:"
+          - "example.partners:vendor:partner-123:"
+
+      vendorNamespaces:
+        type: array
+        x-introduced-in-version: "1.18.0"
+        description: |-
+          Optional list of top-level vendor namespaces for which this Vendor is responsible.
+
+          Each entry MUST be a valid [vendor namespace](../concepts/identifiers.md#vendor-namespace).
+          When provided, the list MUST be non-empty and MUST NOT contain duplicate entries.
+          When the Vendor ORD ID uses a vendor namespace, this list, if provided, MUST include that namespace.
+          When the Vendor ORD ID uses an authority namespace, this list identifies the vendor namespaces independently
+          of the authority namespace.
+
+          If this property is absent, an authority-registered Vendor makes no vendor namespace claim.
+          The Vendor remains globally identified by its ORD ID and its ownership attribution is expressed through
+          references from `Package.vendor` or `Product.vendor`.
+        items:
+          type: string
+          pattern: ^[a-z0-9]+$
+        minItems: 1
+        uniqueItems: true
+        examples:
+          - ["partner123", "partner456"]
 
       title:
         <<: *title
@@ -4539,7 +4732,7 @@ definitions:
           This property can be used to indicate partnership relations between vendors.
         items:
           type: string
-          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)*):(vendor):([a-zA-Z0-9._\-]+):()$
+          pattern: ^([a-z0-9]+(?:[.][a-z0-9]+)?):(vendor):([a-zA-Z0-9._\-]+):()$
           x-association-target:
             - "#/definitions/Vendor/ordId"
         examples:
@@ -6101,7 +6294,8 @@ definitions:
       A tombstone indicates that a previously published ORD resource or taxonomy has been removed / decommissioned / archived.
       This MUST be indicated explicitly, so ORD aggregators and consumers can learn about the removal.
 
-      Exactly one of the IDs MUST be provided to state which ORD resource or taxonomy item the Tombstone addresses.
+      Exactly one of `ordId`, `groupId`, or `groupTypeId` MUST be present to state which ORD resource or taxonomy item the Tombstone addresses.
+      The other two properties MUST be absent.
 
       The tombstone MUST be kept sufficiently long (at least 31 days) so that all ORD aggregators can learn about the tombstone.
     properties:
@@ -6153,6 +6347,13 @@ definitions:
           The description of a Tombstone MAY be added to the changelog of the removed resource by an ORD aggregator.
     required:
       - removalDate
+    oneOf:
+      - required:
+          - ordId
+      - required:
+          - groupId
+      - required:
+          - groupTypeId
     examples:
       - ordId: "sap.s4:apiResource:API_RFQ_PROCESS_SRV:v2"
         removalDate: "2020-12-02T14:12:59Z"

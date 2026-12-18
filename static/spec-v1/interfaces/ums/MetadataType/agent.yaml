@@ -26,9 +26,10 @@ spec:
         pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):(agent):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$'
     - name: 'localId'
       type: 'string'
-      description: "The locally unique ID under which this resource can be looked up / resolved in the described system itself.\nUnlike the ORD ID it's not globally unique, but it may be useful to document the original ID / technical name.\n\nIt MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.\nBut since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID."
+      description: "The locally unique ID under which this resource can be looked up / resolved in the described system itself.\nUnlike the ORD ID it's not globally unique, but it may be useful to document the original ID / technical name.\n\nIt MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.\nBut since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.\n\nThe local ID is defined by the described system.\nIt MUST NOT contain line breaks or exceed 4096 characters."
       constraints:
-        maxLength: 255
+        maxLength: 4096
+        pattern: '^[^\n\r]*$'
     - name: 'correlationIds'
       type: 'string'
       array: true
@@ -100,8 +101,8 @@ spec:
       type: 'string'
       description: 'Contains typically the organization that is responsible in the sense of RACI matrix for this ORD resource. This includes support and feature requests. It is maintained as correlation id to for example support components.'
       constraints:
-        maxLength: 255
-        pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([a-zA-Z0-9._\-\/]+)$'
+        maxLength: 4096
+        pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([^\n\r]+)$'
     - name: 'deprecationDate'
       type: 'string'
       description: "The deprecation date defines when the resource has been set as deprecated.\nThis is not to be confused with the `sunsetDate` which defines when the resource will be actually sunset, aka. decommissioned / removed / archived.\n\nThe date format MUST comply with [RFC 3339, section 5.6](https://tools.ietf.org/html/rfc3339#section-5.6)."
@@ -141,6 +142,11 @@ spec:
       type: 'guid'
       array: true
       description: "Optional list of integration dependencies that the agent relies on.\n\nMUST be a valid reference to an [Integration Dependency](#integration-dependency) ORD ID."
+    - name: 'definitions'
+      type: 'custom'
+      customTypeName: 'AgentDefinition'
+      array: true
+      description: "Optional list of machine-readable definitions that describe the Agent itself, independently of its exposed API protocols.\nAll entries MUST describe the same Agent; different types MAY provide complementary information.\n\nThe entry without a `purpose` value is the primary/default definition for its `type`, `mediaType`, and effective `visibility`;\nconsumers that don't filter by `purpose` MUST fall back to it.\nThere SHOULD be exactly one such default per `type`, `mediaType`, and effective `visibility` combination.\nThe combination of `type`, `mediaType`, `purpose`, and effective `visibility` MUST be unique within the list.\n\nA2A Agent Cards MUST be provided through the exposed API Resource's `resourceDefinitions`.\n\nChanges to pre-delivered definitions MUST increment the Agent's `version`.\nRuntime customizations follow [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md#the-version-field)."
     - name: 'links'
       type: 'custom'
       customTypeName: 'Link'
@@ -183,6 +189,52 @@ spec:
         - name: 'url'
           type: 'string'
           description: "Optional [URL](https://tools.ietf.org/html/rfc3986) that links to a more detailed changelog entry.\n\nThe link target MUST be absolute and SHOULD be openly accessible."
+    - name: 'AgentDefinition'
+      metadataProperties:
+        - name: 'type'
+          type: 'string'
+          description: 'MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id) identifying the Agent definition format.'
+          mandatory: true
+          constraints:
+            pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$'
+        - name: 'mediaType'
+          type: 'string'
+          description: "The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.\nA consuming application can use this information to know which file format parser it needs to use.\nFor example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.\n\nIf no Media Type is registered for the referenced file,\n`text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.\n"
+          mandatory: true
+          constraints:
+            pattern: '^(application|text)\/[a-zA-Z0-9][a-zA-Z0-9.+\-]*$'
+        - name: 'url'
+          type: 'string'
+          description: "[URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.\n\nIt is RECOMMENDED to provide a relative URL.\nIf relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL)."
+          mandatory: true
+        - name: 'accessStrategies'
+          type: 'custom'
+          customTypeName: 'AccessStrategy'
+          array: true
+          description: "List of supported access strategies for retrieving metadata from the ORD provider.\nAn ORD Consumer/ORD Aggregator MAY choose any of the strategies.\n\nThe access strategies only apply to the metadata access and not the actual API access.\nThe actual access to the APIs for clients is described via Consumption Bundles.\n\nIf this property is not provided, the definition URL will be available through the same access strategy as this ORD document.\nIt is RECOMMENDED anyway that the attached metadata definitions are available with the same access strategies, to simplify the aggregator crawling process."
+        - name: 'visibility'
+          type: 'string'
+          description: "The visibility states who is allowed to \"see\" and access the resource definition, in case it differs from the resource visibility.\n\nIf not given, the resource definition has the same visibility as the resource it describes.\nThe visibility of a resource definition MUST be lower (more restrictive) than the visibility of the resource it describes.\nE.g. a public resource can have metadata definitions that are internal only. An internal resource can't declare to have a public metadata definition.\n\nThis makes it also possible to provide both a public and an internal metadata description of the resource,\nin case that some metadata must only be made accessible to internal consumers."
+        - name: 'purpose'
+          type: 'string'
+          description: "Marks a resource definition as a *complementary* variant of the resource's default definition,\nfor example an overlay, an AI-enriched variant, or an agent-security-permissions view.\nAll entries in the definitions list, with or without `purpose`, MUST describe the same\nunderlying resource; see the list property for the full modelling rules.\n\nTogether with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the\nuniqueness key for entries in the definitions list.\n\nMUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for\nvalues standardized by the ORD specification itself; custom values MUST use a vendor- or\nproduct-specific namespace prefix (e.g. `foo.bar:my-purpose`)."
+    - name: 'AccessStrategy'
+      metadataProperties:
+        - name: 'type'
+          type: 'string'
+          description: 'Defines the authentication/authorization strategy through which the referenced `resourceDefinitions` are accessible.'
+          mandatory: true
+        - name: 'customType'
+          type: 'string'
+          description: "If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.\n\nMUST be a valid [Specification ID](../concepts/identifiers.md#specification-id).\n\nMUST only be provided if `type` is set to `custom`."
+          constraints:
+            maxLength: 255
+            pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$'
+        - name: 'customDescription'
+          type: 'string'
+          description: "Human-readable description about how the access is set up, notated in [CommonMark](https://spec.commonmark.org/) (Markdown).\n\nMUST only be provided if `type` is set to `custom`."
+          constraints:
+            minLength: 1
     - name: 'Link'
       metadataProperties:
         - name: 'title'

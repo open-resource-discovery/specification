@@ -8,6 +8,14 @@ const editUrlBase =
   "https://github.com/open-resource-discovery/specification/tree/main/";
 /** @type {Record<string, string>} */
 const generatedDocSources = {
+  "spec-extensions/policy-levels/sap-base-v1.md":
+    "spec-extension/policy-levels/sap-base-v1.overlay.yaml",
+  "spec-extensions/policy-levels/sap-core-v1.md":
+    "spec-extension/policy-levels/sap-core-v1.overlay.yaml",
+  "spec-extensions/policy-levels/sap-documentation-v1.md":
+    "spec-extension/policy-levels/sap-documentation-v1.overlay.yaml",
+  "spec-extensions/policy-levels/sap-dp-v1.md":
+    "spec-extension/policy-levels/sap-dp-v1.overlay.yaml",
   "spec-v1/interfaces/Configuration.md": "spec/v1/Configuration.schema.yaml",
   "spec-v1/interfaces/Document.md": "spec/v1/Document.schema.yaml",
   "spec-v1/interfaces/OrdOverlay.md": "spec/v1/OrdOverlay.schema.yaml",
@@ -22,6 +30,10 @@ const generatedDocSources = {
     "examples/documents/document-entity-types.json",
   "spec-v1/examples/document-integration-dependencies.md":
     "examples/documents/document-integration-dependencies.jsonc",
+  "spec-v1/examples/document-ontologies.md":
+    "examples/documents/document-ontologies.json",
+  "spec-v1/examples/document-ontology-agent.md":
+    "examples/documents/document-ontology-agent.json",
   "spec-v1/examples/document-overlays.md":
     "examples/documents/document-overlays.json",
   "spec-v1/examples/document-poc.md": "examples/documents/document-poc.jsonc",

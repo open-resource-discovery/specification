@@ -1,0 +1,33 @@
+{
+  "version": "0.3.0.dev0",
+  "name": "workforce",
+  "description": "Workforce people and their work agreements.",
+  "concepts": [
+    {
+      "name": "WorkforcePerson",
+      "type": "EntityType",
+      "description": "A person in the workforce.",
+      "iri": "https://example.org/ontologies/workforce/WorkforcePerson"
+    },
+    {
+      "name": "WorkAgreement",
+      "type": "EntityType",
+      "description": "An agreement held by a workforce person.",
+      "iri": "https://example.org/ontologies/workforce/WorkAgreement",
+      "relationships": [
+        {
+          "name": "held_by",
+          "roles": [
+            {
+              "concept": "WorkforcePerson"
+            }
+          ],
+          "multiplicity": "ManyToOne",
+          "verbalizes": [
+            "{WorkAgreement} is held by {WorkforcePerson}"
+          ]
+        }
+      ]
+    }
+  ]
+}

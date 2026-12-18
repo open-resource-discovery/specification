@@ -1,0 +1,29 @@
+id: https://example.org/ontologies/workforce
+name: workforce
+version: "1.0.0"
+description: Workforce people and their work agreements.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  example: https://example.org/ontologies/workforce/
+default_prefix: example
+default_range: string
+imports:
+  - linkml:types
+classes:
+  WorkforcePerson:
+    class_uri: example:WorkforcePerson
+    description: A person in the workforce.
+    attributes:
+      id:
+        identifier: true
+        required: true
+  WorkAgreement:
+    class_uri: example:WorkAgreement
+    description: An agreement held by a workforce person.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      held_by:
+        range: WorkforcePerson
+        required: true

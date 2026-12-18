@@ -22,6 +22,7 @@ rules:
       - event-resource-definition_accessstrategies
       - entity-type-definition_accessstrategies
       - capability-definition_accessstrategies
+      - agent-definition_accessstrategies
       - overlay-definition_accessstrategies
       - metadata-definition-access-strategy_type
     title: SAP specific access strategies
@@ -47,6 +48,7 @@ rules:
       - event-resource-definition_accessstrategies
       - entity-type-definition_accessstrategies
       - capability-definition_accessstrategies
+      - agent-definition_accessstrategies
       - overlay-definition_accessstrategies
     requirement: conditional
     appliesWhen: the access strategy for retrieving the document differs from the retrieval of the resource definitions
@@ -54,15 +56,13 @@ rules:
     note: |
       If the access strategy for retrieving the document differs from the retrieval of the resource definitions: At least one access strategy MUST also be provided for the resource definitions.
 
-  - id: namespaces.registered
+  - id: namespaces.sap-applications
     scope: general
     section: General Policies
     requirement: mandatory
-    title: Namespaces must be registered
+    title: Namespace for SAP applications
     note: |
-      All SAP [namespaces](../../spec-v1/index.md#namespaces) MUST be registered in the SAP namespace-registry.
-
-      - All SAP applications MUST use the `sap` vendor namespace.
+      All SAP applications MUST use the `sap` vendor namespace.
 
   - id: perspectives.static
     scope: general
@@ -241,7 +241,7 @@ rules:
   - id: entity-type.definition-visibility
     scope: property
     targets:
-      - entity-type_visibility
+      - entity-type-definition_visibility
     title: Entity Type definition visibility
     note: |
       Entity Type definitions MUST have `visibility` set to either `private` or `internal` (stricter than the base spec, which permits `public` for exceptional open-standardization cases).
@@ -306,7 +306,6 @@ rules:
     section: Context Specific Policies
     targets:
       - capability_definitions
-    requirement: recommended
     appliesWhen: a workflow capability published by an SAP application or service provides definitions
     title: Workflow Capabilities
     note: |

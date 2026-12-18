@@ -37,7 +37,7 @@ Start with static metadata, then decide whether publishing a runtime-specific vi
 2. **Publish a static description first.** Choose the appropriate `system-type` or `system-version` [perspective](./concepts/perspectives.md#static-perspective), then expose the ORD configuration, ORD documents, and referenced definitions by following [Implementing ORD Natively](./guides/implementing-ord-natively.md#start-simple-static-ord).
 3. **Evaluate whether a system-instance view adds value.** Add `system-instance` publishing when resources or metadata differ at runtime because of tenant configuration, feature activation, extensions, user-created resources, or dynamic endpoints.
    A published `system-instance` perspective is a complete description of that instance, not a patch over the static baseline.
-4. **Add structure and lifecycle guidance as needed.** Use the [System Landscape Model](./concepts/system-landscape-model.md), [Grouping and Bundling](./concepts/grouping-and-bundling.md), [Shared Taxonomy, Resources and Contracts](./concepts/shared-resources.md), and [Versioning, Compatibility, and Lifecycle](./concepts/versioning-and-lifecycle.md) to refine the description.
+4. **Add structure and lifecycle guidance as needed.** Use the [System Landscape Model](./concepts/system-landscape-model.md), [Grouping and Bundling](./concepts/grouping-and-bundling.md), [Ontologies and Entity Types](./concepts/ontologies.md), [Shared Taxonomy, Resources and Contracts](./concepts/shared-resources.md), and [Versioning, Compatibility, and Lifecycle](./concepts/versioning-and-lifecycle.md) to refine the description.
 
 The normative requirements remain in the specification sections and the generated [interfaces and schemas](/spec-v1/interfaces/).
 
@@ -456,11 +456,15 @@ ORD does not aim to replace these standards. Instead, it discovers and transport
 
 ##### One resource, one definition set
 
-Every ORD resource that carries machine-readable definitions (API Resource, Event Resource, Capability, Entity Type) describes exactly one logical resource. Its definitions list (`resourceDefinitions`, or `definitions` on Capability and Entity Type) is NOT a bundling mechanism: multiple distinct resources (different feature areas, endpoint groups, or lifecycles) MUST each be modelled as their own ORD resource, so ORD-level properties like `version`, `visibility`, `releaseStatus`, ownership, and taxonomy stay meaningful.
+Every ORD resource that carries machine-readable definitions (API Resource, Event Resource, Capability, Entity Type, [Agent](./concepts/ai-agents-and-protocols.md#agent-definitions)) describes exactly one logical resource.
+Its definitions list (`resourceDefinitions`, or `definitions` on Capability, Entity Type, and Agent) is NOT a bundling mechanism: multiple distinct resources (different feature areas, endpoint groups, or lifecycles) MUST each be modelled as their own ORD resource, so ORD-level properties like `version`, `visibility`, `releaseStatus`, ownership, and taxonomy stay meaningful.
 
 Within a single resource, the list MAY still hold several entries, but they must all describe the same underlying resource. Additional entries beyond the default exist to carry complementary artifacts (overlays, AI-enriched variants, agent-security-permissions views, …) and, where supported, are distinguished via the `purpose` property.
 
-The entry *without* a `purpose` is the primary / default definition, and there SHOULD be exactly one per `(type, visibility)` combination. Consumers that don't explicitly ask for a specific `purpose` MUST fall back to the default entry with the highest `visibility` they are entitled to see. Values under the `ord:` namespace are reserved for the ORD specification; custom purposes MUST use their own namespace prefix.
+The entry *without* a `purpose` is the primary / default definition, and there SHOULD be exactly one per `(type, mediaType, visibility)` combination.
+This allows the same definition to be published in several serialization formats, such as JSON-LD and Turtle.
+Consumers that don't explicitly ask for a specific `purpose` MUST fall back to the default entry with the highest `visibility` they are entitled to see.
+Values under the `ord:` namespace are reserved for the ORD specification; custom purposes MUST use their own namespace prefix.
 
 New overlay publications SHOULD use standalone [Overlay Resources](./interfaces/Document.md#overlay) in an ORD Document's `overlays` array, with patch files referenced through `definitions`.
 Attaching `ord:overlay:v1` or `oas-overlay-v1` files as API or Event resource definitions is deprecated; existing publications remain valid and supported.
