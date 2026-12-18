@@ -83,7 +83,7 @@ export interface PolicyOverlay {
   /** Page frontmatter description. */
   description: string;
   sidebarPosition: number;
-  status: "active" | "draft";
+  status: "active" | "beta" | "draft";
   /** CommonMark lead paragraph rendered as the page "## Description" and in the panel. */
   summary: string;
   /** Ordered list of parent policyIds, merged before this level's own rules. */
@@ -111,7 +111,7 @@ export interface CompiledLevel {
   shortTitle: string;
   description: string;
   sidebarPosition: number;
-  status: "active" | "draft";
+  status: "active" | "beta" | "draft";
   summary: string;
   extends: string[];
   /** Full resolved ancestry in application order, ending with this level's own policyId. */

@@ -18,6 +18,9 @@ import type { OverlayRule, PolicyOverlay, RuleTable } from "./types";
 const DRAFT_SPAN =
   '<span className="feature-status-draft" title="This feature is in DRAFT status and subject to potential changes.">DRAFT</span>';
 
+const BETA_SPAN =
+  '<span className="feature-status-beta" title="This policy level is in BETA status and subject to changes.">BETA</span>';
+
 const DEFAULT_SECTION = "General Policies";
 const CONTEXT_SECTION = "Context Specific Policies";
 
@@ -65,7 +68,12 @@ function renderPage(overlay: PolicyOverlay): string {
     `{/* AUTO-GENERATED from spec-extension/policy-levels/${overlay.slug}.overlay.yaml — do not edit */}`,
   );
 
-  const draftSuffix = overlay.status === "draft" ? ` ${DRAFT_SPAN}` : "";
+  const draftSuffix =
+    overlay.status === "draft"
+      ? ` ${DRAFT_SPAN}`
+      : overlay.status === "beta"
+        ? ` ${BETA_SPAN}`
+        : "";
   out.push(`# ${overlay.title}${draftSuffix}`);
 
   out.push(`## Description\n\n${overlay.summary.trim()}`);
