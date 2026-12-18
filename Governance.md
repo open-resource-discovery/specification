@@ -2,19 +2,31 @@
 
 The Open Resource Discovery (ORD) project is governed by the **ORD Steering Committee** under the [NeoNephos Foundation](https://neonephos.org/projects), a [Linux Foundation Europe](https://linuxfoundation.eu) project.
 
-The authoritative governance materials — committee composition, decision-making process, charter, meeting cadence, and contribution policies — are maintained in the dedicated steering repository:
+The authoritative governance materials: committee composition, decision-making process, charter, meeting cadence, and contribution policies: are maintained in the dedicated steering repository:
 
 > **[github.com/open-resource-discovery/steering](https://github.com/open-resource-discovery/steering)**
 
 This document summarizes how that governance interacts with the Community Specification License process for the specification developed in this repository.
+The Community Specification procedures below are a proposal requiring reconciliation with the project charter.
+
+## Charter Authority
+
+The [official ORD Technical Charter](https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/open-resource-discovery/open-resource-discovery_Charter.pdf?v=1782924071086) states that it was adopted on June 16, 2026.
+Its repository publication location is [steering/CHARTER.md](https://github.com/open-resource-discovery/steering/blob/main/CHARTER.md).
+Section 2 assigns technical oversight to the TSC.
+Section 3 distinguishes consensus from TSC voting, requires at least fifty percent of voting members for meeting quorum, and sets the applicable voting thresholds.
+Section 7.c requires a two-thirds vote of the entire TSC for license exceptions.
+Section 8.a requires a two-thirds vote of the entire TSC and LF Europe approval for charter amendments.
+Publication of the charter does not itself grant Working Group Approval or approve this licensing proposal.
 
 ## 1. Roles
 
-- **Steering Committee** — Strategic direction, scope, and approval of new specification versions. See the [steering repository](https://github.com/open-resource-discovery/steering) for current membership.
-- **Maintainers** — Day-to-day technical stewardship of the specification, review of pull requests, consensus determinations, and coordination of appeals.
-- **Editor** — Ensures that the specification accurately reflects approved decisions and follows the project's formatting and content rules.
-- **Contributors** — Anyone who submits a Contribution under the project's accepted contribution terms.
-- **Participants** — All Contributors collectively, subject to the Community Specification License.
+- **Steering Committee**: Technical oversight under Section 2 of the charter.
+  See the [TSC roster](https://github.com/open-resource-discovery/steering/blob/main/OWNERS.md) for current membership.
+- **Maintainers**: Day-to-day technical stewardship of the specification, review of pull requests, consensus determinations, and coordination of appeals.
+- **Editor**: Ensures that the specification accurately reflects approved decisions and follows the project's formatting and content rules.
+- **Contributors**: Anyone who submits a Contribution under the project's accepted contribution terms.
+- **Participants**: All Contributors collectively, subject to the Community Specification License.
 
 The Working Group must formally designate one or more Maintainers and an Editor. Their appointments and the canonical roster remain open governance items listed below.
 
@@ -47,9 +59,10 @@ The following items remain unresolved and should be completed and recorded as pa
 - Appoint one or more Maintainers and an Editor, and publish the canonical roster.
 - Decide how contributors record assent to the Community Specification contribution terms.
 - Define the exact approval, review, exclusion, publication, and immutable-release procedure for Draft and Approved Specifications.
-- Identify the repository or document containing the binding governance rules if the steering repository remains authoritative.
+- Reconcile the proposed Working Group roles, approval process, license boundaries, and contribution terms with the official project charter, and record any required TSC or LF Europe approvals.
 - Appoint two project-specific confidential Code of Conduct reporting contacts in [`Notices.md`](./Notices.md).
 
 ## 7. Amendments
 
-This governance document may be amended by approval of the Steering Committee, recorded in the [steering repository](https://github.com/open-resource-discovery/steering).
+Changes to this governance document require TSC approval recorded in the [steering repository](https://github.com/open-resource-discovery/steering).
+Any change that amends the project charter must also satisfy Section 8.a: a two-thirds vote of the entire TSC and LF Europe approval.

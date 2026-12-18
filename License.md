@@ -5,6 +5,20 @@ standard and for its machine-readable interfaces and implementation material.
 The license follows the artifact, not the directory name or whether the
 artifact contains technical requirements.
 
+## Charter Requirements and Pending Alignment
+
+The [official ORD Technical Charter](https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/open-resource-discovery/open-resource-discovery_Charter.pdf?v=1782924071086) states that it was adopted on June 16, 2026.
+The [steering charter page](https://github.com/open-resource-discovery/steering/blob/main/CHARTER.md) provides the repository publication location.
+
+Section 7.b.i and 7.b.iii require Apache-2.0 for new inbound and outbound code, and Section 7.b.ii also requires a Developer Certificate of Origin sign-off for new inbound code.
+Section 7.b.iv requires Creative Commons Attribution 4.0 International (`CC-BY-4.0`) for documentation, and Section 7.b.v requires the Community Specification License for specifications.
+Section 7.c permits alternative licenses on an exception basis, with approval by a two-thirds vote of the entire TSC.
+
+The boundaries below remain a draft proposal requiring reconciliation with those requirements.
+In particular, the Apache-2.0 default for non-normative documentation differs from Section 7.b.iv, and the Apache-2.0 alternative for normative schema sources requires confirmation of their code/specification classification or a recorded Section 7.c exception.
+Do not treat publication of the charter as approval of either departure or of the license transition.
+The effective release, treatment of legacy contributions, contributor assent, and any required approval records remain unresolved.
+
 ## Normative ORD Specification
 
 The normative ORD standard is available under the **Community Specification

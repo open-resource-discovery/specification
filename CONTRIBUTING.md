@@ -12,6 +12,15 @@ The normative Open Resource Discovery standard is developed under the [**Communi
 
 > **Open question:** Whether agreement is captured via an automated CLA bot (e.g., EasyCLA) or via another mechanism is to be decided by the [ORD Steering Committee](https://github.com/open-resource-discovery/steering).
 
+### Charter Requirements
+
+The [official ORD Technical Charter](https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/open-resource-discovery/open-resource-discovery_Charter.pdf?v=1782924071086), adopted June 16, 2026, defines the project contribution requirements in Section 7.
+All new inbound code contributions must carry a [Developer Certificate of Origin](https://developercertificate.org/) sign-off under Section 7.b.ii, in addition to the Apache-2.0 requirement in Section 7.b.i.
+The proposed Community Specification agreement does not replace that DCO requirement.
+The charter requires `CC-BY-4.0` for documentation and the Community Specification License for specifications.
+The draft per-path license mapping and contribution workflow below still require reconciliation with the charter, including any license exceptions approved under Section 7.c.
+See [License.md](./License.md#charter-requirements-and-pending-alignment) and [Governance.md](./Governance.md#charter-authority).
+
 ## Contributing with AI-generated code
 
 See [CONTRIBUTING_USING_GENAI.md](./CONTRIBUTING_USING_GENAI.md).
