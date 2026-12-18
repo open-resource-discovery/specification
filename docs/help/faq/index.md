@@ -51,6 +51,7 @@ In SAP context, we support on-premises software through [Cloud Connectors](https
 It can be freely implemented by SAP partners and customers.
 
 The standard is published at https://open-resource-discovery.org and governed by the [Linux Foundation](https://www.linuxfoundation.org/) / [NeoNephos](https://neonephos.org/).
+See the [Project Charter (PDF)](https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/open-resource-discovery/open-resource-discovery_Charter.pdf?v=1782924071086) for the project's governance.
 
 Please note that ORD being an open protocol does not imply that the resources and information described through it is "open".
 They can be categorized explicitly, for example through the `visibility` attribute.
