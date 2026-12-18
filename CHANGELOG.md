@@ -10,6 +10,14 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Added
+
+- Added support for authority-registered Vendor ORD IDs and optional `Vendor.vendorNamespaces` for declaring responsibility for multiple top-level vendor namespaces.
+  Existing namespace-aligned Vendor IDs remain supported.
+  Each declared or implied vendor namespace MUST resolve to exactly one Vendor in an ORD aggregation.
+  Package and Product ownership is expressed through Vendor references, independently of the Vendor ORD ID's namespace.
+  Globally published partner content MAY use another namespace if the publishing platform guarantees its global uniqueness.
+
 ### Fixed
 
 - Added JSON Schema validation for the existing requirement that each tombstone contains exactly one of `ordId`, `groupId`, or `groupTypeId`.
