@@ -17,11 +17,16 @@
   position: sticky;
   top: calc(var(--ifm-navbar-height, 60px) + 6px);
   z-index: 10;
-  margin: 0 0 24px 0;
+  margin: 0 -12px 24px;
   padding: 12px 16px;
-  border: 1px solid #d7dde6;
+  border: 1px solid #b5c8dd;
   border-radius: 8px;
-  background: #f6f8fb;
+  background: #eef5fc;
+}
+@media (max-width: 996px) {
+  .policy-switcher {
+    margin-inline: 0;
+  }
 }
 /* When stuck under the navbar, lift it with a shadow for separation. */
 .policy-switcher--stuck {
@@ -427,8 +432,8 @@
 /* Dark theme                                                         */
 /* ------------------------------------------------------------------ */
 html[data-theme="dark"] #__docusaurus:not(:has(.ord-home-flag)) .policy-switcher {
-  background: var(--c-bg-elev);
-  border-color: var(--c-sep);
+  background: color-mix(in oklab, var(--c-bg-elev) 92%, #3a7fc0);
+  border-color: color-mix(in oklab, var(--c-sep) 72%, #3a7fc0);
 }
 html[data-theme="dark"] #__docusaurus:not(:has(.ord-home-flag)) .policy-switcher__toggle {
   color: var(--c-text);
