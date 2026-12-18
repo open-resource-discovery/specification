@@ -1363,29 +1363,29 @@ definitions:
             description: |-
               [OData Version 2.0](https://www.odata.org/documentation/odata-version-2-0/) API.
               An API Resource definition of type `edmx` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `edmx`, `csdl-json`, `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `oas-overlay-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `edmx`, `csdl-json`, `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `oas-overlay-v1`, `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: odata-v4
             description: |-
               [OData Version 4](https://www.odata.org/documentation/) API.
               An OData V4 API MUST be described via a Common Schema Definition Language (CSDL).
               An API Resource definition of type `edmx` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `edmx`, `csdl-json`, `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `oas-overlay-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `edmx`, `csdl-json`, `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `oas-overlay-v1`, `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: rest
             description: |-
               Generic [REST](https://en.wikipedia.org/wiki/Representational_state_transfer) API.
               Please not that while OData is also a REST API, the most precise/opinionated `apiProtocol` MUST be chosen.
               An API Resource definition of type `openapi-v3` (RECOMMENDED) or another appropriate option SHOULD be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `raml-v1`, `oas-overlay-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `openapi-v2`, `openapi-v3`, `openapi-v3.1+`, `raml-v1`, `oas-overlay-v1`, `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: graphql
             description: |-
               [GraphQL](https://graphql.org/) API.
               An API Resource definition of type `graphql-sdl` SHOULD be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `graphql-sdl`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `graphql-sdl`, `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: delta-sharing
             x-introduced-in-version: "1.8.0"
             description: |-
               [Delta Sharing](https://github.com/delta-io/delta-sharing/blob/main/PROTOCOL.md) Protocol, where one API Resource corresponds to a share.
-              For each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
               For delta-sharing APIs the resource definition MAY be omitted, as the protocol itself allows for metadata discovery at runtime.
           - const: opensharing
             x-introduced-in-version: "1.17.3"
@@ -1396,17 +1396,17 @@ definitions:
               OpenSharing is a superset of Delta Sharing and remains compatible with existing Delta Sharing clients.
               OpenSharing additionally covers AI asset types (volumes, models, agent skills) beyond structured tables.
 
-              For each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: soap-inbound
             description: |-
               [SOAP](https://en.wikipedia.org/wiki/SOAP) API that provides inbound interfaces.
               An API Resource definition of type `wsdl-v2` (RECOMMENDED) or `wsdl-v1` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: soap-outbound
             description: |-
               [SOAP](https://en.wikipedia.org/wiki/SOAP) API that provides/describes outbound interfaces for async communication.
               An API Resource definition of type `wsdl-v2` (RECOMMENDED) or `wsdl-v1` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `wsdl-v1`, `wsdl-v2`, `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: mcp
             description: |-
               [MCP](https://modelcontextprotocol.io) is an open protocol that standardizes how applications provide context to LLMs, based on JSON-RPC message format.
@@ -1417,7 +1417,7 @@ definitions:
             description: |-
               Generic [WebSocket](https://datatracker.ietf.org/doc/html/rfc6455) Protocol.
               Since WebSocket is very generic, it is important to also define or least describe which semantics are concretely used, e.g. via an `implementationStandard`.
-              The API Resource definitions `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              The API Resource definitions `type` MUST ONLY be set to `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: a2a
             x-introduced-in-version: "1.12.2"
             description: |-
@@ -1430,13 +1430,13 @@ definitions:
               [SAP RFC](https://help.sap.com/viewer/753088fc00704d0a80e7fbd6803c8adb/202009.000/en-US/4888068ad9134076e10000000a42189d.html) (Remote Function Call)  is the standard SAP interface for communication between SAP systems.
               RFC calls a function to be executed in a remote system.
               An API Resource definition of type `sap-rfc-metadata-v1` MUST be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `sap-rfc-metadata-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `sap-rfc-metadata-v1`, `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: sap-sql-api-v1
             x-introduced-in-version: "1.9.2"
             description: |-
               SAP SQL API that follows the [SQL interface specification for SAP ecosystem](https://github.com/SAP/sql-interface-specification).
               An API Resource definition of type `sap-sql-api-definition-v1` SHOULD be provided.
-              For each API Resource definition: `type` MUST ONLY be set to `sap-sql-api-definition-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+              For each API Resource definition: `type` MUST ONLY be set to `sap-sql-api-definition-v1`, `sap-csn-interop-effective-v1`, `ossie-semantic-model`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
           - const: sap-ina-api-v1
             x-introduced-in-version: "1.8.0"
             description: |-
@@ -2890,6 +2890,17 @@ definitions:
               The `mediaType` MUST be be set to `application/json`.
               The `apiProtocol` MUST be set to `sap-sql-api-v1`.
             x-introduced-in-version: "1.9.4"
+          - const: ossie-semantic-model
+            x-introduced-in-version: "1.19.0"
+            description: |-
+              A native [Apache Ossie core semantic model](https://github.com/apache/ossie/blob/main/core-spec/spec.md) describing the API's logical datasets, fields, relationships, and metrics.
+              This definition MAY be provided as complementary data-model metadata for any `apiProtocol` that permits API Resource definitions.
+              It MUST describe data exposed by the same underlying API Resource and MUST NOT replace definitions required by that protocol.
+              Protocols that prohibit API Resource definitions remain excluded.
+
+              The `mediaType` MUST be set to `application/yaml` or `application/json`.
+              The document MUST declare the applicable Ossie specification version in its `version` property, independently of the API Resource `version`.
+              The upstream specification is in development; consumers need to check support for the declared version.
           - const: sap-csn-interop-effective-v1
             description: |-
               [CSN Interop Effective](https://sap.github.io/csn-interop-specification/) is a standardized and interoperable [CSN](https://cap.cloud.sap/docs/cds/csn) export, used to describe [CDS](https://cap.cloud.sap/docs/cds/) models.
@@ -3780,7 +3791,7 @@ definitions:
               Standardized capability representing a machine-readable ontology.
               An ontology defines concepts, relationships, and constraints, ranging from conceptual domain models to data-aligned semantic models.
               A Capability with `type: "ontology"` SHOULD provide at least one definition.
-              Its definitions SHOULD use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, `sap-csn-interop-effective-v1`, or an appropriate Specification ID.
+              Its definitions SHOULD use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, `ossie-semantic-model`, `sap-csn-interop-effective-v1`, or an appropriate Specification ID.
               To publish the same definition in several serializations, use the same `type` with different `mediaType` values.
               OWL ontology definitions and complementary SHACL shapes definitions MAY be published together.
               See [Ontologies and Entity Types](../concepts/ontologies.md) for guidance on choosing a definition type, serializations, combined profiles, and content.
@@ -4094,6 +4105,17 @@ definitions:
 
               The `mediaType` MUST be set to `application/yaml` or `application/json`.
               The capability `type` SHOULD be set to `ontology`.
+          - const: ossie-semantic-model
+            x-introduced-in-version: "1.19.0"
+            description: |-
+              A native [Apache Ossie core semantic model](https://github.com/apache/ossie/blob/main/core-spec/spec.md) describing logical datasets, fields, relationships, and metrics of a domain.
+              It can provide the structural data-model layer of an ontology Capability, similarly to CSN Interop Effective.
+              The separate Ossie ontology format uses `ossie-ontology`.
+
+              The `mediaType` MUST be set to `application/yaml` or `application/json`.
+              The document MUST declare the applicable Ossie specification version in its `version` property, independently of the Capability `version`.
+              The upstream specification is in development; consumers need to check support for the declared version.
+              The capability `type` SHOULD be set to `ontology`.
           - const: ossie-ontology
             x-introduced-in-version: "1.18.0"
             description: |-
@@ -4132,7 +4154,7 @@ definitions:
 
           The `mediaType` MUST match the definition `type`:
           `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, and `shacl-v1.0` MUST use an RDF 1.1 serialization, which SHOULD be `text/turtle`, `application/ld+json`, or `application/rdf+xml`.
-          `linkml` and `ossie-ontology` MUST use `application/yaml` or `application/json`.
+          `linkml`, `ossie-ontology`, and `ossie-semantic-model` MUST use `application/yaml` or `application/json`.
           `sap-csn-interop-effective-v1` and `sap.mdo:mdi-capability-definition:v1` MUST use `application/json`.
           `arazzo-v1` MUST use `application/json` or `application/yaml`.
           `agent-skill-zip` and `agent-plugin-zip` MUST use `application/zip`.

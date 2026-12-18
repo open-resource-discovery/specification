@@ -1,0 +1,104 @@
+{
+  "openResourceDiscovery": "1.18",
+  "baseUrl": "https://workforce.example.com",
+  "description": "A Workforce API and its structural domain model described with the same Ossie core model.",
+  "perspective": "system-version",
+  "policyLevels": [],
+  "describedSystemVersion": {
+    "version": "1.0.0"
+  },
+  "vendors": [
+    {
+      "ordId": "example:vendor:Example:",
+      "title": "Example Vendor"
+    }
+  ],
+  "packages": [
+    {
+      "ordId": "example:package:workforce:v1",
+      "title": "Workforce",
+      "shortDescription": "Workforce API and models",
+      "description": "An example workforce interface and domain model.",
+      "version": "1.0.0",
+      "vendor": "example:vendor:Example:"
+    }
+  ],
+  "apiResources": [
+    {
+      "ordId": "example:apiResource:workforce:v1",
+      "title": "Workforce API",
+      "shortDescription": "Read workforce people",
+      "description": "Provides the people described by the Ossie core semantic model. OpenAPI defines the HTTP interface.",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example:package:workforce:v1",
+      "apiProtocol": "rest",
+      "resourceDefinitions": [
+        {
+          "type": "openapi-v3",
+          "mediaType": "application/json",
+          "url": "/apis/workforce.openapi.json"
+        },
+        {
+          "type": "ossie-semantic-model",
+          "mediaType": "application/yaml",
+          "url": "/models/workforce.ossie-semantic-model.yaml"
+        },
+        {
+          "type": "ossie-semantic-model",
+          "mediaType": "application/json",
+          "url": "/models/workforce.ossie-semantic-model.json"
+        }
+      ],
+      "exposedEntityTypes": [
+        {
+          "ordId": "example:entityType:WorkforcePerson:v1"
+        }
+      ]
+    }
+  ],
+  "entityTypes": [
+    {
+      "ordId": "example:entityType:WorkforcePerson:v1",
+      "localId": "WorkforcePerson",
+      "title": "Workforce Person",
+      "level": "root-entity",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example:package:workforce:v1"
+    }
+  ],
+  "capabilities": [
+    {
+      "ordId": "example:capability:workforceModel:v1",
+      "title": "Workforce Data Model",
+      "type": "ontology",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example:package:workforce:v1",
+      "relatedEntityTypes": [
+        "example:entityType:WorkforcePerson:v1"
+      ],
+      "relatedApiResources": [
+        {
+          "ordId": "example:apiResource:workforce:v1"
+        }
+      ],
+      "definitions": [
+        {
+          "type": "ossie-semantic-model",
+          "mediaType": "application/yaml",
+          "url": "/models/workforce.ossie-semantic-model.yaml"
+        },
+        {
+          "type": "ossie-semantic-model",
+          "mediaType": "application/json",
+          "url": "/models/workforce.ossie-semantic-model.json"
+        }
+      ]
+    }
+  ]
+}

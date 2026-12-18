@@ -1,0 +1,52 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Workforce API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://workforce.example.com"
+    }
+  ],
+  "paths": {
+    "/persons": {
+      "get": {
+        "operationId": "listPeople",
+        "responses": {
+          "200": {
+            "description": "Workforce people",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkforcePerson"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "WorkforcePerson": {
+        "type": "object",
+        "required": [
+          "personId"
+        ],
+        "properties": {
+          "personId": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

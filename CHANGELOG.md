@@ -10,6 +10,10 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Added
+
+- Added Apache Ossie core semantic models as complementary API data-model definitions and as structural model definitions for ontology Capabilities.
+
 ## [[1.18.0](https://github.com/open-resource-discovery/specification/releases/tag/v1.18.0)] - 2026-12-18
 
 ### Added

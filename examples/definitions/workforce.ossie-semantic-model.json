@@ -1,0 +1,30 @@
+{
+  "version": "0.3.0.dev0",
+  "name": "workforce",
+  "description": "People exposed by the Workforce API.",
+  "datasets": [
+    {
+      "name": "WorkforcePerson",
+      "source": "workforce.person",
+      "primary_key": [
+        "personId"
+      ],
+      "fields": [
+        {
+          "name": "personId",
+          "expression": {
+            "sql": "PERSON_ID"
+          },
+          "datatype": "String"
+        },
+        {
+          "name": "fullName",
+          "expression": {
+            "sql": "FULL_NAME"
+          },
+          "datatype": "String"
+        }
+      ]
+    }
+  ]
+}

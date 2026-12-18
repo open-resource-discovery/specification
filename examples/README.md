@@ -29,3 +29,4 @@ The referenced artifacts are included under `definitions/`:
 
 - [LinkML YAML](definitions/workforce.linkml.yaml) and [LinkML JSON](definitions/workforce.linkml.json).
 - [Ossie YAML](definitions/workforce.ossie.yaml) and [Ossie JSON](definitions/workforce.ossie.json), using upstream specification version `0.3.0.dev0`.
+- [Ossie core semantic model](documents/document-ossie-semantic-model.json), used as API data-model metadata and as a structural ontology Capability definition alongside its OpenAPI interface.
