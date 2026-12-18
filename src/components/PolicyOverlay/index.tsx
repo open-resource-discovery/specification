@@ -1,4 +1,5 @@
 import { useHistory, useLocation } from "@docusaurus/router";
+import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import useIsBrowser from "@docusaurus/useIsBrowser";
 import type {
   CompiledLevel,
@@ -18,6 +19,8 @@ import {
   restoreViewportAnchor,
   rewriteDocLinks,
 } from "./applyOverlay";
+
+import { policyFromSearch, policySearch } from "./selection";
 
 const data = policyLevelsData as unknown as PolicyLevelsData;
 
@@ -39,10 +42,6 @@ function levelBySlug(slug: string | null): CompiledLevel | null {
   return null;
 }
 
-function policyFromSearch(search: string): string | null {
-  return new URLSearchParams(search).get("policy");
-}
-
 function Markdown({ md, className }: { md: string; className?: string }) {
   return (
     <div
@@ -54,7 +53,7 @@ function Markdown({ md, className }: { md: string; className?: string }) {
 }
 
 function PolicyDetail({ level }: { level: CompiledLevel }) {
-  const isDraft = level.status === "draft";
+  const isPrerelease = level.status !== "active";
   const ref = useRef<HTMLDivElement>(null);
   // The summary may reference other policy levels with links authored relative to
   // the policy-pages directory; resolve them for this (Document) page + base path.
@@ -64,9 +63,9 @@ function PolicyDetail({ level }: { level: CompiledLevel }) {
   }, [level]);
   return (
     <div className="policy-switcher__detail" ref={ref}>
-      {isDraft ? (
+      {isPrerelease ? (
         <div className="policy-panel__draft-banner">
-          This policy level is a <strong>draft</strong> and may change.
+          This policy level has <strong>{level.status}</strong> status and may change.
         </div>
       ) : null}
       <Markdown className="policy-panel__summary" md={level.summary} />
@@ -87,6 +86,10 @@ function PolicyDetail({ level }: { level: CompiledLevel }) {
 export function PolicySwitcher() {
   const loc = useLocation();
   const history = useHistory();
+  const { siteConfig } = useDocusaurusContext();
+  // A site may default to a policy; explicit URL choices always take precedence.
+  const configuredDefault = siteConfig.customFields?.policyDefault;
+  const defaultSlug = typeof configuredDefault === "string" ? configuredDefault : undefined;
   const navSeq = useRef(0);
   // Tracks the pathname of the previous apply so we can tell a policy-only change
   // (same page, only ?policy= changed) from real page navigation. Deliberately
@@ -100,7 +103,7 @@ export function PolicySwitcher() {
   const isBrowser = useIsBrowser();
 
   const levels = useMemo(() => orderedLevels(), []);
-  const currentSlug = isBrowser ? policyFromSearch(loc.search) : null;
+  const currentSlug = isBrowser ? policyFromSearch(loc.search, defaultSlug) : null;
   const selected = levelBySlug(currentSlug);
 
   // Sticky-collapse behaviour: a sentinel directly above the sticky bar tells us
@@ -158,10 +161,7 @@ export function PolicySwitcher() {
 
   const onSelect = (event: ChangeEvent<HTMLSelectElement>) => {
     const value = event.target.value;
-    const params = new URLSearchParams(loc.search);
-    if (value === NONE_VALUE) params.delete("policy");
-    else params.set("policy", value);
-    const qs = params.toString();
+    const qs = policySearch(loc.search, value, defaultSlug);
     history.replace(`${loc.pathname}${qs ? `?${qs}` : ""}${loc.hash}`);
   };
 
@@ -228,7 +228,7 @@ export function PolicySwitcher() {
             {levels.map((lvl) => (
               <option key={lvl.policyId} value={lvl.slug}>
                 {lvl.shortTitle}
-                {lvl.status === "draft" ? " (DRAFT)" : ""}
+                {lvl.status !== "active" ? ` (${lvl.status.toUpperCase()})` : ""}
               </option>
             ))}
           </select>
@@ -261,8 +261,8 @@ export function PolicySwitcher() {
               requirements.
             </span>
           </span>
-          {selected?.status === "draft" ? (
-            <span className="policy-pill">DRAFT</span>
+          {selected && selected.status !== "active" ? (
+            <span className="policy-pill">{selected.status.toUpperCase()}</span>
           ) : null}
           {selected ? (
             <button
