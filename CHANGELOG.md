@@ -10,6 +10,12 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Fixed
+
+- Added JSON Schema validation for the existing requirement that each tombstone contains exactly one of `ordId`, `groupId`, or `groupTypeId`.
+  Tombstones with missing or multiple identity properties that previously passed schema validation now fail validation.
+  Tombstones that comply with the existing requirement remain valid.
+
 ## [[1.17.3](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.3)] - 2026-12-04
 
 ### Added
