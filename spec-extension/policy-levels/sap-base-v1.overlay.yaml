@@ -71,3 +71,20 @@ rules:
 
       - The SAP `Vendor` MUST NOT be defined by any SAP application or service, as this is done centrally.
       - The correct value for a SAP vendor reference is `sap:vendor:SAP:`.
+changelog:
+  - date: "2026-12-18"
+    changes:
+      - "Globally offered partner content MAY be exported with ORD IDs under any namespace that the publishing platform guarantees to be globally unique, such as the partner's registered vendor namespace. ([#254](https://github.com/open-resource-discovery/specification/pull/254))"
+  - date: "2026-10-08"
+    changes:
+      - "The `customer` and `c` namespaces MAY be used for globally shared content if the platform allocating the ORD IDs guarantees their global uniqueness across customer scopes. ([#214](https://github.com/open-resource-discovery/specification/pull/214))"
+  - date: "2026-10-02"
+    changes:
+      - "Content created or governed within a customer scope SHOULD use the `customer` vendor namespace or its new alias `c`, which MUST NOT be used for globally shared content. ([#176](https://github.com/open-resource-discovery/specification/pull/176))"
+      - "The vendor of a Package MAY also be the registered Vendor of the partner to which ownership is attributed. ([#176](https://github.com/open-resource-discovery/specification/pull/176))"
+  - date: "2026-07-01"
+    changes:
+      - "Reserved the `ord:` and root `sap:` prefixes for centrally aligned values in namespace-prefixed extensible enums. ([#155](https://github.com/open-resource-discovery/specification/pull/155))"
+  - date: "2026-03-28"
+    changes:
+      - "Custom policy levels MUST be namespaced under their application-specific namespace and MUST NOT use the root `sap` namespace. ([#77](https://github.com/open-resource-discovery/specification/pull/77))"

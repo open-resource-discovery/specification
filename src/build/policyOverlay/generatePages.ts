@@ -100,6 +100,15 @@ function renderPage(overlay: PolicyOverlay): string {
     out.push(`## ${section}\n\n${rules.map(renderRule).join("\n\n")}`);
   }
 
+  if (overlay.changelog?.length) {
+    out.push("## Changelog");
+    for (const entry of overlay.changelog) {
+      out.push(
+        `### ${entry.date}\n\n${entry.changes.map((change) => `- ${change}`).join("\n")}`,
+      );
+    }
+  }
+
   return `${out.join("\n\n")}\n`;
 }
 

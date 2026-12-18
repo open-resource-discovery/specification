@@ -88,6 +88,8 @@ export interface PolicyOverlay {
   summary: string;
   /** Ordered list of parent policyIds, merged before this level's own rules. */
   extends?: string[];
+  /** Dated publication history, rendered only on the policy page. */
+  changelog?: { date: string; changes: string[] }[];
   rules: OverlayRule[];
 }
 
