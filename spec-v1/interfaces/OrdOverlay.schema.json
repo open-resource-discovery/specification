@@ -160,8 +160,8 @@
           "description": "Correlation IDs referencing the target resource in external registries or systems of record.\nReuses the ORD correlation ID format: `namespace:type:localId`.\nAll listed IDs are treated as pointing to the same resource.",
           "items": {
             "type": "string",
-            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-\\/]+):([a-zA-Z0-9._\\-\\/]+)$",
-            "maxLength": 255
+            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-\\/]+):([^\\n\\r]+)$",
+            "maxLength": 4096
           },
           "examples": [
             [
@@ -784,8 +784,9 @@
         },
         "localId": {
           "type": "string",
-          "description": "Optional local ID for the system instance (usually tenant ID), as known by the described system.",
-          "maxLength": 255,
+          "description": "Optional local ID for the system instance (usually tenant ID), as known by the described system.\n\nThe local ID is defined by the described system.\nIt MUST NOT contain line breaks or exceed 4096 characters.",
+          "pattern": "^[^\\n\\r]*$",
+          "maxLength": 4096,
           "examples": [
             "LocalTenantId123"
           ]
@@ -808,8 +809,8 @@
             "title": "Overlay Correlation ID",
             "x-ums-type": "ignore",
             "description": "Correlation ID identifying related records in external systems of record.\nMUST be a valid [Correlation ID](../../spec-v1/concepts/identifiers.md#correlation-id).",
-            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-\\/]+):([a-zA-Z0-9._\\-\\/]+)$",
-            "maxLength": 255
+            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-\\/]+):([^\\n\\r]+)$",
+            "maxLength": 4096
           },
           "examples": [
             [
@@ -846,8 +847,8 @@
             "title": "Overlay Correlation ID",
             "x-ums-type": "ignore",
             "description": "Correlation ID identifying related records in external systems of record.\nMUST be a valid [Correlation ID](../../spec-v1/concepts/identifiers.md#correlation-id).",
-            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-\\/]+):([a-zA-Z0-9._\\-\\/]+)$",
-            "maxLength": 255
+            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-\\/]+):([^\\n\\r]+)$",
+            "maxLength": 4096
           },
           "examples": [
             [
@@ -891,8 +892,8 @@
             "title": "Overlay Correlation ID",
             "x-ums-type": "ignore",
             "description": "Correlation ID identifying related records in external systems of record.\nMUST be a valid [Correlation ID](../../spec-v1/concepts/identifiers.md#correlation-id).",
-            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-\\/]+):([a-zA-Z0-9._\\-\\/]+)$",
-            "maxLength": 255
+            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\\-\\/]+):([^\\n\\r]+)$",
+            "maxLength": 4096
           },
           "examples": [
             [
