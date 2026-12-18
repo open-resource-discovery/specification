@@ -127,6 +127,7 @@ The `mediaType` identifies its serialization, which determines the parser a cons
 | `owl-v2` | An [OWL 2](https://www.w3.org/TR/owl2-overview/) ontology represented as an RDF graph | `text/turtle`, `application/ld+json`, or `application/rdf+xml` |
 | `shacl-v1.0` | A [SHACL](https://www.w3.org/TR/shacl/) shapes graph for validating RDF data | `text/turtle`, `application/ld+json`, or `application/rdf+xml` |
 | `linkml` | A native [LinkML](https://linkml.io/linkml/) schema for a domain or data model | `application/yaml` or `application/json` |
+| `ossie-semantic-model` | An [Apache Ossie core semantic model](https://github.com/apache/ossie/blob/main/core-spec/spec.md) providing a structural domain model | `application/yaml` or `application/json` |
 | `ossie-ontology` | A native [Apache Ossie ontology document](https://github.com/apache/ossie/blob/main/ontology/ontology.md) | `application/yaml` or `application/json` |
 | `sap-csn-interop-effective-v1` | A [CSN Interop Effective](https://sap.github.io/csn-interop-specification/) domain model export | `application/json` |
 
@@ -147,15 +148,19 @@ For formats not covered by a built-in type, use a [Specification ID](./identifie
 
 ### Native LinkML and Ossie models
 
-Both native formats MUST use `application/yaml` or `application/json`.
+The native LinkML, Ossie core, and Ossie ontology formats MUST use `application/yaml` or `application/json`.
 
 Use `linkml` for the native LinkML schema.
 An OWL or SHACL artifact generated from that schema uses `owl-v2` or `shacl-v1.0`, respectively.
 Publishing them together does not establish semantic equivalence or lossless conversion.
 
 Use `ossie-ontology` for Ossie's ontology format, which describes enterprise concepts, relationships, and business rules.
-The separate Ossie core semantic-model and mapping formats need their own [Specification IDs](./identifiers.md#specification-id).
-An Ossie ontology document MUST declare its specification version in its `version` property; this is separate from the Capability's ORD `version`.
+Use `ossie-semantic-model` for the separate Ossie core format, which describes logical datasets, fields, relationships, and metrics.
+As an API Resource definition, it describes the API's data model and complements the interface definition required by its protocol.
+As an ontology Capability definition, it provides a structural domain model, similarly to CSN Interop Effective.
+Publishing a core model does not establish support for Ossie's separate ontology format or query interfaces.
+Ossie mapping documents still require their own [Specification IDs](./identifiers.md#specification-id).
+Ossie core and ontology documents MUST declare their specification version in their `version` property; this is separate from the ORD resource's `version`.
 The upstream specification is currently in development, so consumers need to check support for that version.
 
 ### Multiple definitions and processing profiles
