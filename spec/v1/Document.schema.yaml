@@ -60,8 +60,9 @@ properties:
       - "1.15"
       - "1.16"
       - "1.17"
+      - "1.18"
     examples:
-      - "1.17"
+      - "1.18"
 
   description:
     type: string

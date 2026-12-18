@@ -1,6 +1,6 @@
 {
   "$schema": "https://open-resource-discovery.org/spec-v1/interfaces/Document.schema.json",
-  "openResourceDiscovery": "1.17",
+  "openResourceDiscovery": "1.18",
   "baseUrl": "https://workforce.example.com",
   "description": "Workforce provider metadata: Entity Types, a native ontology, and an MCP API used by the Workforce Assistant.",
   "perspective": "system-version",

@@ -57,7 +57,8 @@ export interface OrdDocument {
     | "1.14"
     | "1.15"
     | "1.16"
-    | "1.17";
+    | "1.17"
+    | "1.18";
   /**
    * Optional description of the ORD document itself.
    * Please note that this information is NOT further processed or considered by an ORD aggregator.

@@ -10,40 +10,31 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+## [[1.18.0](https://github.com/open-resource-discovery/specification/releases/tag/v1.18.0)] - 2026-12-18
+
 ### Added
 
-- Added a policy-level switcher to the ORD Document reference, with shareable selections and inherited SAP policy requirements displayed alongside the base specification.
-- Added the Capability type `ontology` for publishing machine-readable ontologies.
-  Capability definitions can use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, or `sap-csn-interop-effective-v1`.
-  An OWL ontology and its SHACL shapes can be published as separate definitions of the same Capability.
-- Added `mediaType` to the uniqueness key and default selection of resource definitions, so the same definition can be published in several serialization formats, such as JSON-LD and Turtle.
-- Added optional `Agent.definitions` and the beta `AgentDefinition` object for machine-readable information describing the Agent itself, independently of its exposed API protocols.
+- Added the `ontology` Capability type and [Ontologies and Entity Types](https://open-resource-discovery.org/spec-v1/concepts/ontologies) concept documentation for publishing machine-readable ontologies.
+  Capability definitions support `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, and `sap-csn-interop-effective-v1`, allowing complementary artifacts such as an OWL ontology and its SHACL shapes to be published on the same Capability.
+- Added support for [authority-registered Vendor ORD IDs](https://open-resource-discovery.org/spec-v1/concepts/identifiers#authority-namespace) and optional `Vendor.vendorNamespaces` so a Vendor can declare responsibility for multiple top-level vendor namespaces.
+  Existing namespace-aligned Vendor IDs remain supported; each declared or implied vendor namespace MUST resolve to exactly one Vendor in an ORD aggregation.
+  Package and Product ownership is expressed through Vendor references independently of the Vendor ORD ID's namespace, and globally published partner content MAY use any namespace whose global uniqueness is guaranteed by the publishing platform.
+- Added optional `Agent.definitions` and the beta `AgentDefinition` object for machine-readable information describing an Agent independently of its exposed API protocols (see [Agent Definitions](https://open-resource-discovery.org/spec-v1/concepts/ai-agents-and-protocols#agent-definitions)).
   Definition types use Specification IDs; A2A Agent Cards remain definitions of the Agent's exposed API Resource.
-- Added support for authority-registered Vendor ORD IDs and optional `Vendor.vendorNamespaces` for declaring responsibility for multiple top-level vendor namespaces.
-  Existing namespace-aligned Vendor IDs remain supported.
-  Each declared or implied vendor namespace MUST resolve to exactly one Vendor in an ORD aggregation.
-  Package and Product ownership is expressed through Vendor references, independently of the Vendor ORD ID's namespace.
-  Globally published partner content MAY use another namespace if the publishing platform guarantees its global uniqueness.
+- Added an interactive policy-level switcher to the [ORD Document reference](https://open-resource-discovery.org/spec-v1/interfaces/Document), displaying effective and inherited SAP policy requirements inline with shareable URL selections and generating standalone policy pages from the same policy sources.
+
+### Changed
+
+- Added `mediaType` to the uniqueness key and default selection of resource definitions, enabling the same definition to be published in multiple serialization formats (such as JSON-LD and Turtle).
 
 ### Fixed
 
-- Added JSON Schema validation for the existing requirement that each tombstone contains exactly one of `ordId`, `groupId`, or `groupTypeId`.
-  Tombstones with missing or multiple identity properties that previously passed schema validation now fail validation.
-  Tombstones that comply with the existing requirement remain valid.
-
-- Fixed overly restrictive validation of [Correlation IDs](https://open-resource-discovery.org/spec-v1/concepts/identifiers#correlation-id) and `localId`.
-  These properties exist to preserve identifiers assigned by external systems or the described system.
-  The previous length and character restrictions made it impossible to use these properties for some of those identifiers.
-  The `<localIdentifier>` fragment of a Correlation ID now permits any characters except line breaks, including `:`.
-  The limit on each complete Correlation ID increased from 255 to 4096 characters.
-  The `<namespace>` and `<conceptName>` fragments keep their existing restrictions.
-  This also applies to Correlation IDs in Overlays and to `responsible`, which uses the same format.
-  Consumers MUST support values up to this limit and MUST NOT impose additional charset restrictions.
-  The limit on `localId` increased from 255 to 4096 characters on ORD resources, taxonomy, and Overlay system instances.
-  `localId` MUST NOT contain line breaks, which is now also enforced by the schema.
-  **Potentially breaking:** Consumers that rely on the previous length or character restrictions must adapt their storage, buffers, parsing, or URL encoding to support the relaxed values.
-  Existing `localId` values containing line breaks no longer validate.
-  Relaxing these restrictions is necessary for the properties to fulfill their purpose of representing externally assigned IDs.
+- Relaxed overly restrictive validation on [Correlation IDs](https://open-resource-discovery.org/spec-v1/concepts/identifiers#correlation-id) and `localId` so externally assigned identifiers can be preserved without loss.
+  The `<localIdentifier>` fragment of a Correlation ID now allows any characters except line breaks (including `:`), and maximum length increased from 255 to 4096 characters for complete Correlation IDs (including `responsible` and Overlay targets) and `localId` (on ORD resources, taxonomy, and Overlay system instances).
+  The schema now also enforces that `localId` MUST NOT contain line breaks.
+  **Potentially breaking:** Consumers MUST support values up to 4096 characters without imposing extra charset restrictions, and may need to update storage, buffers, parsing, or URL encoding; existing `localId` values containing line breaks no longer validate.
+- Added JSON Schema `oneOf` validation for the existing requirement that each `Tombstone` contains exactly one of `ordId`, `groupId`, or `groupTypeId`.
+  Tombstones with missing or multiple identity properties now fail schema validation; compliant tombstones remain valid.
 
 ## [[1.17.3](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.3)] - 2026-12-04
 
