@@ -16,6 +16,20 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
   Tombstones with missing or multiple identity properties that previously passed schema validation now fail validation.
   Tombstones that comply with the existing requirement remain valid.
 
+- Fixed overly restrictive validation of [Correlation IDs](https://open-resource-discovery.org/spec-v1/concepts/identifiers#correlation-id) and `localId`.
+  These properties exist to preserve identifiers assigned by external systems or the described system.
+  The previous length and character restrictions made it impossible to use these properties for some of those identifiers.
+  The `<localIdentifier>` fragment of a Correlation ID now permits any characters except line breaks, including `:`.
+  The limit on each complete Correlation ID increased from 255 to 4096 characters.
+  The `<namespace>` and `<conceptName>` fragments keep their existing restrictions.
+  This also applies to Correlation IDs in Overlays and to `responsible`, which uses the same format.
+  Consumers MUST support values up to this limit and MUST NOT impose additional charset restrictions.
+  The limit on `localId` increased from 255 to 4096 characters on ORD resources, taxonomy, and Overlay system instances.
+  `localId` MUST NOT contain line breaks, which is now also enforced by the schema.
+  **Potentially breaking:** Consumers that rely on the previous length or character restrictions must adapt their storage, buffers, parsing, or URL encoding to support the relaxed values.
+  Existing `localId` values containing line breaks no longer validate.
+  Relaxing these restrictions is necessary for the properties to fulfill their purpose of representing externally assigned IDs.
+
 ## [[1.17.3](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.3)] - 2026-12-04
 
 ### Added

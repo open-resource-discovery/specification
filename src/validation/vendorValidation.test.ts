@@ -36,21 +36,51 @@ describe("Vendor correlation IDs", () => {
     );
   });
 
-  it("applies the existing correlation ID syntax and length limits", () => {
+  it("accepts local identifiers beyond the old length and charset restrictions", () => {
+    for (const correlationId of [
+      `sap:crmCustomer:${"a".repeat(240)}`,
+      "sap.cld:tenant:Tenant ID: äöü #1",
+      "sap:crmCustomer:urn:example:0098765432",
+    ]) {
+      assert.ok(
+        validate({ ...vendor, correlationIds: [correlationId] }),
+        JSON.stringify(validate.errors),
+      );
+    }
+  });
+
+  it("limits the complete correlation ID to 4096 Unicode code points", () => {
+    const prefix = "sap:crmCustomer:";
+    for (const character of ["a", "😀"]) {
+      const correlationId = prefix + character.repeat(4096 - prefix.length);
+      assert.ok(
+        validate({ ...vendor, correlationIds: [correlationId] }),
+        JSON.stringify(validate.errors),
+      );
+      assert.equal(
+        validate({ ...vendor, correlationIds: [correlationId + character] }),
+        false,
+      );
+      assert.ok(
+        validate.errors?.some((error) => error.keyword === "maxLength"),
+      );
+    }
+  });
+
+  it("applies the correlation ID syntax and rejects line breaks", () => {
     for (const correlationId of [
       "0098765432",
       "sap:crmCustomer:",
-      `sap:crmCustomer:${"a".repeat(240)}`,
+      "Sap:crmCustomer:0098765432",
+      "sap:crm Customer:0098765432",
+      "sap:crmCustomer:0098\n765432",
+      "sap:crmCustomer:0098\r765432",
     ]) {
       assert.equal(
         validate({ ...vendor, correlationIds: [correlationId] }),
         false,
       );
-      assert.ok(
-        validate.errors?.some((error) =>
-          ["pattern", "maxLength"].includes(error.keyword),
-        ),
-      );
+      assert.ok(validate.errors?.some((error) => error.keyword === "pattern"));
     }
   });
 });

@@ -319,18 +319,24 @@ It MUST be constructed as defined here:
   - SHOULD be registered as a known concept on the level of its `<namespace>`.
 
 - **`<localIdentifier>`** := the local resource ID.
-  - MUST only contain alphanumeric characters and the special characters `-`, `_`, `/` and `.`.
+  - MUST NOT contain line breaks.
+  - MAY contain any other characters, including `:`.
   - MUST be unique within the chosen `<namespace>`.
-  - SHOULD be (sufficiently) human readable and SEO/URL friendly (avoid UUIDs).
+  - SHOULD be the ID exactly as it is used by the system of record.
 
 The system of record application / service or responsible org unit is indicated through the [`<namespace>`](#namespaces) and MUST be able to resolve / correlate when given the `<conceptName>` and the `<localIdentifier>`.
 
-A Correlation ID MUST not exceed 255 characters in total.
+The `<localIdentifier>` is defined by the system of record.
+A Correlation ID MUST NOT exceed 4096 characters in total, including the `<namespace>`, `<conceptName>`, and both `:` separators.
+Length is measured in Unicode code points, as defined by JSON Schema `maxLength`, rather than bytes.
+Consumers MUST support values up to this limit and MUST NOT impose additional charset restrictions beyond those above.
+Since `<namespace>` and `<conceptName>` cannot contain `:`, everything after the second `:` is the `<localIdentifier>`.
+Consumers that embed a Correlation ID in a URL MUST encode it accordingly.
 
 A Correlation ID MUST match the following [regular expression](https://en.wikipedia.org/wiki/Regular_expression):
 
 ```regex
-^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([a-zA-Z0-9._\-\/]+)$
+^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([^\n\r]+)$
 ```
 
 Examples (contrived):
