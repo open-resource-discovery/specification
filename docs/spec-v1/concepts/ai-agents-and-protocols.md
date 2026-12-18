@@ -98,6 +98,7 @@ Key aspects of this example:
 ## Agent Definitions
 
 An Agent MAY use `definitions` to link machine-readable information describing the Agent itself, independently of its exposed API protocols.
+Agent definitions follow the shared [Resource Definitions](../index.md#one-resource-one-definition-set) rules: different `type` values and `purpose` values MAY describe complementary aspects or concerns of the same Agent, while entries differing only in `mediaType` MUST convey semantically equivalent content.
 Each `type` is a [Specification ID](./identifiers.md#specification-id).
 The example uses `example:agent-objectives:v1`, a fictitious format for structured objectives, priorities, and success criteria.
 The [objectives file](https://github.com/open-resource-discovery/specification/blob/main/examples/definitions/fulfillment-agent-objectives.json) describes what the Fulfillment Agent is intended to achieve, independently of its interaction protocol.

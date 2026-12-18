@@ -113,7 +113,7 @@ spec:
       type: 'custom'
       customTypeName: 'EntityTypeDefinition'
       array: true
-      description: 'List of available machine-readable definitions that describe the entity type''s internal model in detail.'
+      description: "List of available machine-readable definitions that describe the entity type's internal model in detail.\nSee also [Resource Definitions](../index.md#resource-definitions) for more context.\n\nEvery entry MUST describe the *same* underlying Entity Type.\nDifferent definition `type` values MAY describe different aspects or concerns of the Entity Type,\nand `purpose` MAY distinguish complementary variants\n(such as AI-enriched variants or agent-security-permissions views).\nEntries that differ only in `mediaType` MUST convey semantically equivalent content;\nonly the serialization format differs.\nThis list MUST NOT be used to bundle multiple distinct Entity Types under a single ORD resource.\n\nThe entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;\nit MAY be provided in multiple equivalent `mediaType` serializations.\nThere SHOULD be a default definition without `purpose` for each `(type, visibility)` combination\n(at most one per `mediaType`).\nConsumers that don't filter by `purpose` MUST fall back to a default entry with the highest `visibility`\nthey are entitled to see, if one is present.\n\nTo uniquely identify and select a concrete definition entry, the combination of `type`, `mediaType`,\n`visibility`, and `purpose` (where omitted `purpose` is treated as the absence of a purpose)\nMUST be unique within the list."
     - name: 'links'
       type: 'custom'
       customTypeName: 'Link'
@@ -180,13 +180,13 @@ spec:
           mandatory: true
         - name: 'mediaType'
           type: 'string'
-          description: "[Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) that describes the format of the definition.\n\nMedia Types under `application/*` and `text/*` are allowed.\nIf no Media Type is registered for the referenced file,\n`text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data."
+          description: "The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.\nA consuming application can use this information to know which file format parser it needs to use.\n\nEntries in a definitions list that differ only in `mediaType` MUST convey semantically equivalent content;\nonly the serialization format differs.\nFor example, an OpenAPI 3 definition MAY be provided in both `application/json` and `text/yaml` with equivalent content.\n\nIf no Media Type is registered for the referenced file,\n`text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data."
           mandatory: true
           constraints:
             pattern: '^(application|text)\/[a-zA-Z0-9][a-zA-Z0-9.+\-]*$'
         - name: 'url'
           type: 'string'
-          description: "[URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.\n\nIt is RECOMMENDED to provide a relative URL (to base URL)."
+          description: "[URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.\n\nIt is RECOMMENDED to provide a relative URL.\nIf relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL)."
           mandatory: true
         - name: 'accessStrategies'
           type: 'custom'
@@ -197,6 +197,9 @@ spec:
           type: 'string'
           description: "Who is allowed to access the entity type definition. Defaults to `private`.\n\nEntity Type definitions are internal implementation details and SHOULD remain `private` by default.\nConsumers interact with the data through related API Resources, not the internal model directly.\n\nThe visibility MUST be equal to or more restrictive than the Entity Type resource's visibility.\n\nOnly use `public` visibility when the internal model definition itself needs open access for standardization or documentation purposes."
           mandatory: true
+        - name: 'purpose'
+          type: 'string'
+          description: "Marks a definition entry as a *complementary* variant intended for a specific purpose, aspect, or concern\n(for example, an AI-enriched variant or an agent-security-permissions view).\nAll entries in the definitions list, with or without `purpose`, MUST describe the same\nunderlying resource; see the list property for the full modelling rules.\n\nTogether with effective `type` (`customType` when `type` is `\"custom\"`), `mediaType`, and effective `visibility`,\n`purpose` forms the uniqueness and selection key for entries in the definitions list.\n\nMUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for\nvalues standardized by the ORD specification itself; custom values MUST use a vendor- or\nproduct-specific namespace prefix (e.g. `foo.bar:my-purpose`)."
     - name: 'AccessStrategy'
       metadataProperties:
         - name: 'type'

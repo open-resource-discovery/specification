@@ -10,6 +10,14 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Added
+
+- Added optional purpose to EntityTypeDefinition, aligning Entity Type definitions with API, Event, Capability, and Agent definitions.
+
+### Changed
+
+- Aligned resource definition semantics, serialization-equivalence rules for mediaType, and the definition uniqueness and selection key (effective type, mediaType, effective visibility, purpose) consistently across API Resources, Event Resources, Capabilities, Entity Types, Agents, and Overlay Resources.
+
 ## [[1.18.0](https://github.com/open-resource-discovery/specification/releases/tag/v1.18.0)] - 2026-12-18
 
 ### Added
