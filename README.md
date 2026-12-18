@@ -21,7 +21,8 @@ If you have feedback, questions or problems, please create a [GitHub issue](http
 
 ## Ownership and Governance
 
-The ORD standard is governed by the [Linux Foundation](https://www.linuxfoundation.org/) / [NeoNephos](https://neonephos.org/), a neutral nonprofit organization that supports the development of open-source projects and standards. See [ORD steering committee](https://github.com/open-resource-discovery/steering#readme).
+The ORD standard is governed by the [Linux Foundation](https://www.linuxfoundation.org/) / [NeoNephos](https://neonephos.org/), a neutral nonprofit organization that supports the development of open-source projects and standards.
+See the [ORD steering committee](https://github.com/open-resource-discovery/steering#readme) and the [Project Charter](https://github.com/open-resource-discovery/steering/blob/main/CHARTER.md) ([official PDF](https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/open-resource-discovery/open-resource-discovery_Charter.pdf?v=1782924071086)).
 
 ## Resources
 

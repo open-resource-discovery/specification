@@ -55,6 +55,7 @@ import { ProviderDiagram } from "@site/src/components/OrdDiagrams";
         </p>
         <p>ORD complements established standards such as OpenAPI and AsyncAPI rather than replacing them, so teams can keep their existing definitions as the source of truth while adding consistent discovery, business context, and cross-resource relationships.</p>
         <p>It is an open standard governed by the <a href="https://www.linuxfoundation.org/">Linux Foundation</a> / <a href="https://neonephos.org/">NeoNephos</a>.</p>
+        <p>See the <a href="https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/open-resource-discovery/open-resource-discovery_Charter.pdf?v=1782924071086">Project Charter (PDF)</a> for the project's governance.</p>
       </div>
       <ProviderDiagram />
     </div>
