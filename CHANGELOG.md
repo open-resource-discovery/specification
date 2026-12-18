@@ -36,6 +36,11 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 - Added JSON Schema `oneOf` validation for the existing requirement that each `Tombstone` contains exactly one of `ordId`, `groupId`, or `groupTypeId`.
   Tombstones with missing or multiple identity properties now fail schema validation; compliant tombstones remain valid.
 
+### Removed
+
+- Removed the 120-character limit for `title` values from the [SAP Documentation v1](https://open-resource-discovery.org/spec-extensions/policy-levels/sap-documentation-v1) policy level.
+  This limit no longer applies, so it is no longer enforced on top of the constraints defined in the ORD Document.
+
 ## [[1.17.3](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.3)] - 2026-12-04
 
 ### Added
