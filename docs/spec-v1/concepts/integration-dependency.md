@@ -61,7 +61,7 @@ Integration Dependencies are optional to provide and are mandated only by specif
 
 <div className="img-box" style={{aspectRatio: "611/481"}}>
 
-![Integration Dependency](/img/integration-dependency.drawio.svg "Integration Dependency")
+![Integration Dependency](/img/integration-dependency.drawio.svg)
 
 </div>
 
@@ -100,7 +100,7 @@ Only the system itself knows what external requirements it has and what integrat
 
 <div className="img-box" style={{aspectRatio: "862/537"}}>
 
-![ORD High Level Data Model](/img/ord-high-level-data-model.drawio.svg "ORD High Level Data Model")
+![ORD High Level Data Model](/img/ord-high-level-data-model.drawio.svg)
 
 </div>
 

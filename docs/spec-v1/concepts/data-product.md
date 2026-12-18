@@ -69,7 +69,7 @@ The following aspects of the definition are essential: (1) [data](#data-aspect),
 
 <div className="img-box" style={{aspectRatio: "682/361"}}>
 
-![Data Product Model Overview](/img/data-product-model.drawio.svg "Data Product Model Overview")
+![Data Product Model Overview](/img/data-product-model.drawio.svg)
 
 </div>
 
