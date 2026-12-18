@@ -26,9 +26,10 @@ spec:
         pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):(apiResource):([a-zA-Z0-9._\-]+):(v0|v[1-9][0-9]*)$'
     - name: 'localId'
       type: 'string'
-      description: "The locally unique ID under which this resource can be looked up / resolved in the described system itself.\nUnlike the ORD ID it's not globally unique, but it may be useful to document the original ID / technical name.\n\nIt MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.\nBut since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID."
+      description: "The locally unique ID under which this resource can be looked up / resolved in the described system itself.\nUnlike the ORD ID it's not globally unique, but it may be useful to document the original ID / technical name.\n\nIt MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.\nBut since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.\n\nThe local ID is defined by the described system.\nIt MUST NOT contain line breaks or exceed 4096 characters."
       constraints:
-        maxLength: 255
+        maxLength: 4096
+        pattern: '^[^\n\r]*$'
     - name: 'correlationIds'
       type: 'string'
       array: true
@@ -154,8 +155,8 @@ spec:
       type: 'string'
       description: 'Contains typically the organization that is responsible in the sense of RACI matrix for this ORD resource. This includes support and feature requests. It is maintained as correlation id to for example support components.'
       constraints:
-        maxLength: 255
-        pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([a-zA-Z0-9._\-\/]+)$'
+        maxLength: 4096
+        pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([^\n\r]+)$'
     - name: 'supportedUseCases'
       type: 'string'
       array: true
@@ -333,8 +334,8 @@ spec:
         - name: 'correlationId'
           type: 'string'
           constraints:
-            maxLength: 255
-            pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([a-zA-Z0-9._\-\/]+)$'
+            maxLength: 4096
+            pattern: '^([a-z0-9]+(?:[.][a-z0-9]+)*):([a-zA-Z0-9._\-\/]+):([^\n\r]+)$'
     - name: 'APIEventResourceLink'
       metadataProperties:
         - name: 'type'

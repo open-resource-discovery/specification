@@ -16,6 +16,33 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
   Capability definitions can use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, or `sap-csn-interop-effective-v1`.
   An OWL ontology and its SHACL shapes can be published as separate definitions of the same Capability.
 - Added `mediaType` to the uniqueness key and default selection of resource definitions, so the same definition can be published in several serialization formats, such as JSON-LD and Turtle.
+- Added optional `Agent.definitions` and the beta `AgentDefinition` object for machine-readable information describing the Agent itself, independently of its exposed API protocols.
+  Definition types use Specification IDs; A2A Agent Cards remain definitions of the Agent's exposed API Resource.
+- Added support for authority-registered Vendor ORD IDs and optional `Vendor.vendorNamespaces` for declaring responsibility for multiple top-level vendor namespaces.
+  Existing namespace-aligned Vendor IDs remain supported.
+  Each declared or implied vendor namespace MUST resolve to exactly one Vendor in an ORD aggregation.
+  Package and Product ownership is expressed through Vendor references, independently of the Vendor ORD ID's namespace.
+  Globally published partner content MAY use another namespace if the publishing platform guarantees its global uniqueness.
+
+### Fixed
+
+- Added JSON Schema validation for the existing requirement that each tombstone contains exactly one of `ordId`, `groupId`, or `groupTypeId`.
+  Tombstones with missing or multiple identity properties that previously passed schema validation now fail validation.
+  Tombstones that comply with the existing requirement remain valid.
+
+- Fixed overly restrictive validation of [Correlation IDs](https://open-resource-discovery.org/spec-v1/concepts/identifiers#correlation-id) and `localId`.
+  These properties exist to preserve identifiers assigned by external systems or the described system.
+  The previous length and character restrictions made it impossible to use these properties for some of those identifiers.
+  The `<localIdentifier>` fragment of a Correlation ID now permits any characters except line breaks, including `:`.
+  The limit on each complete Correlation ID increased from 255 to 4096 characters.
+  The `<namespace>` and `<conceptName>` fragments keep their existing restrictions.
+  This also applies to Correlation IDs in Overlays and to `responsible`, which uses the same format.
+  Consumers MUST support values up to this limit and MUST NOT impose additional charset restrictions.
+  The limit on `localId` increased from 255 to 4096 characters on ORD resources, taxonomy, and Overlay system instances.
+  `localId` MUST NOT contain line breaks, which is now also enforced by the schema.
+  **Potentially breaking:** Consumers that rely on the previous length or character restrictions must adapt their storage, buffers, parsing, or URL encoding to support the relaxed values.
+  Existing `localId` values containing line breaks no longer validate.
+  Relaxing these restrictions is necessary for the properties to fulfill their purpose of representing externally assigned IDs.
 
 ## [[1.17.3](https://github.com/open-resource-discovery/specification/releases/tag/v1.17.3)] - 2026-12-04
 

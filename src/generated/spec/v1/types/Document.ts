@@ -8,6 +8,19 @@ export type Usage = "external" | "local";
  * Defines whether and how the resource can be extended.
  */
 export type ExtensibilitySupportLevel = "no" | "manual" | "automatic";
+/**
+ * A tombstone indicates that a previously published ORD resource or taxonomy has been removed / decommissioned / archived.
+ * This MUST be indicated explicitly, so ORD aggregators and consumers can learn about the removal.
+ *
+ * Exactly one of `ordId`, `groupId`, or `groupTypeId` MUST be present to state which ORD resource or taxonomy item the Tombstone addresses.
+ * The other two properties MUST be absent.
+ *
+ * The tombstone MUST be kept sufficiently long (at least 31 days) so that all ORD aggregators can learn about the tombstone.
+ */
+export type Tombstone = Tombstone1 & Tombstone2;
+export type Tombstone1 = {
+  [k: string]: unknown;
+};
 
 /**
  * The [ORD Document](../index.md#ord-document) object serves as a wrapper for the **ORD resources** and **ORD taxonomy** and adds further top-level information
@@ -397,6 +410,9 @@ export interface ApiResource {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -1367,6 +1383,9 @@ export interface EventResource {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -1923,6 +1942,9 @@ export interface EntityType {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId: string;
   /**
@@ -2263,6 +2285,9 @@ export interface Capability {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -2764,6 +2789,9 @@ export interface DataProduct {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -3234,6 +3262,9 @@ export interface Agent {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -3528,6 +3559,21 @@ export interface Agent {
    */
   integrationDependencies?: string[];
   /**
+   * Optional list of machine-readable definitions that describe the Agent itself, independently of its exposed API protocols.
+   * All entries MUST describe the same Agent; different types MAY provide complementary information.
+   *
+   * The entry without a `purpose` value is the primary/default definition for its `type`, `mediaType`, and effective `visibility`;
+   * consumers that don't filter by `purpose` MUST fall back to it.
+   * There SHOULD be exactly one such default per `type`, `mediaType`, and effective `visibility` combination.
+   * The combination of `type`, `mediaType`, `purpose`, and effective `visibility` MUST be unique within the list.
+   *
+   * A2A Agent Cards MUST be provided through the exposed API Resource's `resourceDefinitions`.
+   *
+   * Changes to pre-delivered definitions MUST increment the Agent's `version`.
+   * Runtime customizations follow [Versioning and Lifecycle](../concepts/versioning-and-lifecycle.md#the-version-field).
+   */
+  definitions?: AgentDefinition[];
+  /**
    * Generic Links with arbitrary meaning and content.
    */
   links?: Link[];
@@ -3553,6 +3599,70 @@ export interface ExposedAPIResource {
    * MUST be a valid reference to an [API Resource](#api-resource) ORD ID.
    */
   ordId: string;
+}
+/**
+ * Reference to machine-readable information describing the Agent itself, independently of its exposed API protocols.
+ */
+export interface AgentDefinition {
+  /**
+   * MUST be a valid [Specification ID](../concepts/identifiers.md#specification-id) identifying the Agent definition format.
+   */
+  type: string;
+  /**
+   * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
+   * A consuming application can use this information to know which file format parser it needs to use.
+   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   *
+   * If no Media Type is registered for the referenced file,
+   * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
+   *
+   */
+  mediaType: string;
+  /**
+   * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
+   *
+   * It is RECOMMENDED to provide a relative URL.
+   * If relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
+   */
+  url: string;
+  /**
+   * List of supported access strategies for retrieving metadata from the ORD provider.
+   * An ORD Consumer/ORD Aggregator MAY choose any of the strategies.
+   *
+   * The access strategies only apply to the metadata access and not the actual API access.
+   * The actual access to the APIs for clients is described via Consumption Bundles.
+   *
+   * If this property is not provided, the definition URL will be available through the same access strategy as this ORD document.
+   * It is RECOMMENDED anyway that the attached metadata definitions are available with the same access strategies, to simplify the aggregator crawling process.
+   *
+   * @minItems 1
+   */
+  accessStrategies?: [MetadataDefinitionAccessStrategy, ...MetadataDefinitionAccessStrategy[]];
+  /**
+   * The visibility states who is allowed to "see" and access the resource definition, in case it differs from the resource visibility.
+   *
+   * If not given, the resource definition has the same visibility as the resource it describes.
+   * The visibility of a resource definition MUST be lower (more restrictive) than the visibility of the resource it describes.
+   * E.g. a public resource can have metadata definitions that are internal only. An internal resource can't declare to have a public metadata definition.
+   *
+   * This makes it also possible to provide both a public and an internal metadata description of the resource,
+   * in case that some metadata must only be made accessible to internal consumers.
+   */
+  visibility?: "public" | "internal" | "private";
+  /**
+   * Marks a resource definition as a *complementary* variant of the resource's default definition,
+   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+   * All entries in the definitions list, with or without `purpose`, MUST describe the same
+   * underlying resource; see the list property for the full modelling rules.
+   *
+   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
+   * uniqueness key for entries in the definitions list.
+   *
+   * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
+   * values standardized by the ORD specification itself; custom values MUST use a vendor- or
+   * product-specific namespace prefix (e.g. `foo.bar:my-purpose`).
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
 }
 /**
  * An Overlay Resource is a standalone, versioned resource that references a metadata patch file.
@@ -3827,6 +3937,9 @@ export interface IntegrationDependency {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -4198,11 +4311,20 @@ export interface SystemTypeIntegrationAspect {
  *
  * If ownership of the Package contents is attributed to the customer / user of the described system, `customer:vendor:Customer:` MUST be used as vendor.
  *
- * Every Vendor ORD ID contains its [vendor namespace](../concepts/identifiers.md#vendor-namespace).
- * The `Vendor` entity provides more details about that vendor namespace.
- * Exactly one `Vendor` ORD entity MUST describe each vendor namespace.
+ * A Vendor can be registered either under its [vendor namespace](../concepts/identifiers.md#vendor-namespace)
+ * or under an [authority namespace](../concepts/identifiers.md#authority-namespace).
+ * The namespace of the Vendor ORD ID identifies the authority that registers the Vendor entity.
+ * A vendor namespace acts as its own authority when it is used as the namespace of a Vendor ORD ID.
  *
- * For example: The only correct value for a SAP vendor reference is `sap:vendor:SAP:`.
+ * A Vendor MAY declare multiple vendor namespaces for which it is responsible through `vendorNamespaces`.
+ * A Vendor registered under a vendor namespace implies that vendor namespace;
+ * if it declares `vendorNamespaces`, the array MUST include the namespace of its ORD ID.
+ *
+ * Each declared or implied vendor namespace MUST resolve to exactly one Vendor entity in an ORD aggregate.
+ * The authority that registers the Vendor entity is responsible for ensuring this uniqueness.
+ *
+ * For example, the SAP Vendor is `sap:vendor:SAP:`. An authority-registered partner Vendor can use
+ * `example.partners:vendor:partner-123:`.
  */
 export interface Vendor {
   /**
@@ -4211,6 +4333,22 @@ export interface Vendor {
    * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
+  /**
+   * Optional list of top-level vendor namespaces for which this Vendor is responsible.
+   *
+   * Each entry MUST be a valid [vendor namespace](../concepts/identifiers.md#vendor-namespace).
+   * When provided, the list MUST be non-empty and MUST NOT contain duplicate entries.
+   * When the Vendor ORD ID uses a vendor namespace, this list, if provided, MUST include that namespace.
+   * When the Vendor ORD ID uses an authority namespace, this list identifies the vendor namespaces independently
+   * of the authority namespace.
+   *
+   * If this property is absent, an authority-registered Vendor makes no vendor namespace claim.
+   * The Vendor remains globally identified by its ORD ID and its ownership attribution is expressed through
+   * references from `Package.vendor` or `Product.vendor`.
+   *
+   * @minItems 1
+   */
+  vendorNamespaces?: [string, ...string[]];
   /**
    * Human-readable title.
    *
@@ -4348,6 +4486,9 @@ export interface Package {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -4675,6 +4816,9 @@ export interface ConsumptionBundle {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -4926,15 +5070,7 @@ export interface GroupType {
   visibility?: "public" | "internal" | "private";
   [k: string]: unknown;
 }
-/**
- * A tombstone indicates that a previously published ORD resource or taxonomy has been removed / decommissioned / archived.
- * This MUST be indicated explicitly, so ORD aggregators and consumers can learn about the removal.
- *
- * Exactly one of the IDs MUST be provided to state which ORD resource or taxonomy item the Tombstone addresses.
- *
- * The tombstone MUST be kept sufficiently long (at least 31 days) so that all ORD aggregators can learn about the tombstone.
- */
-export interface Tombstone {
+export interface Tombstone2 {
   /**
    * [ORD ID](../concepts/identifiers.md#ord-id) of the ORD resource/taxonomy that has been removed.
    */

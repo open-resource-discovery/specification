@@ -1,0 +1,22 @@
+{
+  "objectives": [
+    {
+      "id": "fulfill-orders",
+      "priority": "primary",
+      "description": "Complete eligible orders and identify orders that need human intervention.",
+      "successCriteria": [
+        "Each requested order has a confirmed outcome.",
+        "Orders requiring human intervention include a reason and a next step."
+      ]
+    },
+    {
+      "id": "report-status",
+      "priority": "secondary",
+      "description": "Keep the requester informed about fulfillment progress and required handoffs.",
+      "successCriteria": [
+        "The response identifies the status of every requested order.",
+        "The requester can identify any action required to continue."
+      ]
+    }
+  ]
+}
