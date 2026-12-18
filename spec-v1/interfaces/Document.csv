@@ -390,6 +390,7 @@ System Type Integration Aspect,systemNamespace,true,string
 System Type Integration Aspect,minSystemVersion,false,string
 Capability Integration Aspect Subset,skillName,true,string
 Vendor,ordId,true,string
+Vendor,vendorNamespaces,false,array<string>
 Vendor,title,true,string
 Vendor,correlationIds,false,array<string>
 Vendor,partners,false,array<string>

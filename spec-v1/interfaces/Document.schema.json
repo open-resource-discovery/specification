@@ -446,7 +446,7 @@
         "vendor": {
           "type": "string",
           "description": "Vendor / organization to which ownership of the resources in the `Package` is currently attributed.\nThis value is authoritative for current ownership attribution and is independent of the namespaces of the resource ORD IDs.\nIt MUST NOT be derived from those namespaces.\n\nMUST be a valid reference to a [Vendor](#vendor) ORD ID.\n\nMUST be set to `customer:vendor:Customer:` if ownership of the Package contents is attributed to the customer / user.\n\nMUST be set to a registered partner vendor if ownership of the Package contents is attributed to a partner / third party.",
-          "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):(vendor):([a-zA-Z0-9._\\-]+):()$",
+          "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)?):(vendor):([a-zA-Z0-9._\\-]+):()$",
           "maxLength": 256,
           "x-association-target": [
             "#/definitions/Vendor/ordId"
@@ -5248,7 +5248,7 @@
         "vendor": {
           "type": "string",
           "description": "Vendor / organization that is responsible for the Product.\n\nMUST be a valid reference to a [Vendor](#vendor) ORD ID.",
-          "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):(vendor):([a-zA-Z0-9._\\-]+):()$",
+          "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)?):(vendor):([a-zA-Z0-9._\\-]+):()$",
           "maxLength": 256,
           "x-association-target": [
             "#/definitions/Vendor/ordId"
@@ -6667,17 +6667,34 @@
       "type": "object",
       "title": "Vendor",
       "x-ums-type": "root",
-      "description": "The vendor of a product or a package, usually a corporation or a customer / user.\n\nThe vendor of a `Package` is the authoritative statement of the current ownership attribution for the content of the Package.\nIt is independent of the namespaces of the resource ORD IDs and MUST NOT be derived from them.\nThe vendor of a `Product` is the owner of the product.\n\nIf ownership of the Package contents is attributed to the customer / user of the described system, `customer:vendor:Customer:` MUST be used as vendor.\n\nEvery Vendor ORD ID contains its [vendor namespace](../concepts/identifiers.md#vendor-namespace).\nThe `Vendor` entity provides more details about that vendor namespace.\nExactly one `Vendor` ORD entity MUST describe each vendor namespace.\n\nFor example: The only correct value for a SAP vendor reference is `sap:vendor:SAP:`.",
+      "description": "The vendor of a product or a package, usually a corporation or a customer / user.\n\nThe vendor of a `Package` is the authoritative statement of the current ownership attribution for the content of the Package.\nIt is independent of the namespaces of the resource ORD IDs and MUST NOT be derived from them.\nThe vendor of a `Product` is the owner of the product.\n\nIf ownership of the Package contents is attributed to the customer / user of the described system, `customer:vendor:Customer:` MUST be used as vendor.\n\nA Vendor can be registered either under its [vendor namespace](../concepts/identifiers.md#vendor-namespace)\nor under an [authority namespace](../concepts/identifiers.md#authority-namespace).\nThe namespace of the Vendor ORD ID identifies the authority that registers the Vendor entity.\nA vendor namespace acts as its own authority when it is used as the namespace of a Vendor ORD ID.\n\nA Vendor MAY declare multiple vendor namespaces for which it is responsible through `vendorNamespaces`.\nA Vendor registered under a vendor namespace implies that vendor namespace;\nif it declares `vendorNamespaces`, the array MUST include the namespace of its ORD ID.\n\nEach declared or implied vendor namespace MUST resolve to exactly one Vendor entity in an ORD aggregate.\nThe authority that registers the Vendor entity is responsible for ensuring this uniqueness.\n\nFor example, the SAP Vendor is `sap:vendor:SAP:`. An authority-registered partner Vendor can use\n`example.partners:vendor:partner-123:`.",
       "properties": {
         "ordId": {
           "type": "string",
           "description": "The ORD ID is a stable, globally unique ID for ORD resources or taxonomy.\n\nIt MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.",
-          "pattern": "^([a-z0-9]+):(vendor):([a-zA-Z0-9._\\-]+):()$",
+          "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)?):(vendor):([a-zA-Z0-9._\\-]+):()$",
           "maxLength": 255,
           "examples": [
             "sap:vendor:SAP:",
             "customer:vendor:Customer:",
-            "microsoft:vendor:Microsoft:"
+            "example.partners:vendor:partner-123:"
+          ]
+        },
+        "vendorNamespaces": {
+          "type": "array",
+          "x-introduced-in-version": "1.18.0",
+          "description": "Optional list of top-level vendor namespaces for which this Vendor is responsible.\n\nEach entry MUST be a valid [vendor namespace](../concepts/identifiers.md#vendor-namespace).\nWhen provided, the list MUST be non-empty and MUST NOT contain duplicate entries.\nWhen the Vendor ORD ID uses a vendor namespace, this list, if provided, MUST include that namespace.\nWhen the Vendor ORD ID uses an authority namespace, this list identifies the vendor namespaces independently\nof the authority namespace.\n\nIf this property is absent, an authority-registered Vendor makes no vendor namespace claim.\nThe Vendor remains globally identified by its ORD ID and its ownership attribution is expressed through\nreferences from `Package.vendor` or `Product.vendor`.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+$"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "examples": [
+            [
+              "partner123",
+              "partner456"
+            ]
           ]
         },
         "title": {
@@ -6711,7 +6728,7 @@
           "description": "Optional list of partner vendors, referenced through their ORD ID.\n\nMUST be a valid reference to a [Vendor](#vendor) ORD ID.\n\nThis property can be used to indicate partnership relations between vendors.",
           "items": {
             "type": "string",
-            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)*):(vendor):([a-zA-Z0-9._\\-]+):()$",
+            "pattern": "^([a-z0-9]+(?:[.][a-z0-9]+)?):(vendor):([a-zA-Z0-9._\\-]+):()$",
             "x-association-target": [
               "#/definitions/Vendor/ordId"
             ]
