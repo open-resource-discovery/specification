@@ -2029,7 +2029,7 @@ definitions:
       An [**Entity Type**](../concepts/grouping-and-bundling#entity-type) describes either a business concept / term or an underlying conceptual model (e.g. a business object / domain model).
       Entity Types can be related to API & Event resources, Data Products and other Entity Types, connecting exposed resources to business semantics.
 
-      To learn more about the concept, see [Entity Type](../concepts/grouping-and-bundling#entity-type).
+      To learn more about the concept, see [Entity Type](../concepts/grouping-and-bundling#entity-type) and [Ontologies and Entity Types](../concepts/ontologies.md).
     x-introduced-in-version: "1.8.0"
     properties:
       ## IDs
@@ -3711,7 +3711,7 @@ definitions:
             x-introduced-in-version: "1.18.0"
             description: |-
               Standardized capability representing a machine-readable ontology.
-              An ontology can describe a conceptual domain model, a data model, an API model, or several of these.
+              An ontology defines concepts, relationships, and constraints, ranging from conceptual domain models to data-aligned semantic models.
               A Capability with `type: "ontology"` SHOULD provide at least one definition.
               Its definitions SHOULD use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, `sap-csn-interop-effective-v1`, or an appropriate Specification ID.
               To publish the same definition in several serializations, use the same `type` with different `mediaType` values.

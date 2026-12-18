@@ -61,6 +61,7 @@ The following aspects of the definition are essential: (1) [data](#data-aspect),
 ### Business Semantic Aspect
 
 - In ORD, it's not just possible to describe the APIs - and through them the data model / schema / syntax of the data. There are also [Entity Types](../interfaces/Document#entity-type) which can be used to describe the **semantic model** (underlying conceptual model) and map it with the technical API / data model.
+- Broader machine-readable semantic models can be published as [ontology Capabilities](./ontologies.md) and connected to Data Products through shared Entity Type ORD IDs.
 
 ## Architecture Overview
 

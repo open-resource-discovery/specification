@@ -90,4 +90,23 @@ describe("Ontology publication validation", () => {
     ];
     assert.equal(validate(document), true);
   });
+
+  for (const definitionType of ["linkml", "ossie-ontology"]) {
+    it(`accepts ${definitionType} in YAML and JSON serializations`, () => {
+      const document = ontologyDocument(definitionType);
+      document.capabilities[0].definitions = [
+        {
+          type: definitionType,
+          mediaType: "application/yaml",
+          url: `/ontologies/workforce.${definitionType}.yaml`,
+        },
+        {
+          type: definitionType,
+          mediaType: "application/json",
+          url: `/ontologies/workforce.${definitionType}.json`,
+        },
+      ];
+      assert.equal(validate(document), true);
+    });
+  }
 });

@@ -79,7 +79,7 @@
       "ordId": "example:package:workforce:v1",
       "title": "Workforce",
       "shortDescription": "Workforce domain models",
-      "description": "Contains the workforce ontology and its individually addressable Entity Types.",
+      "description": "Contains the workforce ontology, its individually addressable Entity Types, and the Workforce MCP API.",
       "version": "1.0.0",
       "vendor": "example:vendor:Example:"
     }

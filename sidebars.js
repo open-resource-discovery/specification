@@ -84,6 +84,8 @@ const sidebars = {
         "spec-v1/examples/document-data-product",
         "spec-v1/examples/document-entity-types",
         "spec-v1/examples/document-integration-dependencies",
+        "spec-v1/examples/document-ontologies",
+        "spec-v1/examples/document-ontology-agent",
         "spec-v1/examples/document-overlays",
         "spec-v1/examples/document-poc",
         "spec-v1/examples/document-special-protocols",

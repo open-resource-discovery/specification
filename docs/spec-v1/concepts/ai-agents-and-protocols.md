@@ -147,6 +147,7 @@ All of this is modeled using **[Integration Dependencies](../interfaces/Document
     Declaring a subset does not grant access; runtime authentication and authorization remain separate concerns.
 -   **Skills (`capabilities`):** Agents can depend on [Agent Skills](../interfaces/Document#capability) represented as Capabilities with `type: "agent-skill"`.
     Declaring the skill dependency allows a runtime to load it on demand and makes the dependency discoverable in the catalog.
+-   **Ontologies (`capabilities`):** Agents can depend on [ontology Capabilities](./ontologies.md) (`type: "ontology"`) when they need a machine-readable semantic model at runtime.
 -   **Other Resources:** Agents are not limited to AI-native protocols.
     They can also depend on any other [ORD resource](../index.md#ord-resource), such as **[API Resources](../interfaces/Document#api-resource)** (REST, OData, GraphQL) or **[Event Resources](../interfaces/Document#event-resource)**, to interact with existing business systems.
 -   **Agent Chaining:** An Agent can depend on another Agent's interaction API by referencing its API Resource in an Integration Dependency.

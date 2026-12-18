@@ -1908,7 +1908,7 @@ export interface EventCompatibility {
  * An [**Entity Type**](../concepts/grouping-and-bundling#entity-type) describes either a business concept / term or an underlying conceptual model (e.g. a business object / domain model).
  * Entity Types can be related to API & Event resources, Data Products and other Entity Types, connecting exposed resources to business semantics.
  *
- * To learn more about the concept, see [Entity Type](../concepts/grouping-and-bundling#entity-type).
+ * To learn more about the concept, see [Entity Type](../concepts/grouping-and-bundling#entity-type) and [Ontologies and Entity Types](../concepts/ontologies.md).
  */
 export interface EntityType {
   /**

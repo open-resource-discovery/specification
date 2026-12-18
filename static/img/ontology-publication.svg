@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1128 504" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1128 516" role="img" aria-labelledby="title description">
   <title id="title">Ontologies, Entity Types, APIs, and Agents in ORD</title>
   <desc id="description">An ontology Capability, an MCP API, and an Agent reference shared Entity Types. The Agent declares an Integration Dependency with aspects for the ontology and the MCP API, and exposes a separate A2A interaction API. Skills and plugins can use the same dependency mechanism.</desc>
   <defs>
@@ -18,7 +18,7 @@
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
     </style>
   </defs>
-  <rect width="1128" height="504" rx="12" fill="#fff"/>
+  <rect width="1128" height="516" rx="12" fill="#fff"/>
 
   <path class="edge semantic" d="M204 150C204 113 460 113 460 90"/>
   <path class="edge semantic" d="M564 150V90"/>
