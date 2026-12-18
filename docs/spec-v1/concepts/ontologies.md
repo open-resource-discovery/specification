@@ -45,7 +45,7 @@ Shared Entity Type references describe a connection between resources; they do n
 An Agent or Capability that needs an ontology uses an [Integration Dependency](./integration-dependency.md), with the ontology's ORD ID in an aspect's `capabilities` list.
 An ontology import alone SHOULD NOT be modeled as a runtime Integration Dependency.
 
-![ORD ontology publication and consumption model](/img/ontology-publication.svg "ORD ontology publication and consumption model")
+![ORD ontology publication and consumption model](/img/ontology-publication.svg)
 
 [Providers](../index.md#ord-provider) publish the resources and relationships they own.
 An [ORD aggregator](../index.md#ord-aggregator) can resolve cross-provider references and derive reverse navigation, such as finding APIs and ontologies for an Entity Type.

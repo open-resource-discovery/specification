@@ -112,7 +112,7 @@ The detailed decision flow below covers the individual outcomes and error cases.
 
 <div className="img-box" style={{aspectRatio: "1233/1122"}}>
 
-![Perspective resolution](/img/perspective-resolution.drawio.svg "Perspective resolution")
+![Perspective resolution](/img/perspective-resolution.drawio.svg)
 
 </div>
 
@@ -201,7 +201,7 @@ The provider can choose perspectives as follows:
 
 <div className="img-box" style={{aspectRatio: "1163/423"}}>
 
-![Provider perspective selection](/img/provider-perspective-selection.drawio.svg "Provider perspective selection")
+![Provider perspective selection](/img/provider-perspective-selection.drawio.svg)
 
 </div>
 

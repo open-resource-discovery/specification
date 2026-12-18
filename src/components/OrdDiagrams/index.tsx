@@ -124,9 +124,9 @@ export function ProviderDiagram() {
       <svg
         viewBox="0 0 700 570"
         role="img"
-        aria-labelledby="ord-provider-title ord-provider-desc"
+        aria-label="ORD provider overview"
+        aria-describedby="ord-provider-desc"
       >
-        <title id="ord-provider-title">ORD provider overview</title>
         <desc id="ord-provider-desc">
           An application or service exposes resources and capabilities through
           ORD, including Agent Skills, Agent Plugins, and Workflows, and
@@ -722,8 +722,11 @@ export function LandscapeDiagram() {
       className="ord-diagram ord-landscape"
       aria-label="Order fulfillment resource graph across Orders, Fulfillment, and Shipping providers"
     >
-      <svg viewBox="0 0 1184 430" role="img">
-        <title>A connected ORD resource graph</title>
+      <svg
+        viewBox="0 0 1184 430"
+        role="img"
+        aria-label="A connected ORD resource graph"
+      >
         <desc>
           A Fulfillment Agent declares dependencies on an Order Created Event,
           the Orders API, and the Shipment API. Order and Shipment Entity Types
@@ -791,7 +794,7 @@ export function LandscapeDiagram() {
         />
         <path
           className="relation"
-          d="M328 246L440 340"
+          d="M176 276V359H440"
           markerEnd={`url(#${relationMarker})`}
         />
         <path
@@ -1447,11 +1450,9 @@ export function ApiLifecycleDiagram() {
         <svg
           viewBox="0 0 1136 390"
           role="img"
-          aria-labelledby="ord-api-lifecycle-title ord-api-lifecycle-desc"
+          aria-label="API lifecycle from compatible evolution to successor and retirement"
+          aria-describedby="ord-api-lifecycle-desc"
         >
-          <title id="ord-api-lifecycle-title">
-            API lifecycle from compatible evolution to successor and retirement
-          </title>
           <desc id="ord-api-lifecycle-desc">
             An API evolves compatibly under the same ORD ID. A breaking contract
             creates a new major ORD ID. The old API stays available alongside
@@ -1916,9 +1917,9 @@ export function PullSequenceDiagram() {
       <svg
         viewBox="0 0 1120 470"
         role="img"
-        aria-labelledby="ord-pull-title ord-pull-desc"
+        aria-label="ORD pull transport sequence"
+        aria-describedby="ord-pull-desc"
       >
-        <title id="ord-pull-title">ORD pull transport sequence</title>
         <desc id="ord-pull-desc">
           A provider registers with service discovery. An aggregator discovers
           system instances, then requests the configuration, ORD documents, and
@@ -1965,7 +1966,7 @@ export function PullSequenceDiagram() {
           <path d="M560 106H955" markerEnd="url(#ord-pull-arrow)" />
         </g>
         <g className="message">
-          <text x="560" y="139">
+          <text x="362" y="139">
             1 · Discover system instances
           </text>
           <path d="M165 149H955" markerEnd="url(#ord-pull-arrow)" />
@@ -2134,7 +2135,7 @@ export function SapArchitectureDiagram() {
             </defs>
             <path
               className="provider-edge"
-              d="M230 237H264V164H307"
+              d="M230 267.5H264V164H307"
               markerEnd={`url(#${marker("provider")})`}
             />
             <path

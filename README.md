@@ -3,7 +3,7 @@
 
 # Open Resource Discovery Specification
 
-![Open Resource Discovery Logo](./static/img/open-resource-discovery-logo-wide.png "Open Resource Discovery Logo")
+![Open Resource Discovery Logo](./static/img/open-resource-discovery-logo-wide.png)
 
 ## Summary
 

@@ -14,11 +14,9 @@ export function AgentExampleDiagram() {
         <svg
           viewBox={graph.viewBox}
           role="img"
-          aria-labelledby={`${id}-title ${id}-desc`}
+          aria-label="Fulfillment Agent: interaction and external dependencies"
+          aria-describedby={`${id}-desc`}
         >
-          <title id={`${id}-title`}>
-            Fulfillment Agent: interaction and external dependencies
-          </title>
           <desc id={`${id}-desc`}>{graph.description}</desc>
           <defs>
             {["dependency", "interaction"].map((type) => (
