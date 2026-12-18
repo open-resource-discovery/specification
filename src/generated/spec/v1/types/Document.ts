@@ -8,6 +8,19 @@ export type Usage = "external" | "local";
  * Defines whether and how the resource can be extended.
  */
 export type ExtensibilitySupportLevel = "no" | "manual" | "automatic";
+/**
+ * A tombstone indicates that a previously published ORD resource or taxonomy has been removed / decommissioned / archived.
+ * This MUST be indicated explicitly, so ORD aggregators and consumers can learn about the removal.
+ *
+ * Exactly one of `ordId`, `groupId`, or `groupTypeId` MUST be present to state which ORD resource or taxonomy item the Tombstone addresses.
+ * The other two properties MUST be absent.
+ *
+ * The tombstone MUST be kept sufficiently long (at least 31 days) so that all ORD aggregators can learn about the tombstone.
+ */
+export type Tombstone = Tombstone1 & Tombstone2;
+export type Tombstone1 = {
+  [k: string]: unknown;
+};
 
 /**
  * The [ORD Document](../index.md#ord-document) object serves as a wrapper for the **ORD resources** and **ORD taxonomy** and adds further top-level information
@@ -397,6 +410,9 @@ export interface ApiResource {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -1367,6 +1383,9 @@ export interface EventResource {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -1923,6 +1942,9 @@ export interface EntityType {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId: string;
   /**
@@ -2263,6 +2285,9 @@ export interface Capability {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -2744,6 +2769,9 @@ export interface DataProduct {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -3214,6 +3242,9 @@ export interface Agent {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -3886,6 +3917,9 @@ export interface IntegrationDependency {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -4257,11 +4291,20 @@ export interface SystemTypeIntegrationAspect {
  *
  * If ownership of the Package contents is attributed to the customer / user of the described system, `customer:vendor:Customer:` MUST be used as vendor.
  *
- * Every Vendor ORD ID contains its [vendor namespace](../concepts/identifiers.md#vendor-namespace).
- * The `Vendor` entity provides more details about that vendor namespace.
- * Exactly one `Vendor` ORD entity MUST describe each vendor namespace.
+ * A Vendor can be registered either under its [vendor namespace](../concepts/identifiers.md#vendor-namespace)
+ * or under an [authority namespace](../concepts/identifiers.md#authority-namespace).
+ * The namespace of the Vendor ORD ID identifies the authority that registers the Vendor entity.
+ * A vendor namespace acts as its own authority when it is used as the namespace of a Vendor ORD ID.
  *
- * For example: The only correct value for a SAP vendor reference is `sap:vendor:SAP:`.
+ * A Vendor MAY declare multiple vendor namespaces for which it is responsible through `vendorNamespaces`.
+ * A Vendor registered under a vendor namespace implies that vendor namespace;
+ * if it declares `vendorNamespaces`, the array MUST include the namespace of its ORD ID.
+ *
+ * Each declared or implied vendor namespace MUST resolve to exactly one Vendor entity in an ORD aggregate.
+ * The authority that registers the Vendor entity is responsible for ensuring this uniqueness.
+ *
+ * For example, the SAP Vendor is `sap:vendor:SAP:`. An authority-registered partner Vendor can use
+ * `example.partners:vendor:partner-123:`.
  */
 export interface Vendor {
   /**
@@ -4270,6 +4313,22 @@ export interface Vendor {
    * It MUST be a valid [ORD ID](../concepts/identifiers.md#ord-id) of the appropriate ORD type.
    */
   ordId: string;
+  /**
+   * Optional list of top-level vendor namespaces for which this Vendor is responsible.
+   *
+   * Each entry MUST be a valid [vendor namespace](../concepts/identifiers.md#vendor-namespace).
+   * When provided, the list MUST be non-empty and MUST NOT contain duplicate entries.
+   * When the Vendor ORD ID uses a vendor namespace, this list, if provided, MUST include that namespace.
+   * When the Vendor ORD ID uses an authority namespace, this list identifies the vendor namespaces independently
+   * of the authority namespace.
+   *
+   * If this property is absent, an authority-registered Vendor makes no vendor namespace claim.
+   * The Vendor remains globally identified by its ORD ID and its ownership attribution is expressed through
+   * references from `Package.vendor` or `Product.vendor`.
+   *
+   * @minItems 1
+   */
+  vendorNamespaces?: [string, ...string[]];
   /**
    * Human-readable title.
    *
@@ -4407,6 +4466,9 @@ export interface Package {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -4734,6 +4796,9 @@ export interface ConsumptionBundle {
    *
    * It MAY also be used as the `<resourceName>` fragment in the ORD ID, IF it can fulfill the charset and length limitations within the ORD ID.
    * But since this is not always possible, no assumptions MUST be made about the local ID being the same as the `<resourceName>` fragment in the ORD ID.
+   *
+   * The local ID is defined by the described system.
+   * It MUST NOT contain line breaks or exceed 4096 characters.
    */
   localId?: string;
   /**
@@ -4985,15 +5050,7 @@ export interface GroupType {
   visibility?: "public" | "internal" | "private";
   [k: string]: unknown;
 }
-/**
- * A tombstone indicates that a previously published ORD resource or taxonomy has been removed / decommissioned / archived.
- * This MUST be indicated explicitly, so ORD aggregators and consumers can learn about the removal.
- *
- * Exactly one of the IDs MUST be provided to state which ORD resource or taxonomy item the Tombstone addresses.
- *
- * The tombstone MUST be kept sufficiently long (at least 31 days) so that all ORD aggregators can learn about the tombstone.
- */
-export interface Tombstone {
+export interface Tombstone2 {
   /**
    * [ORD ID](../concepts/identifiers.md#ord-id) of the ORD resource/taxonomy that has been removed.
    */

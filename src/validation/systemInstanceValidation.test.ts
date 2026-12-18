@@ -77,6 +77,58 @@ describe("Shared system instance identity", () => {
         );
       });
 
+      it("limits the local ID to 4096 Unicode code points", () => {
+        for (const character of ["a", "😀"]) {
+          assert.ok(
+            validate(
+              context.document({
+                baseUrl: "https://example.com",
+                localId: character.repeat(4096),
+              }),
+            ),
+            JSON.stringify(validate.errors),
+          );
+          assert.equal(
+            validate(
+              context.document({
+                baseUrl: "https://example.com",
+                localId: character.repeat(4097),
+              }),
+            ),
+            false,
+          );
+          assert.ok(
+            validate.errors?.some((error) => error.keyword === "maxLength"),
+          );
+        }
+      });
+
+      it("limits complete correlation IDs to 4096 characters", () => {
+        const prefix = "sap.cld:tenant:";
+        const correlationId = prefix + "a".repeat(4096 - prefix.length);
+        assert.ok(
+          validate(
+            context.document({
+              baseUrl: "https://example.com",
+              correlationIds: [correlationId],
+            }),
+          ),
+          JSON.stringify(validate.errors),
+        );
+        assert.equal(
+          validate(
+            context.document({
+              baseUrl: "https://example.com",
+              correlationIds: [`${correlationId}a`],
+            }),
+          ),
+          false,
+        );
+        assert.ok(
+          validate.errors?.some((error) => error.keyword === "maxLength"),
+        );
+      });
+
       it("rejects a global ID longer than 255 characters", () => {
         assert.equal(
           validate(

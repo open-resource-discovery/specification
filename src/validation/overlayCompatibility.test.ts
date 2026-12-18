@@ -43,6 +43,33 @@ const target = {
 };
 
 describe("Overlay publication contract", () => {
+  it("limits target correlation IDs to 4096 characters including their prefix", () => {
+    const prefix = "sap.foo:api:astronomy:";
+    const correlationId = prefix + "a".repeat(4096 - prefix.length);
+    const file = {
+      ordOverlay: "0.1",
+      target: { correlationIds: [correlationId] },
+      patches: [
+        {
+          action: "merge",
+          selector: { jsonPath: "$.info" },
+          data: { description: "Enriched metadata" },
+        },
+      ],
+    };
+    assert.ok(validateFile(file), JSON.stringify(validateFile.errors));
+    assert.equal(
+      validateFile({
+        ...file,
+        target: { correlationIds: [`${correlationId}a`] },
+      }),
+      false,
+    );
+    assert.ok(
+      validateFile.errors?.some((error) => error.keyword === "maxLength"),
+    );
+  });
+
   it("requires targets on standalone Overlay Resources", () => {
     assert.equal(validateResource(overlay), false);
     assert.ok(
