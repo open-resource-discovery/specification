@@ -31,6 +31,19 @@
       },
       "description": "Ordered list of parent policyIds, merged before this level's own rules."
     },
+    "changelog": {
+      "type": "array",
+      "description": "Dated policy history rendered on the policy page, separate from requirements.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "changes"],
+        "properties": {
+          "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "changes": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
     "rules": {
       "type": "array",
       "items": { "$ref": "#/$defs/rule" }
