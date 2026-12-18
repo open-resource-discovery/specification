@@ -1431,6 +1431,14 @@ definitions:
               RFC calls a function to be executed in a remote system.
               An API Resource definition of type `sap-rfc-metadata-v1` MUST be provided.
               For each API Resource definition: `type` MUST ONLY be set to `sap-rfc-metadata-v1`, `sap-csn-interop-effective-v1`, `custom` or any valid [Specification ID](../concepts/identifiers.md#specification-id).
+          - const: sql
+            x-introduced-in-version: "1.19.0"
+            description: |-
+              An interface through which clients submit SQL statements, such as a database endpoint or a SQL query service.
+              This value identifies SQL interaction independently of a particular SQL dialect or connection mechanism.
+              The supported dialect, connection mechanism, and available SQL operations SHOULD be described in the API Resource description or an appropriate `implementationStandard`.
+              Appropriate schema or catalog metadata SHOULD be provided as `resourceDefinitions`, for example `sap-sql-api-definition-v1` or `sap-csn-interop-effective-v1`.
+              SQL expressions within data-model metadata are independent of the API protocol.
           - const: sap-sql-api-v1
             x-introduced-in-version: "1.9.2"
             description: |-
@@ -2888,7 +2896,7 @@ definitions:
             description: |-
               Metadata description format for SAP SQL API, following the [SQL interface specification for SAP ecosystem](https://github.com/SAP/sql-interface-specification).
               The `mediaType` MUST be be set to `application/json`.
-              The `apiProtocol` MUST be set to `sap-sql-api-v1`.
+              The `apiProtocol` MUST be set to `sql` or `sap-sql-api-v1`.
             x-introduced-in-version: "1.9.4"
           - const: sap-csn-interop-effective-v1
             description: |-

@@ -454,6 +454,11 @@ The response contains the requested resource and MAY include related ORD informa
 
 ORD does not aim to replace these standards. Instead, it discovers and transports them alongside shared metadata. The ORD layer adds common properties (like `version`, `visibility`, `releaseStatus`), [taxonomy](#ord-taxonomy) (via `Package`, `Product`, etc.), and relationships between resources.
 
+The API protocol identifies how clients interact with an API, independently of the resource definition format.
+For example, a SQL interface uses `apiProtocol: sql`, while SAP SQL API definitions or CSN Interop Effective can describe its data.
+The SQL dialect and connection mechanism need their own metadata; the generic protocol value does not identify either.
+The existing `sap-sql-api-v1` protocol value remains available for SAP SQL interfaces.
+
 ##### One resource, one definition set
 
 Every ORD resource that carries machine-readable definitions (API Resource, Event Resource, Capability, Entity Type, [Agent](./concepts/ai-agents-and-protocols.md#agent-definitions)) describes exactly one logical resource.

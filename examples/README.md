@@ -29,3 +29,7 @@ The referenced artifacts are included under `definitions/`:
 
 - [LinkML YAML](definitions/workforce.linkml.yaml) and [LinkML JSON](definitions/workforce.linkml.json).
 - [Ossie YAML](definitions/workforce.ossie.yaml) and [Ossie JSON](definitions/workforce.ossie.json), using upstream specification version `0.3.0.dev0`.
+
+## SQL examples
+
+[document-sql-api.json](documents/document-sql-api.json) publishes a generic SQL API with an explicit dialect and connection description, plus SAP SQL definition metadata.

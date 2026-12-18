@@ -10,6 +10,11 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Added
+
+- Added a generic `sql` API protocol for SQL interfaces, with dialect and connection details described separately.
+  The SAP SQL API definition format can describe generic SQL interfaces as well as the existing `sap-sql-api-v1` protocol.
+
 ## [[1.18.0](https://github.com/open-resource-discovery/specification/releases/tag/v1.18.0)] - 2026-12-18
 
 ### Added
