@@ -2669,6 +2669,8 @@ export interface CapabilityDefinition {
     | "rdfs-v1.1"
     | "owl-v2"
     | "shacl-v1.0"
+    | "linkml"
+    | "ossie-ontology"
     | "sap-csn-interop-effective-v1"
     | "custom"
   ) &
@@ -2688,6 +2690,7 @@ export interface CapabilityDefinition {
    *
    * The `mediaType` MUST match the definition `type`:
    * `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, and `shacl-v1.0` MUST use an RDF 1.1 serialization, which SHOULD be `text/turtle`, `application/ld+json`, or `application/rdf+xml`.
+   * `linkml` and `ossie-ontology` MUST use `application/yaml` or `application/json`.
    * `sap-csn-interop-effective-v1` and `sap.mdo:mdi-capability-definition:v1` MUST use `application/json`.
    * `arazzo-v1` MUST use `application/json` or `application/yaml`.
    * `agent-skill-zip` and `agent-plugin-zip` MUST use `application/zip`.

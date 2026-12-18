@@ -1,0 +1,86 @@
+{
+  "$schema": "https://open-resource-discovery.org/spec-v1/interfaces/Document.schema.json",
+  "openResourceDiscovery": "1.17",
+  "description": "An ontology Capability with native LinkML and Apache Ossie definitions in YAML and JSON.",
+  "perspective": "system-version",
+  "policyLevels": [],
+  "describedSystemVersion": {
+    "version": "1.0.0"
+  },
+  "capabilities": [
+    {
+      "ordId": "example:capability:workforceOntology:v1",
+      "title": "Workforce Ontology",
+      "shortDescription": "Workforce people and their work agreements",
+      "type": "ontology",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example:package:workforce:v1",
+      "relatedEntityTypes": [
+        "example:entityType:WorkforcePerson:v1",
+        "example:entityType:WorkAgreement:v1"
+      ],
+      "definitions": [
+        {
+          "type": "linkml",
+          "mediaType": "application/yaml",
+          "url": "/ontologies/workforce.linkml.yaml"
+        },
+        {
+          "type": "linkml",
+          "mediaType": "application/json",
+          "url": "/ontologies/workforce.linkml.json"
+        },
+        {
+          "type": "ossie-ontology",
+          "mediaType": "application/yaml",
+          "url": "/ontologies/workforce.ossie.yaml"
+        },
+        {
+          "type": "ossie-ontology",
+          "mediaType": "application/json",
+          "url": "/ontologies/workforce.ossie.json"
+        }
+      ]
+    }
+  ],
+  "entityTypes": [
+    {
+      "ordId": "example:entityType:WorkforcePerson:v1",
+      "localId": "WorkforcePerson",
+      "title": "Workforce Person",
+      "level": "root-entity",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example:package:workforce:v1"
+    },
+    {
+      "ordId": "example:entityType:WorkAgreement:v1",
+      "localId": "WorkAgreement",
+      "title": "Work Agreement",
+      "level": "root-entity",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example:package:workforce:v1"
+    }
+  ],
+  "vendors": [
+    {
+      "ordId": "example:vendor:Example:",
+      "title": "Example Vendor"
+    }
+  ],
+  "packages": [
+    {
+      "ordId": "example:package:workforce:v1",
+      "title": "Workforce",
+      "shortDescription": "Workforce domain models",
+      "description": "Contains the workforce ontology and its individually addressable Entity Types.",
+      "version": "1.0.0",
+      "vendor": "example:vendor:Example:"
+    }
+  ]
+}

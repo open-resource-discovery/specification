@@ -3713,8 +3713,8 @@ definitions:
               Standardized capability representing a machine-readable ontology.
               An ontology can describe a conceptual domain model, a data model, an API model, or several of these.
               A Capability with `type: "ontology"` SHOULD provide at least one definition.
-              Its definitions SHOULD use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `sap-csn-interop-effective-v1`, or an appropriate Specification ID.
-              To publish an RDF graph in several serializations, use the same `type` with different `mediaType` values.
+              Its definitions SHOULD use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, `sap-csn-interop-effective-v1`, or an appropriate Specification ID.
+              To publish the same definition in several serializations, use the same `type` with different `mediaType` values.
               OWL ontology definitions and complementary SHACL shapes definitions MAY be published together.
               See [Ontologies](../concepts/ontologies.md) for guidance on choosing a definition type, serializations, combined profiles, and content.
           - const: custom
@@ -4019,6 +4019,24 @@ definitions:
               It SHOULD be `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
               To publish several serializations, add one definition per `mediaType` with the same `type`.
               The capability `type` SHOULD be set to `ontology`.
+          - const: linkml
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              A native [LinkML](https://linkml.io/linkml/) schema describing classes, properties, relationships, and constraints of a domain or data model.
+              This type identifies the LinkML schema, rather than a generated artifact such as JSON Schema, OWL, or SHACL.
+
+              The `mediaType` MUST be set to `application/yaml` or `application/json`.
+              The capability `type` SHOULD be set to `ontology`.
+          - const: ossie-ontology
+            x-introduced-in-version: "1.18.0"
+            description: |-
+              A native [Apache Ossie ontology document](https://github.com/apache/ossie/blob/main/ontology/ontology.md) describing enterprise concepts, relationships, and business rules.
+              This type identifies the ontology format, rather than the separate Ossie core semantic-model or mapping formats.
+              The document MUST declare the applicable Ossie specification version in its `version` property.
+              The upstream ontology specification is currently in development; consumers must check support for the declared version.
+
+              The `mediaType` MUST be set to `application/yaml` or `application/json`.
+              The capability `type` SHOULD be set to `ontology`.
           - const: sap-csn-interop-effective-v1
             x-introduced-in-version: "1.18.0"
             description: |-
@@ -4047,6 +4065,7 @@ definitions:
 
           The `mediaType` MUST match the definition `type`:
           `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, and `shacl-v1.0` MUST use an RDF 1.1 serialization, which SHOULD be `text/turtle`, `application/ld+json`, or `application/rdf+xml`.
+          `linkml` and `ossie-ontology` MUST use `application/yaml` or `application/json`.
           `sap-csn-interop-effective-v1` and `sap.mdo:mdi-capability-definition:v1` MUST use `application/json`.
           `arazzo-v1` MUST use `application/json` or `application/yaml`.
           `agent-skill-zip` and `agent-plugin-zip` MUST use `application/zip`.
@@ -4057,6 +4076,7 @@ definitions:
           - application/json
           - text/turtle
           - application/ld+json
+          - application/yaml
 
       url:
         <<: *resourceDefinitionUrl

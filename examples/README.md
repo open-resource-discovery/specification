@@ -18,3 +18,11 @@ The file extension must be `.json` or `.jsonc`, so they are considered for docum
 
 Overlay examples are available under `examples/overlay/`.
 Some of them are used in `src/overlay-merge` tests together with existing metadata examples.
+
+## Ontology examples
+
+[document-ontologies.json](documents/document-ontologies.json) publishes one ontology Capability with native LinkML and Apache Ossie definitions in YAML and JSON.
+The referenced artifacts are included under `definitions/`:
+
+- [LinkML YAML](definitions/workforce.linkml.yaml) and [LinkML JSON](definitions/workforce.linkml.json).
+- [Ossie YAML](definitions/workforce.ossie.yaml) and [Ossie JSON](definitions/workforce.ossie.json), using upstream specification version `0.3.0.dev0`.

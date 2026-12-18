@@ -136,6 +136,8 @@ The two definition locations differ in scope.
 
 If both are published, they SHOULD describe consistent semantics.
 Combining individual Entity Type definitions does not necessarily reproduce the complete ontology, because the ontology definition also contains relationships and elements that Entity Types do not represent.
+Providers should derive overlapping definitions from the same maintained source where possible and update the affected resource versions when that source changes.
+An ontology that incorporates external content needs its own process for tracking the imported sources and their versions.
 
 ## Definition type and serialization
 
@@ -152,6 +154,8 @@ Their terms can appear in the same RDF graph, where each keeps its own meaning a
 | `rdfs-v1.1` | An RDF vocabulary or schema based on [RDF Schema 1.1](https://www.w3.org/TR/rdf-schema/) | `text/turtle`, `application/ld+json`, or `application/rdf+xml` |
 | `owl-v2` | An [OWL 2](https://www.w3.org/TR/owl2-overview/) ontology represented as an RDF graph | `text/turtle`, `application/ld+json`, or `application/rdf+xml` |
 | `shacl-v1.0` | A [SHACL](https://www.w3.org/TR/shacl/) shapes graph for validating RDF data graphs | `text/turtle`, `application/ld+json`, or `application/rdf+xml` |
+| `linkml` | A native [LinkML](https://linkml.io/linkml/) schema for a domain or data model | `application/yaml` or `application/json` |
+| `ossie-ontology` | A native [Apache Ossie ontology document](https://github.com/apache/ossie/blob/main/ontology/ontology.md) describing enterprise concepts, relationships, and business rules | `application/yaml` or `application/json` |
 | `sap-csn-interop-effective-v1` | A [CSN Interop Effective](https://sap.github.io/csn-interop-specification/) domain model export | `application/json` |
 
 The RDF-based types SHOULD use `text/turtle` (Turtle), `application/ld+json` (JSON-LD), or `application/rdf+xml` (RDF/XML).
@@ -165,6 +169,47 @@ Use `rdfs-v1.1` for lightweight vocabularies that define only RDFS classes, prop
 The generic `rdf-v1.1` type SHOULD be used when no more specific type applies.
 Its `purpose` SHOULD identify the graph's role if that role is not otherwise clear, such as mappings, annotations, or controlled values.
 For example, a mapping graph can use `type: "rdf-v1.1"` with `purpose: "example:ontology-mappings"`.
+
+### Native LinkML and Ossie models
+
+Publishers MAY provide native LinkML schemas and Apache Ossie ontology documents as definitions of an ontology Capability.
+Both formats MUST use `application/yaml` or `application/json`.
+The definition `type` identifies the model specification, while `mediaType` identifies its serialization.
+Consumers can select a definition whose specification and serialization they support.
+
+Use `linkml` for the native LinkML schema.
+An OWL or SHACL artifact generated from that schema uses `owl-v2` or `shacl-v1.0`, respectively.
+Publishing these artifacts together does not establish semantic equivalence or lossless conversion between them.
+
+Use `ossie-ontology` for Ossie's ontology format.
+The separate Ossie core semantic-model and mapping formats need their own Specification IDs.
+An Ossie ontology document MUST declare the applicable specification version in its `version` property.
+The upstream ontology specification is currently in development, so consumers must check support for that version.
+This artifact-level version is separate from the ontology Capability's ORD `version`.
+
+For example, the same ontology Capability can publish the following native definitions:
+
+```json
+{
+  "definitions": [
+    {
+      "type": "linkml",
+      "mediaType": "application/yaml",
+      "url": "/ontologies/workforce.linkml.yaml"
+    },
+    {
+      "type": "ossie-ontology",
+      "mediaType": "application/json",
+      "url": "/ontologies/workforce.ossie.json"
+    },
+    {
+      "type": "ossie-ontology",
+      "mediaType": "application/yaml",
+      "url": "/ontologies/workforce.ossie.yaml"
+    }
+  ]
+}
+```
 
 ### Business vocabularies with SKOS
 
@@ -292,6 +337,32 @@ It also does not establish complete semantic equivalence, schema compatibility, 
 ORD does not currently standardize ontology construction, upper-ontology use, or IRI construction.
 It also provides no annotation predicate or property that maps an Entity Type ORD ID to an ontology IRI.
 Consumers MUST NOT infer the mapping from similar titles or local identifiers alone.
+
+## Mapping artifacts and transformations
+
+### Bridge ontologies and source relationships
+
+A separately governed bridge ontology can be published as its own ontology Capability, with its own ORD ID, version, and release status.
+Its OWL definition can import the source and target ontologies and describe their correspondences.
+Use `relatedCapabilities` for catalog-level references to other ontology Capabilities.
+An agreed profile can use namespaced `relationType` values to identify source and target roles.
+ORD does not standardize these mapping roles; the profile must define their semantics.
+An ontology import alone is not a runtime Integration Dependency.
+
+### Mapping-entry lifecycle
+
+An ORD resource's `version` and `releaseStatus` describe the published resource as a whole.
+Provenance, confidence, source-version references, and lifecycle metadata for individual mapping entries belong in the referenced mapping artifact, under the rules of its format or profile.
+A separately governed mapping set can be published as its own Capability using an appropriate Specification ID for its type and definition format.
+ORD does not define a dedicated mapping-set type or per-entry lifecycle model.
+
+### Procedural transformations
+
+Interpreting or aligning ontologies can require procedural processing as well as declarative assertions.
+Declaring an RDF definition with `purpose` identifying mappings does not identify a required transformation algorithm or its execution semantics.
+A transformation script or SPARQL CONSTRUCT query needs an appropriate Specification ID that identifies its format and processing contract.
+If it is a separately governed resource, publish it as a separate Capability rather than bundling it into the ontology's definitions.
+ORD discovers these artifacts; executing them and implementing their reasoning or transformation rules remains a consumer responsibility.
 
 ## SPARQL access
 
