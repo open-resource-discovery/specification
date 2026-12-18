@@ -1,7 +1,8 @@
 {
   "$schema": "https://open-resource-discovery.org/spec-v1/interfaces/Document.schema.json",
   "openResourceDiscovery": "1.17",
-  "description": "An ontology Capability with native LinkML and Apache Ossie definitions in YAML and JSON.",
+  "baseUrl": "https://workforce.example.com",
+  "description": "Workforce provider metadata: Entity Types, a native ontology, and an MCP API used by the Workforce Assistant.",
   "perspective": "system-version",
   "policyLevels": [],
   "describedSystemVersion": {
@@ -81,6 +82,30 @@
       "description": "Contains the workforce ontology and its individually addressable Entity Types.",
       "version": "1.0.0",
       "vendor": "example:vendor:Example:"
+    }
+  ],
+  "apiResources": [
+    {
+      "ordId": "example:apiResource:workforce:v1",
+      "title": "Workforce MCP API",
+      "shortDescription": "Tools for retrieving workforce people and work agreements",
+      "description": "Exposes workforce data through MCP tools. The protocol supplies the tool contracts at runtime.",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example:package:workforce:v1",
+      "apiProtocol": "mcp",
+      "entryPoints": [
+        "https://workforce.example.com/mcp"
+      ],
+      "exposedEntityTypes": [
+        {
+          "ordId": "example:entityType:WorkforcePerson:v1"
+        },
+        {
+          "ordId": "example:entityType:WorkAgreement:v1"
+        }
+      ]
     }
   ]
 }

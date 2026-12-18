@@ -1,94 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1128 370" role="img" aria-labelledby="title description">
-  <title id="title">ORD ontology publication model</title>
-  <desc id="description">Domain-model and data or API-model ontologies are published as Capabilities with machine-readable definitions and relationships to shared Entity Type ORD IDs. Technical contracts expose the same Entity Types. An ORD aggregator combines the metadata, while a knowledge graph and SPARQL access remain optional downstream services.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1128 504" role="img" aria-labelledby="title description">
+  <title id="title">Ontologies, Entity Types, APIs, and Agents in ORD</title>
+  <desc id="description">An ontology Capability, an MCP API, and an Agent reference shared Entity Types. The Agent declares an Integration Dependency with aspects for the ontology and the MCP API, and exposes a separate A2A interaction API. Skills and plugins can use the same dependency mechanism.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 10 5 0 10z" fill="#14213d"/>
-    </marker>
-    <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
-      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#1c343b" flood-opacity=".07"/>
-    </filter>
+    <marker id="semantic-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0f6f72"/></marker>
+    <marker id="api-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0087c9"/></marker>
+    <marker id="dependency-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#a85e1b"/></marker>
     <style>
       text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #14213d; }
-      .edge { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; }
-      .semantic { stroke: #0f6f72; }
-      .relation { stroke: #0087c9; }
-      .definition { stroke: #9326b7; }
-      .aggregation { stroke: #4c5870; }
-      .downstream { stroke: #76838c; stroke-dasharray: 5 6; }
-      .card { fill: #fff; stroke: #dfe4ec; }
-      .label { fill: #4c5870; font-size: 10px; font-weight: 780; letter-spacing: .7px; }
-      .title { font-size: 18px; font-weight: 700; letter-spacing: -.3px; }
-      .body { fill: #4c5870; font-size: 12px; }
-      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
-      .compact-title { font-size: 16px; font-weight: 700; letter-spacing: -.2px; }
+      .edge { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.3; }
+      .semantic { stroke: #0f6f72; marker-end: url(#semantic-arrow); }
+      .api { stroke: #0087c9; marker-end: url(#api-arrow); }
+      .dependency { stroke: #a85e1b; marker-end: url(#dependency-arrow); }
+      .card { fill: #fff; stroke: #dfe4ec; stroke-width: 1.5; }
+      .label { fill: #4c5870; font-size: 11px; font-weight: 700; letter-spacing: .7px; }
+      .title { font-size: 19px; font-weight: 700; }
+      .body { fill: #4c5870; font-size: 13px; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
     </style>
   </defs>
+  <rect width="1128" height="504" rx="12" fill="#fff"/>
 
-  <path class="edge semantic" d="M202 103C202 76 468 76 468 62" marker-end="url(#arrow)"/>
-  <path class="edge semantic" d="M564 103V62" marker-end="url(#arrow)"/>
-  <path class="edge semantic" d="M924 103C924 76 660 76 660 62" marker-end="url(#arrow)"/>
-  <path class="edge relation" d="M718 151H770" marker-end="url(#arrow)"/>
-  <path class="edge definition" d="M202 215V240" marker-end="url(#arrow)"/>
-  <path class="edge definition" d="M564 215V240" marker-end="url(#arrow)"/>
-  <path class="edge aggregation" d="M202 289V304M564 289V304M924 215V304M202 304H924M564 304V317" marker-end="url(#arrow)"/>
-  <path class="edge downstream" d="M718 341H770" marker-end="url(#arrow)"/>
+  <path class="edge semantic" d="M204 150C204 113 460 113 460 90"/>
+  <path class="edge semantic" d="M564 150V90"/>
+  <path class="edge semantic" d="M924 150C924 113 668 113 668 90"/>
+  <path class="edge dependency" d="M832 282V320H744V425H724"/>
+  <path class="edge dependency" d="M464 382V340H204V282"/>
+  <path class="edge dependency" d="M564 382V282"/>
+  <path class="edge dependency" d="M324 425H404"/>
+  <path class="edge api" d="M980 282V382"/>
 
-  <text class="label" transform="translate(18 278) rotate(-90)">ORD PROVIDER PUBLICATION</text>
+  <rect x="404" y="16" width="320" height="74" rx="13" fill="#effaf7" stroke="#94cbc7" stroke-width="1.5"/>
+  <text class="label" x="564" y="38" text-anchor="middle">SHARED BUSINESS CONCEPTS</text>
+  <text class="title" x="564" y="60" text-anchor="middle">Entity Types with ORD IDs</text>
+  <text class="body" x="564" y="79" text-anchor="middle">Workforce Person · Work Agreement</text>
 
-  <g filter="url(#shadow)">
-    <rect x="405" y="0" width="318" height="62" rx="13" fill="#effaf7" stroke="#94cbc7"/>
-  </g>
-  <text class="label" x="564" y="18" text-anchor="middle">SHARED CONCEPTUAL IDENTITY</text>
-  <text class="title" x="564" y="40" text-anchor="middle" font-size="17">Entity Types with ORD IDs</text>
-  <text class="body" x="564" y="56" text-anchor="middle" font-size="11">Individually addressable domain concepts</text>
+  <rect class="card" x="44" y="150" width="320" height="132" rx="13"/>
+  <text class="label" x="60" y="172">CAPABILITY · TYPE: ONTOLOGY</text>
+  <text class="title" x="60" y="196">Workforce Ontology</text>
+  <text class="code" x="60" y="220">relatedEntityTypes</text>
+  <text class="body" x="60" y="242">Model definitions: RDF, RDFS, OWL, SHACL,</text>
+  <text class="body" x="60" y="261">LinkML, Ossie, or CSN Interop</text>
 
-  <g filter="url(#shadow)">
-    <rect class="card" x="48" y="103" width="308" height="112" rx="13"/>
-    <rect class="card" x="410" y="103" width="308" height="112" rx="13"/>
-    <rect class="card" x="770" y="103" width="308" height="112" rx="13"/>
-  </g>
-  <path d="M61 104H343" stroke="#0f6f72" stroke-width="4" stroke-linecap="round"/>
-  <path d="M423 104H705" stroke="#9326b7" stroke-width="4" stroke-linecap="round"/>
-  <path d="M783 104H1065" stroke="#0087c9" stroke-width="4" stroke-linecap="round"/>
+  <rect class="card" x="404" y="150" width="320" height="132" rx="13"/>
+  <text class="label" x="420" y="172">API RESOURCE · PROTOCOL: MCP</text>
+  <text class="title" x="420" y="196">Workforce API</text>
+  <text class="code" x="420" y="220">exposedEntityTypes</text>
+  <text class="body" x="420" y="242">Tools for retrieving workforce data</text>
+  <text class="body" x="420" y="261">Native tool contracts are supplied by MCP</text>
 
-  <text class="label" x="64" y="124">CAPABILITY · TYPE: ONTOLOGY</text>
-  <text class="title" x="64" y="148">Domain-Model Ontology</text>
-  <rect x="62" y="155" width="132" height="18" rx="3" fill="#f4f4f5"/>
-  <text class="code" x="67" y="168">definitions: owl-v2</text>
-  <rect x="62" y="176" width="132" height="18" rx="3" fill="#f4f4f5"/>
-  <text class="code" x="67" y="189">relatedEntityTypes</text>
-  <text class="body" x="199" y="189">connects covered</text>
-  <text class="body" x="64" y="205">concepts</text>
+  <rect class="card" x="764" y="150" width="320" height="132" rx="13"/>
+  <text class="label" x="780" y="172">AGENT</text>
+  <text class="title" x="780" y="196">Workforce Assistant</text>
+  <text class="code" x="780" y="220">relatedEntityTypes</text>
+  <text class="body" x="780" y="242">Uses the workforce model and API</text>
+  <text class="body" x="780" y="261">Has a separate interaction API</text>
 
-  <text class="label" x="426" y="124">CAPABILITY · TYPE: ONTOLOGY</text>
-  <text class="title" x="426" y="148">Data / API-Model Ontology</text>
-  <rect x="424" y="155" width="158" height="18" rx="3" fill="#f4f4f5"/>
-  <text class="code" x="429" y="168">definitions: shacl-v1.0</text>
-  <text class="body" x="426" y="189">Entity Type IDs identify the conceptual</text>
-  <text class="body" x="426" y="205">foundation</text>
+  <text class="code" x="824" y="304" text-anchor="end" fill="#a85e1b">integrationDependencies</text>
+  <text class="code" x="218" y="330" fill="#a85e1b">aspects.capabilities</text>
+  <text class="code" x="576" y="351" fill="#a85e1b">aspects.apiResources</text>
+  <text class="code" x="964" y="360" text-anchor="end" fill="#0087c9">exposedApiResources</text>
 
-  <text class="label" x="786" y="124">NATIVE CONSUMER CONTRACTS</text>
-  <text class="title" x="786" y="148">APIs, Events, and Data Products</text>
-  <text class="body" x="786" y="170">Entity Type references + resource links</text>
-  <text class="body" x="786" y="189">Native definitions remain authoritative</text>
+  <rect class="card" x="44" y="382" width="280" height="86" rx="13"/>
+  <text class="label" x="60" y="403">OTHER CAPABILITIES</text>
+  <text class="title" x="60" y="427">Skills and plugins</text>
+  <text class="code" x="60" y="450">integrationDependencies</text>
 
-  <rect x="507" y="72" width="114" height="17" rx="4" fill="#fff"/>
-  <text x="564" y="84" text-anchor="middle" fill="#4c5870" font-size="9.5" font-weight="700">relatedEntityTypes</text>
+  <rect x="404" y="382" width="320" height="86" rx="13" fill="#fff8f0" stroke="#d9a574" stroke-width="1.5"/>
+  <text class="label" x="420" y="403">INTEGRATION DEPENDENCY</text>
+  <text class="title" x="420" y="427">Workforce Access</text>
+  <text class="body" x="420" y="450">Two mandatory aspects: model and API</text>
 
-  <rect x="48" y="240" width="308" height="49" rx="11" fill="#f7f3fa" stroke="#c991d9" stroke-dasharray="4 3"/>
-  <rect x="410" y="240" width="308" height="49" rx="11" fill="#f7f3fa" stroke="#c991d9" stroke-dasharray="4 3"/>
-  <text class="label" x="62" y="257">DEFINITIONS</text>
-  <text x="62" y="279" font-size="13" font-weight="700">RDF · RDFS · OWL · SHACL · CSN Interop</text>
-  <text class="label" x="424" y="257">DEFINITIONS</text>
-  <text x="424" y="279" font-size="13" font-weight="700">RDF · RDFS · OWL · SHACL · CSN Interop</text>
+  <rect class="card" x="764" y="382" width="320" height="86" rx="13"/>
+  <text class="label" x="780" y="403">API RESOURCE · PROTOCOL: A2A</text>
+  <text class="title" x="780" y="427">Agent Interaction API</text>
+  <text class="code" x="780" y="450">definition: a2a-agent-card</text>
 
-  <g filter="url(#shadow)">
-    <rect x="410" y="317" width="308" height="48" rx="13" fill="#f7f9fa" stroke="#dfe4ec"/>
-    <rect x="770" y="317" width="308" height="48" rx="13" fill="#fbfcfc" stroke="#dfe4ec" stroke-dasharray="5 4"/>
-  </g>
-  <text class="label" x="424" y="334">ORD AGGREGATION</text>
-  <text class="compact-title" x="424" y="355">Connected Metadata View</text>
-  <text class="label" x="784" y="334">OPTIONAL, IMPLEMENTATION-SPECIFIC</text>
-  <text class="compact-title" x="784" y="355">Knowledge Graph · SPARQL</text>
+  <circle cx="60" cy="489" r="4" fill="#0f6f72"/><text class="body" x="72" y="494">Entity Type references</text>
+  <circle cx="330" cy="489" r="4" fill="#a85e1b"/><text class="body" x="342" y="494">Declared dependencies</text>
+  <circle cx="600" cy="489" r="4" fill="#0087c9"/><text class="body" x="612" y="494">Agent interaction interface</text>
 </svg>

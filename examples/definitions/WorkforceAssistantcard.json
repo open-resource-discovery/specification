@@ -1,0 +1,58 @@
+{
+  "name": "Workforce Assistant",
+  "description": "Answers questions about workforce people and work agreements using the Workforce provider model and MCP API.",
+  "url": "https://assistant.example.com/a2a",
+  "preferredTransport": "HTTP+JSON",
+  "additionalInterfaces": [
+    {
+      "url": "https://assistant.example.com/a2a",
+      "transport": "HTTP+JSON"
+    }
+  ],
+  "provider": {
+    "organization": "Example Assistant Provider",
+    "url": "https://assistant.example.com"
+  },
+  "version": "1.0.0",
+  "protocolVersion": "0.3.0",
+  "documentationUrl": "https://assistant.example.com/docs/workforce",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "securitySchemes": {
+    "oidc": {
+      "type": "openIdConnect",
+      "openIdConnectUrl": "https://assistant.example.com/.well-known/openid-configuration"
+    }
+  },
+  "security": [
+    {
+      "oidc": []
+    }
+  ],
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "answer-workforce-questions",
+      "name": "Answer Workforce Questions",
+      "description": "Retrieves workforce data and explains work agreements for the requested person.",
+      "tags": [
+        "workforce",
+        "work-agreements"
+      ],
+      "examples": [
+        "Which work agreements does workforce person 123 have?"
+      ]
+    }
+  ],
+  "supportsAuthenticatedExtendedCard": false
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://open-resource-discovery.org/spec-v1/interfaces/Document.schema.json",
+  "openResourceDiscovery": "1.17",
+  "baseUrl": "https://assistant.example.com",
+  "description": "Assistant provider metadata. The Agent references the ontology, Entity Types, and MCP API published by the separate Workforce provider.",
+  "perspective": "system-version",
+  "policyLevels": [],
+  "describedSystemVersion": {
+    "version": "1.0.0"
+  },
+  "apiResources": [
+    {
+      "ordId": "example.assistant:apiResource:workforceAssistant:v1",
+      "title": "Workforce Assistant Interaction API",
+      "shortDescription": "A2A interface for workforce questions",
+      "description": "Accepts questions about workforce people and their work agreements.",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example.assistant:package:workforceAssistant:v1",
+      "apiProtocol": "a2a",
+      "entryPoints": [
+        "https://assistant.example.com/a2a"
+      ],
+      "resourceDefinitions": [
+        {
+          "type": "a2a-agent-card",
+          "mediaType": "application/json",
+          "url": "/definitions/WorkforceAssistantcard.json",
+          "accessStrategies": [
+            {
+              "type": "open"
+            }
+          ]
+        }
+      ],
+      "exposedEntityTypes": [
+        {
+          "ordId": "example:entityType:WorkforcePerson:v1"
+        },
+        {
+          "ordId": "example:entityType:WorkAgreement:v1"
+        }
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "ordId": "example.assistant:agent:workforceAssistant:v1",
+      "title": "Workforce Assistant",
+      "shortDescription": "Answers questions about workforce people and work agreements",
+      "description": "Uses the Workforce provider ontology to interpret data retrieved through its MCP API.",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example.assistant:package:workforceAssistant:v1",
+      "relatedEntityTypes": [
+        "example:entityType:WorkforcePerson:v1",
+        "example:entityType:WorkAgreement:v1"
+      ],
+      "exposedApiResources": [
+        {
+          "ordId": "example.assistant:apiResource:workforceAssistant:v1"
+        }
+      ],
+      "integrationDependencies": [
+        "example.assistant:integrationDependency:workforceAccess:v1"
+      ]
+    }
+  ],
+  "integrationDependencies": [
+    {
+      "ordId": "example.assistant:integrationDependency:workforceAccess:v1",
+      "title": "Workforce Access",
+      "description": "Requires both the Workforce ontology and its MCP API.",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example.assistant:package:workforceAssistant:v1",
+      "mandatory": true,
+      "aspects": [
+        {
+          "description": "Retrieve the workforce model",
+          "mandatory": true,
+          "capabilities": [
+            {
+              "ordId": "example:capability:workforceOntology:v1"
+            }
+          ]
+        },
+        {
+          "description": "Read workforce data",
+          "mandatory": true,
+          "apiResources": [
+            {
+              "ordId": "example:apiResource:workforce:v1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "vendors": [
+    {
+      "ordId": "example:vendor:Example:",
+      "title": "Example Vendor"
+    }
+  ],
+  "packages": [
+    {
+      "ordId": "example.assistant:package:workforceAssistant:v1",
+      "title": "Workforce Assistant",
+      "shortDescription": "Workforce assistance using an external model and API",
+      "description": "Contains the Agent, its interaction API, and its dependencies on the Workforce provider.",
+      "version": "1.0.0",
+      "vendor": "example:vendor:Example:"
+    }
+  ]
+}

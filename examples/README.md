@@ -21,7 +21,10 @@ Some of them are used in `src/overlay-merge` tests together with existing metada
 
 ## Ontology examples
 
-[document-ontologies.json](documents/document-ontologies.json) publishes one ontology Capability with native LinkML and Apache Ossie definitions in YAML and JSON.
+[document-ontologies.json](documents/document-ontologies.json) publishes the Workforce provider's ontology Capability, Entity Types, and MCP API.
+[document-ontology-agent.json](documents/document-ontology-agent.json) publishes a separate provider's Workforce Assistant, its A2A interface, and its dependency on the Workforce ontology and MCP API.
+The Agent references the provider's Entity Types for domain context and uses Integration Dependency aspects to declare the two required resources.
+Its interaction API references the [Workforce Assistant Agent Card](definitions/WorkforceAssistantcard.json).
 The referenced artifacts are included under `definitions/`:
 
 - [LinkML YAML](definitions/workforce.linkml.yaml) and [LinkML JSON](definitions/workforce.linkml.json).
