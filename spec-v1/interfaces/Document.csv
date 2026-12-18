@@ -256,10 +256,17 @@ Agent,industry,false,array<string>
 Agent,relatedEntityTypes,false,array<string>
 Agent,exposedApiResources,false,array<ExposedApiResourcesTarget>
 Agent,integrationDependencies,false,array<string>
+Agent,definitions,false,array<AgentDefinition>
 Agent,links,false,array<Link>
 Agent,tags,false,array<string>
 Agent,labels,false,Labels
 Agent,documentationLabels,false,DocumentationLabels
+Agent Definition,type,true,string
+Agent Definition,mediaType,true,string
+Agent Definition,url,true,string
+Agent Definition,accessStrategies,false,array<AccessStrategy>
+Agent Definition,visibility,false,string
+Agent Definition,purpose,false,string
 Overlay,ordId,true,string
 Overlay,title,false,string
 Overlay,description,false,string
