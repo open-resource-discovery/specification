@@ -1,0 +1,49 @@
+{
+  "openResourceDiscovery": "1.18",
+  "baseUrl": "https://inventory.example.com",
+  "description": "An SQL inventory interface with explicit connection and dialect details.",
+  "perspective": "system-version",
+  "policyLevels": [],
+  "describedSystemVersion": {
+    "version": "1.0.0"
+  },
+  "vendors": [
+    {
+      "ordId": "example:vendor:Example:",
+      "title": "Example Vendor"
+    }
+  ],
+  "packages": [
+    {
+      "ordId": "example:package:inventory:v1",
+      "title": "Inventory",
+      "shortDescription": "Inventory SQL interface",
+      "description": "A SQL interface for inventory data.",
+      "version": "1.0.0",
+      "vendor": "example:vendor:Example:"
+    }
+  ],
+  "apiResources": [
+    {
+      "ordId": "example:apiResource:inventorySql:v1",
+      "title": "Inventory SQL API",
+      "shortDescription": "Query inventory with SQL",
+      "description": "Read-only SQL interface using the PostgreSQL wire protocol and dialect. Connection details and supported operations are documented by the provider.",
+      "version": "1.0.0",
+      "releaseStatus": "active",
+      "visibility": "public",
+      "partOfPackage": "example:package:inventory:v1",
+      "apiProtocol": "sql",
+      "entryPoints": [
+        "postgresql://sql.example.com:5432/inventory"
+      ],
+      "resourceDefinitions": [
+        {
+          "type": "sap-sql-api-definition-v1",
+          "mediaType": "application/json",
+          "url": "/metadata/inventory.sql-api.json"
+        }
+      ]
+    }
+  ]
+}

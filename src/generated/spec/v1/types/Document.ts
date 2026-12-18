@@ -694,6 +694,7 @@ export interface ApiResource {
     | "websocket"
     | "a2a"
     | "sap-rfc"
+    | "sql"
     | "sap-sql-api-v1"
     | "sap-ina-api-v1"
   ) &
