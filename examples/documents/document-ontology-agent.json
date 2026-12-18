@@ -1,6 +1,6 @@
 {
   "$schema": "https://open-resource-discovery.org/spec-v1/interfaces/Document.schema.json",
-  "openResourceDiscovery": "1.17",
+  "openResourceDiscovery": "1.18",
   "baseUrl": "https://assistant.example.com",
   "description": "Assistant provider metadata. The Agent references the ontology, Entity Types, and MCP API published by the separate Workforce provider.",
   "perspective": "system-version",

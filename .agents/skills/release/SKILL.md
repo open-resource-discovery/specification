@@ -53,11 +53,24 @@ Ensure every consumer-visible change is represented under ## [unreleased] in CHA
 
 Exclude routine tooling, dependency, generated-file, test, and CI changes unless consumers observe them.
 
+Edit the release changelog so it is concise and consumer-oriented rather than left in PR merge order:
+
+- Order entries within each section by consumer impact, leading with major contract changes and any potentially breaking fixes, and placing documentation or site-tooling additions last.
+- Categorize changes to existing contract rules under `### Changed` rather than `### Added`.
+- Highlight compatibility or migration impacts clearly (for example with `**Potentially breaking:**`) and trim commit-style implementation detail.
+- Use absolute URLs (such as `https://open-resource-discovery.org/...` or full GitHub URLs) for every link in release notes, because the changelog section is reused directly as the GitHub release body where relative links break.
+
 Check new schema objects, properties, and enum values under spec/v1/ and spec-extension/models/ for the correct x-introduced-in-version value.
 
 A property that reuses a shared anchor with `<<: *anchor` still needs its own x-introduced-in-version, because the merge does not supply one.
 
 New values in extensible enums (anyOf `const` lists) follow the surrounding convention and are usually not individually tagged.
+
+For minor releases (X.Y.0), also update minor-version references consistently:
+
+- Add `"X.Y"` to `openResourceDiscovery.enum` and update `examples` in `spec/v1/Document.schema.yaml`.
+- Update current-version references in `docs/spec-v1/index.md` and `docs/introduction.mdx` while preserving historical version mentions.
+- Update `"openResourceDiscovery"` in example ORD documents under `examples/documents/` and `examples/implementation/` to `"X.Y"`.
 
 Finalize the dated version header in the release pull request itself, do not leave the notes under ## [unreleased] for the workflow to date later.
 
@@ -78,22 +91,26 @@ The version in the link and heading MUST match package.json, and the tag MUST be
 
 The version command must update package.json and package-lock.json without creating a commit or tag.
 
-Inspect dependency and security status, but do not silently bundle broad upgrades into the release.
+Inspect dependency and security status, including open Dependabot alerts, but do not silently bundle broad upgrades into the release.
 
     npm outdated
     npm audit
     npm audit --omit=dev
+    gh api 'repos/open-resource-discovery/specification/dependabot/alerts?state=open' --jq 'length'
 
 Report relevant findings and keep nonessential upgrades separate unless the user asks to include them.
 
 Run the full verification loop.
 
-    npm ci
+    npm ci --ignore-scripts
     npm run lint
     npm run generate
     npm run test
+    node --test .github/tests/tabular-export.test.mjs
     npm run build
     git status --short
+
+Also run `npm run validate:policy` when that script is present in `package.json`.
 
 Investigate unexpected generated changes.
 
