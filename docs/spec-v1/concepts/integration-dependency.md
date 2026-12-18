@@ -52,6 +52,7 @@ An **Integration Dependency** describes the ability to integrate with an externa
 In practice this is often implemented as client integration code.
 
 An aspect can list the API and Event interfaces that need or may be used, typically also described via ORD by the integration target system or the owner of the contract.
+It can also list required Capabilities through `capabilities`, such as [agent skills](./ai-agents-and-protocols.md#agent-skills-as-capabilities) or [ontology Capabilities](./ontologies.md).
 As a fallback, it can identify whole target system types through `systemTypes` when the dependency does not concern a specific contract.
 An aspect `title` is optional and should be omitted when its referenced resources or description already make its purpose clear.
 

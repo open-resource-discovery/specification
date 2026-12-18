@@ -169,6 +169,8 @@ However, it's an important concept for the domain language and structure of the 
 > ⚠ Entity Types are not meant to provide a consumer contract!
 > To get a clearly defined contract for working with entity types (getting data, triggering behavior), APIs and Events should be used.
 
+For publishing broader machine-readable semantic models alongside Entity Types, see [Ontologies and Entity Types](./ontologies.md).
+
 ### Tags
 
 **Tags** (via the `tags` array property) can be used to freely tag all kinds of ORD resources in [Folksonomy](https://en.wikipedia.org/wiki/Folksonomy) style.

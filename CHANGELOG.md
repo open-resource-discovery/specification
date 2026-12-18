@@ -12,6 +12,10 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ### Added
 
+- Added the Capability type `ontology` for publishing machine-readable ontologies.
+  Capability definitions can use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, or `sap-csn-interop-effective-v1`.
+  An OWL ontology and its SHACL shapes can be published as separate definitions of the same Capability.
+- Added `mediaType` to the uniqueness key and default selection of resource definitions, so the same definition can be published in several serialization formats, such as JSON-LD and Turtle.
 - Added optional `Agent.definitions` and the beta `AgentDefinition` object for machine-readable information describing the Agent itself, independently of its exposed API protocols.
   Definition types use Specification IDs; A2A Agent Cards remain definitions of the Agent's exposed API Resource.
 - Added support for authority-registered Vendor ORD IDs and optional `Vendor.vendorNamespaces` for declaring responsibility for multiple top-level vendor namespaces.

@@ -701,18 +701,18 @@ export interface ApiResource {
    * List of available machine-readable definitions, which describe the resource in detail.
    * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
-   * Every entry MUST describe the *same* underlying resource. Allowed variations are alternative
-   * representations (different formats) and complementary artifacts distinguished by `purpose`
-   * (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+   * Every entry MUST describe the *same* underlying resource.
+   * Allowed variations are alternative representations and complementary artifacts.
+   * Each entry's role MUST be identified by its `type` and, if the type alone is not sufficient, by its `purpose` (e.g. overlays, AI-enriched variants, agent-security-permissions views).
    * This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
    * Model those as separate ORD resources instead.
    *
-   * The entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;
+   * The entry without a `purpose` value is the primary/default definition for its `(type, mediaType, visibility)`;
    * consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
-   * default per `(type, visibility)` combination.
+   * default per `(type, mediaType, visibility)` combination.
    *
-   * The combination of `type` (or `customType` for `type: "custom"`), `purpose`, and `visibility` MUST
-   * be unique within the list.
+   * The combination of `type` (or `customType` for `type: "custom"`), `mediaType`, `purpose`, and
+   * `visibility` MUST be unique within the list.
    *
    * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
    * If the definitions are added or changed, the `version` MUST be incremented.
@@ -1106,8 +1106,8 @@ export interface ApiResourceDefinition {
    * All entries in the definitions list, with or without `purpose`, MUST describe the same
    * underlying resource; see the list property for the full modelling rules.
    *
-   * Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
-   * key for entries in the definitions list.
+   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
+   * uniqueness key for entries in the definitions list.
    *
    * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
    * values standardized by the ORD specification itself; custom values MUST use a vendor- or
@@ -1618,18 +1618,18 @@ export interface EventResource {
    * List of available machine-readable definitions, which describe the resource in detail.
    * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
-   * Every entry MUST describe the *same* underlying resource. Allowed variations are alternative
-   * representations (different formats) and complementary artifacts distinguished by `purpose`
-   * (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+   * Every entry MUST describe the *same* underlying resource.
+   * Allowed variations are alternative representations and complementary artifacts.
+   * Each entry's role MUST be identified by its `type` and, if the type alone is not sufficient, by its `purpose` (e.g. overlays, AI-enriched variants, agent-security-permissions views).
    * This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
    * Model those as separate ORD resources instead.
    *
-   * The entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;
+   * The entry without a `purpose` value is the primary/default definition for its `(type, mediaType, visibility)`;
    * consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
-   * default per `(type, visibility)` combination.
+   * default per `(type, mediaType, visibility)` combination.
    *
-   * The combination of `type` (or `customType` for `type: "custom"`), `purpose`, and `visibility` MUST
-   * be unique within the list.
+   * The combination of `type` (or `customType` for `type: "custom"`), `mediaType`, `purpose`, and
+   * `visibility` MUST be unique within the list.
    *
    * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
    * If the definitions are added or changed, the `version` MUST be incremented.
@@ -1893,8 +1893,8 @@ export interface EventResourceDefinition {
    * All entries in the definitions list, with or without `purpose`, MUST describe the same
    * underlying resource; see the list property for the full modelling rules.
    *
-   * Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
-   * key for entries in the definitions list.
+   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
+   * uniqueness key for entries in the definitions list.
    *
    * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
    * values standardized by the ORD specification itself; custom values MUST use a vendor- or
@@ -1927,7 +1927,7 @@ export interface EventCompatibility {
  * An [**Entity Type**](../concepts/grouping-and-bundling#entity-type) describes either a business concept / term or an underlying conceptual model (e.g. a business object / domain model).
  * Entity Types can be related to API & Event resources, Data Products and other Entity Types, connecting exposed resources to business semantics.
  *
- * To learn more about the concept, see [Entity Type](../concepts/grouping-and-bundling#entity-type).
+ * To learn more about the concept, see [Entity Type](../concepts/grouping-and-bundling#entity-type) and [Ontologies and Entity Types](../concepts/ontologies.md).
  */
 export interface EntityType {
   /**
@@ -2303,7 +2303,8 @@ export interface Capability {
   /**
    * Type of the Capability
    */
-  type: (string | "agent-skill" | "agent-plugin" | "sap.mdo:mdi-capability:v1" | "workflow" | "custom") & string;
+  type: (string | "agent-skill" | "agent-plugin" | "sap.mdo:mdi-capability:v1" | "workflow" | "ontology" | "custom") &
+    string;
   /**
    * If the fixed `type` enum values need to be extended, an arbitrary `customType` can be provided.
    *
@@ -2522,18 +2523,18 @@ export interface Capability {
    * List of available machine-readable definitions, which describe the resource in detail.
    * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
-   * Every entry MUST describe the *same* underlying resource. Allowed variations are alternative
-   * representations (different formats) and complementary artifacts distinguished by `purpose`
-   * (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+   * Every entry MUST describe the *same* underlying resource.
+   * Allowed variations are alternative representations and complementary artifacts.
+   * Each entry's role MUST be identified by its `type` and, if the type alone is not sufficient, by its `purpose` (e.g. overlays, AI-enriched variants, agent-security-permissions views).
    * This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
    * Model those as separate ORD resources instead.
    *
-   * The entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;
+   * The entry without a `purpose` value is the primary/default definition for its `(type, mediaType, visibility)`;
    * consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
-   * default per `(type, visibility)` combination.
+   * default per `(type, mediaType, visibility)` combination.
    *
-   * The combination of `type` (or `customType` for `type: "custom"`), `purpose`, and `visibility` MUST
-   * be unique within the list.
+   * The combination of `type` (or `customType` for `type: "custom"`), `mediaType`, `purpose`, and
+   * `visibility` MUST be unique within the list.
    *
    * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
    * If the definitions are added or changed, the `version` MUST be incremented.
@@ -2684,7 +2685,19 @@ export interface CapabilityDefinition {
    * Type of the capability resource definition
    */
   type: (
-    string | "agent-skill-zip" | "agent-plugin-zip" | "sap.mdo:mdi-capability-definition:v1" | "arazzo-v1" | "custom"
+    | string
+    | "agent-skill-zip"
+    | "agent-plugin-zip"
+    | "sap.mdo:mdi-capability-definition:v1"
+    | "arazzo-v1"
+    | "rdf-v1.1"
+    | "rdfs-v1.1"
+    | "owl-v2"
+    | "shacl-v1.0"
+    | "linkml"
+    | "ossie-ontology"
+    | "sap-csn-interop-effective-v1"
+    | "custom"
   ) &
     string;
   /**
@@ -2698,7 +2711,14 @@ export interface CapabilityDefinition {
   /**
    * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
    * A consuming application can use this information to know which file format parser it needs to use.
-   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   * The same definition can be published in several serializations, with one definition entry per `mediaType`.
+   *
+   * The `mediaType` MUST match the definition `type`:
+   * `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, and `shacl-v1.0` MUST use an RDF 1.1 serialization, which SHOULD be `text/turtle`, `application/ld+json`, or `application/rdf+xml`.
+   * `linkml` and `ossie-ontology` MUST use `application/yaml` or `application/json`.
+   * `sap-csn-interop-effective-v1` and `sap.mdo:mdi-capability-definition:v1` MUST use `application/json`.
+   * `arazzo-v1` MUST use `application/json` or `application/yaml`.
+   * `agent-skill-zip` and `agent-plugin-zip` MUST use `application/zip`.
    *
    * If no Media Type is registered for the referenced file,
    * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
@@ -2742,8 +2762,8 @@ export interface CapabilityDefinition {
    * All entries in the definitions list, with or without `purpose`, MUST describe the same
    * underlying resource; see the list property for the full modelling rules.
    *
-   * Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
-   * key for entries in the definitions list.
+   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
+   * uniqueness key for entries in the definitions list.
    *
    * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
    * values standardized by the ORD specification itself; custom values MUST use a vendor- or
@@ -3635,8 +3655,8 @@ export interface AgentDefinition {
    * All entries in the definitions list, with or without `purpose`, MUST describe the same
    * underlying resource; see the list property for the full modelling rules.
    *
-   * Together with `type` (or `customType`) and `visibility`, `purpose` forms the uniqueness
-   * key for entries in the definitions list.
+   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
+   * uniqueness key for entries in the definitions list.
    *
    * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
    * values standardized by the ORD specification itself; custom values MUST use a vendor- or

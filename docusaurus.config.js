@@ -22,6 +22,10 @@ const generatedDocSources = {
     "examples/documents/document-entity-types.json",
   "spec-v1/examples/document-integration-dependencies.md":
     "examples/documents/document-integration-dependencies.jsonc",
+  "spec-v1/examples/document-ontologies.md":
+    "examples/documents/document-ontologies.json",
+  "spec-v1/examples/document-ontology-agent.md":
+    "examples/documents/document-ontology-agent.json",
   "spec-v1/examples/document-overlays.md":
     "examples/documents/document-overlays.json",
   "spec-v1/examples/document-poc.md": "examples/documents/document-poc.jsonc",
