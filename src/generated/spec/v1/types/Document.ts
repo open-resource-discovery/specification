@@ -3511,9 +3511,10 @@ export interface Agent {
    * Optional list of machine-readable definitions that describe the Agent itself, independently of its exposed API protocols.
    * All entries MUST describe the same Agent; different types MAY provide complementary information.
    *
-   * The entry without a `purpose` value is the primary/default definition for its `type` and effective `visibility`;
+   * The entry without a `purpose` value is the primary/default definition for its `type`, `mediaType`, and effective `visibility`;
    * consumers that don't filter by `purpose` MUST fall back to it.
-   * The combination of `type`, `purpose`, and effective `visibility` MUST be unique within the list.
+   * There SHOULD be exactly one such default per `type`, `mediaType`, and effective `visibility` combination.
+   * The combination of `type`, `mediaType`, `purpose`, and effective `visibility` MUST be unique within the list.
    *
    * A2A Agent Cards MUST be provided through the exposed API Resource's `resourceDefinitions`.
    *
