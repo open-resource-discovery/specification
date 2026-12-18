@@ -10,6 +10,41 @@ const base = data.levels["sap:base:v1"];
 const core = data.levels["sap:core:v1"];
 
 describe("Effective policy requirements", () => {
+  it("removes the Documentation title length rule from inline requirements", () => {
+    const documentation = data.levels["sap:documentation:v1"];
+    assert.equal(
+      JSON.stringify(documentation).includes("title.max-length"),
+      false,
+    );
+    assert.ok(
+      documentation.noteRulesByAnchor["api-resource_title"].some(
+        (rule) => rule.id === "title.forbidden-status-terms",
+      ),
+    );
+  });
+
+  it("publishes dated policy history separately from inline requirements", () => {
+    for (const slug of [
+      "sap-base-v1",
+      "sap-core-v1",
+      "sap-documentation-v1",
+      "sap-dp-v1",
+    ]) {
+      const page = fs.readFileSync(
+        `docs/spec-extensions/policy-levels/${slug}.md`,
+        "utf8",
+      );
+      assert.match(page, /## Changelog/);
+      assert.match(page, /### 2026-/);
+    }
+    for (const level of Object.values(data.levels)) {
+      assert.equal(
+        level.generalRules.some((rule) => rule.section === "Changelog"),
+        false,
+      );
+    }
+  });
+
   it("keeps the complete Base general requirements in Core", () => {
     for (const baseRule of base.generalRules) {
       const inherited = core.generalRules.find(

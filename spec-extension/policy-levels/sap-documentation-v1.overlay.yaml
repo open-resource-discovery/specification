@@ -241,3 +241,10 @@ rules:
     title: Keep existing `x-sap-` OpenAPI extensions
     note: |
       For OpenAPI documents which are already published on Business Accelerator Hub, the existing `x-sap-` extension properties MUST be kept even if the information is now also in the ORD Document. This is to not break end-consumers that only have access to the OpenAPI file. We MAY remove this requirement in the future, by automatically post-processing the ORD information into the OpenAPI files centrally (feature request).
+changelog:
+  - date: "2026-12-18"
+    changes:
+      - "Removed the constraint that all `title` values (except link titles) MUST NOT exceed 120 characters. ([#276](https://github.com/open-resource-discovery/specification/pull/276))"
+  - date: "2026-10-05"
+    changes:
+      - "Introduced this policy level with the title, description, and short description constraints previously defined in `sap:core:v1`. ([#199](https://github.com/open-resource-discovery/specification/pull/199))"

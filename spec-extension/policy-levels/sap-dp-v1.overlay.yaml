@@ -19,3 +19,7 @@ rules:
     title: Publish at least one static perspective
     note: |
       SAP applications and services publishing Data Products under this policy MUST publish at least one applicable static perspective (`system-type`, `system-version`, or both).
+changelog:
+  - date: "2026-10-02"
+    changes:
+      - "SAP applications and services publishing Data Products under this policy level MUST publish at least one applicable static perspective. ([#179](https://github.com/open-resource-discovery/specification/pull/179))"
