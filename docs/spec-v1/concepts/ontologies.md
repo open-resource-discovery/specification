@@ -108,16 +108,12 @@ The [workforce system](../examples/document-ontologies) and [assistant system](.
 The [A2A Agent Card](./ai-agents-and-protocols.md#exposing-capabilities-interaction) describes the interaction API; its protocol-level skills are distinct from ORD [`agent-skill` Capabilities](./ai-agents-and-protocols.md#agent-skills-as-capabilities).
 [Skills and plugins](./ai-agents-and-protocols.md#agent-skills-plugins-and-workflows) use the same dependency mechanism when they need ontology definitions or APIs.
 
-## Scope and relationship to domain, data, and API models
+## Ontology scope
 
-Ontologies in ORD can range from conceptual domain models to implementation-aligned semantic models.
-ORD has no property for declaring a model level, and the definition language does not determine it, so providers can explain the scope in the Capability's description and relationships.
-
-- **Domain models:** A conceptual ontology defines business concepts, relationships, classifications, and rules independently of any storage format or wire contract.
-  A domain model can also include state, behavior, and domain events that an ontology does not always capture.
-- **Data models:** A data-aligned ontology (for example, using SHACL, LinkML, or CSN Interop) formalizes concrete structures, properties, keys, and validation constraints, and can reference its conceptual Entity Types through `relatedEntityTypes`.
-- **API contracts:** An ontology does not replace an API's native contract (such as OpenAPI, OData, GraphQL, or MCP), which remains authoritative for operations, payloads, and protocol behavior.
-  When an ontology specifically formalizes the semantics of the concepts exposed by an API, it can reference that API Resource through `relatedApiResources` while linking to the shared concepts through `relatedEntityTypes`.
+An ontology can stay purely conceptual (business concepts, relationships, and rules) or formalize concrete data structures and validation constraints (for example, with SHACL, LinkML, or CSN Interop).
+In both cases, it complements rather than replaces technical contracts: API and Event definitions remain authoritative for operations, payloads, and protocol behavior.
+Ontology definitions can include [schema axioms and stable reference individuals or controlled values](https://www.w3.org/TR/owl2-syntax/#Axioms), while operational instance data, populated knowledge graphs, and query interfaces (such as SPARQL) remain downstream concerns.
+Use the Capability's description, `relatedEntityTypes`, and `relatedApiResources` to make its scope clear to consumers.
 
 ## Definition type and serialization
 
@@ -145,8 +141,9 @@ OWL's [RDF-based semantics](https://www.w3.org/TR/owl2-rdf-based-semantics/) ext
 Use `owl-v2` for that ontology; ordinary use of `rdfs:label`, `rdfs:subClassOf`, or other RDF/RDFS terms needs neither extra definition entries nor a combined profile.
 Use `rdfs-v1.1` for vocabularies that define RDFS classes, properties, hierarchies, domains, and ranges without claiming OWL semantics.
 
-The generic `rdf-v1.1` type SHOULD be used when no more specific type applies.
+Use the generic `rdf-v1.1` type for RDF 1.1 graphs when no more specific RDF-based type (such as `rdfs-v1.1`, `owl-v2`, or `shacl-v1.0`) applies.
 Its [`purpose`](../index.md#one-resource-one-definition-set) SHOULD identify the graph's role if that role is otherwise unclear, such as `example:ontology-mappings` for a mapping graph.
+For formats not covered by a built-in type, use a [Specification ID](./identifiers.md#specification-id).
 
 ### Native LinkML and Ossie models
 
@@ -161,46 +158,13 @@ The separate Ossie core semantic-model and mapping formats need their own [Speci
 An Ossie ontology document MUST declare its specification version in its `version` property; this is separate from the Capability's ORD `version`.
 The upstream specification is currently in development, so consumers need to check support for that version.
 
-### Business vocabularies with SKOS
+### Multiple definitions and processing profiles
 
-[SKOS](https://www.w3.org/TR/skos-reference/) describes business vocabularies, thesauri, taxonomies, classification schemes, and code lists.
-Examples include [EuroVoc](https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/eurovoc), the [Library of Congress Subject Headings](https://id.loc.gov/authorities/subjects.html), and [AGROVOC](https://www.fao.org/agrovoc/).
-
-SKOS is an RDF vocabulary, not a separate definition type.
-A standalone SKOS concept scheme uses `rdf-v1.1`; one included in an OWL ontology uses `owl-v2`.
-An ontology can align concepts with external vocabularies through properties such as `skos:exactMatch` and `skos:closeMatch`.
-These alignments belong in the definition, rather than in ORD resource relationships.
-A SKOS concept scheme alone does not constrain the allowed values in a data model.
-
-### Publishing multiple serializations
-
-Publishers MAY provide the same definition in several serializations, using the same `type` and a different `mediaType` for each entry.
-For example, an OWL ontology can have JSON-LD and Turtle definitions, both using `owl-v2`.
-Consumers select a serialization they support; the [resource definition rules](../index.md#one-resource-one-definition-set) govern uniqueness and default selection.
-
-### Publishing OWL and SHACL together
-
-An OWL ontology and complementary SHACL shapes MAY be separate definitions of the same Capability.
-Their types distinguish their roles, and SHACL validation does not imply OWL reasoning.
-
-### Combined processing profiles
-
-If no single built-in type identifies the required processing contract, the artifact SHOULD use a [Specification ID](./identifiers.md#specification-id) that defines the combined profile.
-For example, a profile can require both OWL reasoning and SHACL validation of one artifact.
-Ordinary RDF/RDFS vocabulary use within an OWL ontology remains covered by `owl-v2`.
-Listing the same URL under several types does not specify how to process the graph.
-
-### RDF and RDFS versions
-
-The built-in types target RDF 1.1 and RDF Schema 1.1.
-[RDF 1.1 changed the RDF 1.0 model](https://www.w3.org/TR/rdf11-new/), while [RDF Schema 1.1 retained the technical content of the 2004 Recommendation](https://www.w3.org/TR/rdf-schema/#sotd).
-A legacy contract requiring a version distinction not covered by a built-in type can use a Specification ID.
-
-## Schema axioms and individual assertions
-
-OWL definitions can contain [schema axioms and assertions about individuals](https://www.w3.org/TR/owl2-syntax/#Axioms), including stable reference individuals and controlled values.
-Closed enumerations can be expressed with [OWL `ObjectOneOf` and `DataOneOf`](https://www.w3.org/TR/owl2-syntax/#Enumeration_of_Individuals).
-Operational instance data, populated knowledge graphs, and their query interfaces remain downstream concerns.
+- **Multiple serializations:** Publishers MAY provide the same definition in several serializations by using the same `type` with different `mediaType` values (for example, `owl-v2` in JSON-LD and Turtle).
+  The [resource definition rules](../index.md#one-resource-one-definition-set) govern uniqueness and default selection.
+- **Complementary definitions:** An OWL ontology and complementary SHACL shapes MAY be published as separate definitions of the same Capability (`owl-v2` and `shacl-v1.0`).
+  Their types distinguish their roles, and SHACL validation does not imply OWL reasoning.
+- **Combined or legacy profiles:** When one artifact requires a combined processing contract (such as both OWL reasoning and SHACL validation) or a legacy version not covered by a built-in type (such as RDF 1.0), use a [Specification ID](./identifiers.md#specification-id) rather than listing the same URL under several types.
 
 ## Mapping Entity Types to ontology concepts
 
@@ -228,8 +192,3 @@ Execution and reasoning remain consumer responsibilities.
 
 Where possible, derive overlapping definitions from a single maintained source and update affected [resource versions](./versioning-and-lifecycle.md#versioning) when that source changes.
 Ontologies incorporating external content need a process for tracking imported sources and versions.
-
-## SPARQL access
-
-Publishing an ontology does not imply a provider-side [SPARQL endpoint](https://www.w3.org/TR/sparql11-query/).
-An aggregator or knowledge graph can offer a query interface; ORD does not standardize that access.

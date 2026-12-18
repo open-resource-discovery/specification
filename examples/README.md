@@ -21,9 +21,9 @@ Some of them are used in `src/overlay-merge` tests together with existing metada
 
 ## Ontology examples
 
-[document-ontologies.json](documents/document-ontologies.json) publishes the Workforce provider's ontology Capability, Entity Types, and MCP API.
-[document-ontology-agent.json](documents/document-ontology-agent.json) publishes a separate provider's Workforce Assistant, its A2A interface, and its dependency on the Workforce ontology and MCP API.
-The Agent references the provider's Entity Types for domain context and uses Integration Dependency aspects to declare the two required resources.
+[document-ontologies.json](documents/document-ontologies.json) publishes the workforce system's ontology Capability, Entity Types, and MCP API.
+[document-ontology-agent.json](documents/document-ontology-agent.json) publishes a separate assistant system's Workforce Assistant, its A2A interface, and its dependency on the Workforce ontology and MCP API.
+The Agent references the workforce system's Entity Types for domain context and uses Integration Dependency aspects to declare the two required resources.
 Its interaction API references the [Workforce Assistant Agent Card](definitions/WorkforceAssistantcard.json).
 The referenced artifacts are included under `definitions/`:
 

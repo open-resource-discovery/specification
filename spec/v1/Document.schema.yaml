@@ -3716,7 +3716,7 @@ definitions:
               Its definitions SHOULD use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, `sap-csn-interop-effective-v1`, or an appropriate Specification ID.
               To publish the same definition in several serializations, use the same `type` with different `mediaType` values.
               OWL ontology definitions and complementary SHACL shapes definitions MAY be published together.
-              See [Ontologies](../concepts/ontologies.md) for guidance on choosing a definition type, serializations, combined profiles, and content.
+              See [Ontologies and Entity Types](../concepts/ontologies.md) for guidance on choosing a definition type, serializations, combined profiles, and content.
           - const: custom
             description: |-
               If chosen, `customType` MUST be provided.
@@ -4033,7 +4033,7 @@ definitions:
               A native [Apache Ossie ontology document](https://github.com/apache/ossie/blob/main/ontology/ontology.md) describing enterprise concepts, relationships, and business rules.
               This type identifies the ontology format, rather than the separate Ossie core semantic-model or mapping formats.
               The document MUST declare the applicable Ossie specification version in its `version` property.
-              The upstream ontology specification is currently in development; consumers must check support for the declared version.
+              The upstream ontology specification is currently in development; consumers need to check support for the declared version.
 
               The `mediaType` MUST be set to `application/yaml` or `application/json`.
               The capability `type` SHOULD be set to `ontology`.
