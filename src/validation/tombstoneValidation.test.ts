@@ -33,6 +33,11 @@ describe("Tombstone identity", () => {
     });
   }
 
+  it("rejects tombstones with no identity property", () => {
+    assert.equal(validate({ ...tombstone }), false);
+    assert.ok(validate.errors?.some((error) => error.keyword === "oneOf"));
+  });
+
   it("rejects tombstones with multiple identity properties", () => {
     for (const identity of [
       { ordId: identities.ordId, groupId: identities.groupId },

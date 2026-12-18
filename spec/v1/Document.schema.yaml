@@ -6097,14 +6097,6 @@ definitions:
     type: object
     title: Tombstone
     x-ums-type: "ignore"
-    # json-schema-to-typescript does not enforce required-only oneOf branches.
-    tsType: >-
-      { removalDate: string; description?: string; [key: string]: unknown } &
-      (
-        { ordId: string; groupId?: never; groupTypeId?: never } |
-        { ordId?: never; groupId: string; groupTypeId?: never } |
-        { ordId?: never; groupId?: never; groupTypeId: string }
-      )
     description: |-
       A tombstone indicates that a previously published ORD resource or taxonomy has been removed / decommissioned / archived.
       This MUST be indicated explicitly, so ORD aggregators and consumers can learn about the removal.
