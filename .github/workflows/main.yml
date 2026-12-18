@@ -41,6 +41,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Verify the generated configuration workbook
+        run: node --test .github/tests/tabular-export.test.mjs
+
       - name: Build
         run: npm run build:docusaurus
         env:
