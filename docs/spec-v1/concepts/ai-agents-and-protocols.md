@@ -50,7 +50,8 @@ Skills and plugins can also declare their own requirements, such as reading orde
 
 The central Integration Dependency box represents the shared concept.
 The JSON examples below use separate dependencies for the Agent and the skill/plugin. Each provider describes its own integration requirements.
-All snippets are excerpts from the [complete example documents](#example). After the Agent example, repeated generic metadata is omitted to focus on each relationship.
+The JSON examples are based on the [complete example documents](#example).
+After the Agent example, repeated generic metadata is omitted to focus on each relationship.
 
 ```json
 {
@@ -67,6 +68,14 @@ All snippets are excerpts from the [complete example documents](#example). After
       "partOfProducts": ["sap.foo:product:Fulfillment:"],
       "relatedEntityTypes": ["foo.orders:entityType:Order:v1"],
       "exposedApiResources": [{"ordId": "sap.foo:apiResource:FulfillmentAgent:v1"}],
+      "definitions": [
+        {
+          "type": "example:agent-objectives:v1",
+          "mediaType": "application/json",
+          "url": "/definitions/fulfillment-agent-objectives.json",
+          "visibility": "internal"
+        }
+      ],
       "integrationDependencies": [
         "sap.foo:integrationDependency:OrderProcessing:v1",
         "sap.foo:integrationDependency:OrderAssistance:v1"
@@ -85,6 +94,28 @@ Key aspects of this example:
 - **`integrationDependencies`**: Declares what external resources the agent requires to function
 - **`relatedEntityTypes`**: Documents which domain business entities the agent operates on
 - **`labels`**: Extensible key-value pairs for additional metadata like LLM models used
+
+## Agent Definitions
+
+An Agent MAY use `definitions` to link machine-readable information describing the Agent itself, independently of its exposed API protocols.
+Each `type` is a [Specification ID](./identifiers.md#specification-id).
+The example uses `example:agent-objectives:v1`, a fictitious format for structured objectives, priorities, and success criteria.
+The [objectives file](https://github.com/open-resource-discovery/specification/blob/main/examples/definitions/fulfillment-agent-objectives.json) describes what the Fulfillment Agent is intended to achieve, independently of its interaction protocol.
+The format is illustrative; ORD does not standardize its fields or semantics.
+
+For example, one objective is:
+
+```json
+{
+  "id": "fulfill-orders",
+  "priority": "primary",
+  "description": "Complete eligible orders and identify orders that need human intervention.",
+  "successCriteria": [
+    "Each requested order has a confirmed outcome.",
+    "Orders requiring human intervention include a reason and a next step."
+  ]
+}
+```
 
 ## Connectivity & Protocols
 
@@ -133,6 +164,7 @@ Here's an example of an A2A API Resource linked to an agent:
 ```
 
 The `resourceDefinitions` with type `a2a-agent-card` points to the full A2A Agent Card, which contains detailed capability information like skills, input/output modes, and security schemes.
+A2A Agent Cards MUST NOT be attached directly through `Agent.definitions`.
 
 ### Consuming Capabilities (Dependencies)
 

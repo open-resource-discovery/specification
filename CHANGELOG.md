@@ -12,6 +12,8 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ### Added
 
+- Added optional `Agent.definitions` and the beta `AgentDefinition` object for machine-readable information describing the Agent itself, independently of its exposed API protocols.
+  Definition types use Specification IDs; A2A Agent Cards remain definitions of the Agent's exposed API Resource.
 - Added support for authority-registered Vendor ORD IDs and optional `Vendor.vendorNamespaces` for declaring responsibility for multiple top-level vendor namespaces.
   Existing namespace-aligned Vendor IDs remain supported.
   Each declared or implied vendor namespace MUST resolve to exactly one Vendor in an ORD aggregation.

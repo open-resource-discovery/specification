@@ -63,6 +63,14 @@
         "sap.foo:integrationDependency:OrderProcessing:v1",
         "sap.foo:integrationDependency:OrderAssistance:v1"
       ],
+      "definitions": [
+        {
+          "type": "example:agent-objectives:v1",
+          "mediaType": "application/json",
+          "url": "/definitions/fulfillment-agent-objectives.json",
+          "visibility": "internal"
+        }
+      ],
       "partOfGroups": [
         "sap.foo:process:sap.foo:Fulfillment"
       ],
