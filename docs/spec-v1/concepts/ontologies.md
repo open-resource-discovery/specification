@@ -147,6 +147,7 @@ The `mediaType` names the serialization that a consumer must parse.
 
 RDF Schema, OWL, and SHACL are not serialization formats, and they are not mutually exclusive.
 Their terms can appear in the same RDF graph, where each keeps its own meaning and role.
+OWL's [RDF-based semantics](https://www.w3.org/TR/owl2-rdf-based-semantics/) extends RDFS semantics, so an OWL ontology commonly uses RDF and RDFS vocabulary alongside OWL axioms.
 
 | Definition `type` | Use for | `mediaType` |
 | --- | --- | --- |
@@ -165,6 +166,8 @@ Other RDF 1.1 serializations MAY be used, but consumers might not support them.
 
 A known RDFS, OWL, or SHACL artifact SHOULD use the matching type instead of describing its semantics only through `purpose`.
 Use `rdfs-v1.1` for lightweight vocabularies that define only RDFS classes, properties, hierarchies, domains, and ranges, and do not claim OWL semantics.
+Use `owl-v2` when the artifact claims OWL semantics, including when it uses `rdfs:label`, `rdfs:subClassOf`, or other RDF/RDFS terms.
+This ordinary combination needs neither additional RDF/RDFS definition entries nor a custom combined profile.
 
 The generic `rdf-v1.1` type SHOULD be used when no more specific type applies.
 Its `purpose` SHOULD identify the graph's role if that role is not otherwise clear, such as mappings, annotations, or controlled values.
@@ -239,9 +242,11 @@ An OWL ontology and a complementary SHACL shapes graph MAY be published as separ
 Their definition types already distinguish them, so they do not need a `purpose` for this reason.
 The SHACL shapes can refer to OWL classes and properties, but SHACL validation does not imply OWL reasoning.
 
-### Graphs that combine several specifications
+### Combined processing profiles
 
-If one RDF graph intentionally combines several specifications, it SHOULD use a [Specification ID](./identifiers.md#specification-id) that defines the combined profile.
+If an artifact requires a processing contract that no single built-in definition type identifies, it SHOULD use a [Specification ID](./identifiers.md#specification-id) that defines the combined profile.
+For example, a profile can require both OWL reasoning and SHACL validation of one artifact.
+Ordinary RDF/RDFS vocabulary use within an OWL ontology remains covered by `owl-v2`.
 Listing the same URL under several built-in types does not tell consumers how to process the graph or which entailment regime applies.
 
 ### RDF and RDFS versions
