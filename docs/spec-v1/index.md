@@ -450,21 +450,31 @@ The response contains the requested resource and MAY include related ORD informa
 
 #### Resource Definitions
 
-[ORD resources](#ord-resource) like APIs and Events reference [resource definitions](#resource-definition), which are machine-readable documents that describe the resource's interface in detail. These use industry-standard formats such as [OpenAPI](https://www.openapis.org/), [AsyncAPI](https://www.asyncapi.com/), JSON Schema, or WSDL.
+[ORD resources](#ord-resource) such as API Resources, Event Resources, Capabilities, Entity Types, Agents, and Overlay Resources can reference [resource definitions](#resource-definition), which are machine-readable documents that describe the resource in detail (for example, its interface, internal model, workflow, objectives, configuration, or patch instructions).
+These use industry-standard or domain-specific formats such as [OpenAPI](https://www.openapis.org/), [AsyncAPI](https://www.asyncapi.com/), OData CSDL/EDMX, CSN Interop, Arazzo, JSON Schema, or WSDL.
 
-ORD does not aim to replace these standards. Instead, it discovers and transports them alongside shared metadata. The ORD layer adds common properties (like `version`, `visibility`, `releaseStatus`), [taxonomy](#ord-taxonomy) (via `Package`, `Product`, etc.), and relationships between resources.
+ORD does not aim to replace these standards.
+Instead, it discovers and transports them alongside shared metadata.
+The ORD layer adds common properties (like `version`, `visibility`, `releaseStatus`), [taxonomy](#ord-taxonomy) (via `Package`, `Product`, etc.), and relationships between resources.
 
 ##### One resource, one definition set
 
-Every ORD resource that carries machine-readable definitions (API Resource, Event Resource, Capability, Entity Type, [Agent](./concepts/ai-agents-and-protocols.md#agent-definitions)) describes exactly one logical resource.
-Its definitions list (`resourceDefinitions`, or `definitions` on Capability, Entity Type, and Agent) is NOT a bundling mechanism: multiple distinct resources (different feature areas, endpoint groups, or lifecycles) MUST each be modelled as their own ORD resource, so ORD-level properties like `version`, `visibility`, `releaseStatus`, ownership, and taxonomy stay meaningful.
+Every ORD resource that carries machine-readable definitions (API Resource, Event Resource, Capability, Entity Type, [Agent](./concepts/ai-agents-and-protocols.md#agent-definitions), and Overlay Resource) describes exactly one logical resource.
+Its definitions list (`resourceDefinitions` on API and Event Resources, or `definitions` on Capability, Entity Type, Agent, and Overlay Resources) is NOT a bundling mechanism: multiple distinct resources (different feature areas, endpoint groups, or lifecycles) MUST each be modelled as their own ORD resource, so ORD-level properties like `version`, `visibility`, `releaseStatus`, ownership, and taxonomy stay meaningful.
 
-Within a single resource, the list MAY still hold several entries, but they must all describe the same underlying resource. Additional entries beyond the default exist to carry complementary artifacts (overlays, AI-enriched variants, agent-security-permissions views, …) and, where supported, are distinguished via the `purpose` property.
+Within a single resource, the list MAY hold several entries, and all entries MUST describe the same underlying resource:
 
-The entry *without* a `purpose` is the primary / default definition, and there SHOULD be exactly one per `(type, mediaType, visibility)` combination.
-This allows the same definition to be published in several serialization formats, such as JSON-LD and Turtle.
-Consumers that don't explicitly ask for a specific `purpose` MUST fall back to the default entry with the highest `visibility` they are entitled to see.
-Values under the `ord:` namespace are reserved for the ORD specification; custom purposes MUST use their own namespace prefix.
+- **Definition `type`:** Different definition types MAY describe different aspects or concerns of the same resource (for example, an OpenAPI interface contract alongside a CSN model, or Agent objectives alongside evaluation criteria).
+- **Complementary `purpose`:** Where supported (API Resource, Event Resource, Capability, Entity Type, and Agent definitions), `purpose` MAY distinguish complementary variants intended for different uses, aspects, or concerns (such as `ord:ai-enrichment` or `ord:agent-security-permissions`).
+  Values under the `ord:` namespace are reserved for the ORD specification; custom purposes MUST use their own namespace prefix.
+- **Serialization `mediaType`:** Entries that differ only in `mediaType` MUST convey semantically equivalent content; only the serialization format differs (for example, the same OpenAPI 3 definition serialized as `application/json` and `text/yaml`).
+
+To uniquely identify and select a concrete definition entry within a resource's definitions list, the combination of effective `type` (`customType` when `type` is `"custom"`), `mediaType`, effective `visibility` (including inheritance from the resource when omitted), and `purpose` (where omitted `purpose` represents the absence of a purpose) MUST be unique within the list.
+For Overlay Resources, where output `purpose` is declared on the `Overlay` resource itself, uniqueness within `Overlay.definitions` is `(type, mediaType, effective visibility)`.
+
+Where `purpose` is supported, an entry *without* a `purpose` is the primary / default definition for its `(effective type, effective visibility)` logical definition, which MAY be provided in multiple equivalent `mediaType` serializations (at most one default per `mediaType`).
+There SHOULD be a default definition without `purpose` for each `(effective type, effective visibility)` combination.
+Consumers that do not explicitly ask for a specific `purpose` MUST fall back to a default entry with the highest `visibility` they are entitled to see, if one is present.
 
 New overlay publications SHOULD use standalone [Overlay Resources](./interfaces/Document.md#overlay) in an ORD Document's `overlays` array, with patch files referenced through `definitions`.
 Attaching `ord:overlay:v1` or `oas-overlay-v1` files as API or Event resource definitions is deprecated; existing publications remain valid and supported.
@@ -480,7 +490,7 @@ The Overlay Resource's `visibility` governs access to the overlay and the merged
 Output `purpose` belongs on the Overlay Resource; different output purposes require separate Overlay Resources.
 For field details, see [Overlay Resource](./interfaces/Document.md#overlay) and [Overlay Resource Target](./interfaces/Document.md#overlay-resource-target).
 
-For details on how resource definitions are referenced, see the `resourceDefinitions` property on [API Resource](./interfaces/Document.md#api-resource) and [Event Resource](./interfaces/Document.md#event-resource) in the interface documentation.
+For details on how definitions are referenced, see `resourceDefinitions` on [API Resource](./interfaces/Document.md#api-resource) and [Event Resource](./interfaces/Document.md#event-resource), and `definitions` on [Capability](./interfaces/Document.md#capability), [Entity Type](./interfaces/Document.md#entity-type), [Agent](./interfaces/Document.md#agent), and [Overlay](./interfaces/Document.md#overlay) in the interface documentation.
 When consumed via an [ORD aggregator](#ord-aggregator), the aggregator may [host the resource definitions](#hosting-resource-definitions) for easier access.
 
 #### Consumer Perspective
@@ -860,8 +870,9 @@ A **human-consumption resource** is a [resource](#resource) that is meant for hu
 
 #### Resource Definition
 
-A **resource definition** is a machine-readable, structured document defining the inputs and outputs of a [machine-readable resource](#machine-readable-resource) in a standardized format.
-It is primarily designed for automated processing, not human consumption. See also [definition](https://webapi-discovery.github.io/rfcs/rfc0001.html#definitions) by the [W3 WebAPI Discovery Community Group](https://www.w3.org/community/web-api-discovery/).
+A **resource definition** is a machine-readable, structured document describing a [machine-readable resource](#machine-readable-resource) (for example, its interface, internal model, workflow, objectives, or configuration) in a standardized or domain-specific format.
+It is primarily designed for automated processing, not human consumption.
+See also [definition](https://webapi-discovery.github.io/rfcs/rfc0001.html#definitions) by the [W3 WebAPI Discovery Community Group](https://www.w3.org/community/web-api-discovery/).
 
 #### Product
 

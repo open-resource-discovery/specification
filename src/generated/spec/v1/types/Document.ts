@@ -703,17 +703,24 @@ export interface ApiResource {
    * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
    * Every entry MUST describe the *same* underlying resource.
-   * Allowed variations are alternative representations and complementary artifacts.
-   * Each entry's role MUST be identified by its `type` and, if the type alone is not sufficient, by its `purpose` (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+   * Different definition `type` values MAY describe different aspects or concerns of the resource,
+   * and `purpose` MAY distinguish complementary variants
+   * (such as AI-enriched variants or agent-security-permissions views).
+   * Entries that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
    * This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
    * Model those as separate ORD resources instead.
    *
-   * The entry without a `purpose` value is the primary/default definition for its `(type, mediaType, visibility)`;
-   * consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
-   * default per `(type, mediaType, visibility)` combination.
+   * The entry without a `purpose` value is the primary/default definition for its `(effective type, effective visibility)`;
+   * it MAY be provided in multiple equivalent `mediaType` serializations.
+   * There SHOULD be a default definition without `purpose` for each `(effective type, effective visibility)` combination
+   * (at most one per `mediaType`).
+   * Consumers that don't filter by `purpose` MUST fall back to a default entry with the highest `visibility`
+   * they are entitled to see, if one is present.
    *
-   * The combination of `type` (or `customType` for `type: "custom"`), `mediaType`, `purpose`, and
-   * `visibility` MUST be unique within the list.
+   * To uniquely identify and select a concrete definition entry, the combination of effective `type`
+   * (`customType` when `type` is `"custom"`), `mediaType`, effective `visibility` (including inheritance from the resource),
+   * and `purpose` (where omitted `purpose` is treated as the absence of a purpose) MUST be unique within the list.
    *
    * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
    * If the definitions are added or changed, the `version` MUST be incremented.
@@ -1063,11 +1070,13 @@ export interface ApiResourceDefinition {
   /**
    * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
    * A consuming application can use this information to know which file format parser it needs to use.
-   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   *
+   * Entries in a definitions list that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
+   * For example, an OpenAPI 3 definition MAY be provided in both `application/json` and `text/yaml` with equivalent content.
    *
    * If no Media Type is registered for the referenced file,
    * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
-   *
    */
   mediaType: string;
   /**
@@ -1102,13 +1111,13 @@ export interface ApiResourceDefinition {
    */
   accessStrategies?: [MetadataDefinitionAccessStrategy, ...MetadataDefinitionAccessStrategy[]];
   /**
-   * Marks a resource definition as a *complementary* variant of the resource's default definition,
-   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+   * Marks a definition entry as a *complementary* variant intended for a specific purpose, aspect, or concern
+   * (for example, an AI-enriched variant or an agent-security-permissions view).
    * All entries in the definitions list, with or without `purpose`, MUST describe the same
    * underlying resource; see the list property for the full modelling rules.
    *
-   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
-   * uniqueness key for entries in the definitions list.
+   * Together with effective `type` (`customType` when `type` is `"custom"`), `mediaType`, and effective `visibility`,
+   * `purpose` forms the uniqueness and selection key for entries in the definitions list.
    *
    * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
    * values standardized by the ORD specification itself; custom values MUST use a vendor- or
@@ -1620,17 +1629,24 @@ export interface EventResource {
    * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
    * Every entry MUST describe the *same* underlying resource.
-   * Allowed variations are alternative representations and complementary artifacts.
-   * Each entry's role MUST be identified by its `type` and, if the type alone is not sufficient, by its `purpose` (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+   * Different definition `type` values MAY describe different aspects or concerns of the resource,
+   * and `purpose` MAY distinguish complementary variants
+   * (such as AI-enriched variants or agent-security-permissions views).
+   * Entries that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
    * This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
    * Model those as separate ORD resources instead.
    *
-   * The entry without a `purpose` value is the primary/default definition for its `(type, mediaType, visibility)`;
-   * consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
-   * default per `(type, mediaType, visibility)` combination.
+   * The entry without a `purpose` value is the primary/default definition for its `(effective type, effective visibility)`;
+   * it MAY be provided in multiple equivalent `mediaType` serializations.
+   * There SHOULD be a default definition without `purpose` for each `(effective type, effective visibility)` combination
+   * (at most one per `mediaType`).
+   * Consumers that don't filter by `purpose` MUST fall back to a default entry with the highest `visibility`
+   * they are entitled to see, if one is present.
    *
-   * The combination of `type` (or `customType` for `type: "custom"`), `mediaType`, `purpose`, and
-   * `visibility` MUST be unique within the list.
+   * To uniquely identify and select a concrete definition entry, the combination of effective `type`
+   * (`customType` when `type` is `"custom"`), `mediaType`, effective `visibility` (including inheritance from the resource),
+   * and `purpose` (where omitted `purpose` is treated as the absence of a purpose) MUST be unique within the list.
    *
    * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
    * If the definitions are added or changed, the `version` MUST be incremented.
@@ -1831,7 +1847,7 @@ export interface EventResource {
   systemInstanceAware?: boolean;
 }
 /**
- * Link and categorization of a machine-readable API definition.
+ * Link and categorization of a machine-readable event definition.
  * For example, AsyncAPI or OpenAPI with callbacks, etc.
  */
 export interface EventResourceDefinition {
@@ -1850,11 +1866,13 @@ export interface EventResourceDefinition {
   /**
    * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
    * A consuming application can use this information to know which file format parser it needs to use.
-   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   *
+   * Entries in a definitions list that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
+   * For example, an OpenAPI 3 definition MAY be provided in both `application/json` and `text/yaml` with equivalent content.
    *
    * If no Media Type is registered for the referenced file,
    * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
-   *
    */
   mediaType: string;
   /**
@@ -1889,13 +1907,13 @@ export interface EventResourceDefinition {
    */
   visibility?: "public" | "internal" | "private";
   /**
-   * Marks a resource definition as a *complementary* variant of the resource's default definition,
-   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+   * Marks a definition entry as a *complementary* variant intended for a specific purpose, aspect, or concern
+   * (for example, an AI-enriched variant or an agent-security-permissions view).
    * All entries in the definitions list, with or without `purpose`, MUST describe the same
    * underlying resource; see the list property for the full modelling rules.
    *
-   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
-   * uniqueness key for entries in the definitions list.
+   * Together with effective `type` (`customType` when `type` is `"custom"`), `mediaType`, and effective `visibility`,
+   * `purpose` forms the uniqueness and selection key for entries in the definitions list.
    *
    * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
    * values standardized by the ORD specification itself; custom values MUST use a vendor- or
@@ -2128,6 +2146,26 @@ export interface EntityType {
   relatedEntityTypes?: RelatedEntityType[];
   /**
    * List of available machine-readable definitions that describe the entity type's internal model in detail.
+   * See also [Resource Definitions](../index.md#resource-definitions) for more context.
+   *
+   * Every entry MUST describe the *same* underlying Entity Type.
+   * Different definition `type` values MAY describe different aspects or concerns of the Entity Type,
+   * and `purpose` MAY distinguish complementary variants
+   * (such as AI-enriched variants or agent-security-permissions views).
+   * Entries that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
+   * This list MUST NOT be used to bundle multiple distinct Entity Types under a single ORD resource.
+   *
+   * The entry without a `purpose` value is the primary/default definition for its `(type, visibility)`;
+   * it MAY be provided in multiple equivalent `mediaType` serializations.
+   * There SHOULD be a default definition without `purpose` for each `(type, visibility)` combination
+   * (at most one per `mediaType`).
+   * Consumers that don't filter by `purpose` MUST fall back to a default entry with the highest `visibility`
+   * they are entitled to see, if one is present.
+   *
+   * To uniquely identify and select a concrete definition entry, the combination of `type`, `mediaType`,
+   * `visibility`, and `purpose` (where omitted `purpose` is treated as the absence of a purpose)
+   * MUST be unique within the list.
    */
   definitions?: EntityTypeDefinition[];
   /**
@@ -2209,8 +2247,10 @@ export interface RelatedEntityType {
  * This can be used to describe a shared internal model multiple APIs and Events are based on.
  * However, interaction with the actual data happens through API Resources or Event Resources that expose these entity types with a defined interface and contract.
  *
- * Each definition is an alternative description format for the same entity type.
- * The same definition type MUST NOT be provided more than once, except with different `visibility` or `mediaType`.
+ * All entries MUST describe the same Entity Type.
+ * Different definition `type` values MAY describe different aspects or concerns, and `purpose` MAY distinguish complementary variants.
+ * Entries that differ only in `mediaType` MUST convey semantically equivalent content; only the serialization format differs.
+ * See `EntityType.definitions` for the uniqueness and default-selection rules.
  *
  * **Why Entity Types are private by default**: Since entity type definitions are internal implementation details, they SHOULD be marked as `private` visibility by default.
  *
@@ -2226,9 +2266,13 @@ export interface EntityTypeDefinition {
    */
   type: (string | "sap-csn-interop-effective-v1") & string;
   /**
-   * [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) that describes the format of the definition.
+   * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
+   * A consuming application can use this information to know which file format parser it needs to use.
    *
-   * Media Types under `application/*` and `text/*` are allowed.
+   * Entries in a definitions list that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
+   * For example, an OpenAPI 3 definition MAY be provided in both `application/json` and `text/yaml` with equivalent content.
+   *
    * If no Media Type is registered for the referenced file,
    * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
    */
@@ -2236,7 +2280,8 @@ export interface EntityTypeDefinition {
   /**
    * [URL reference](https://tools.ietf.org/html/rfc3986#section-4.1) (URL or relative reference) to the resource definition file.
    *
-   * It is RECOMMENDED to provide a relative URL (to base URL).
+   * It is RECOMMENDED to provide a relative URL.
+   * If relative, it is resolved against the ORD Document's root [`baseUrl`](#ord-document_baseurl) (the ORD provider base URL).
    */
   url: string;
   /**
@@ -2263,6 +2308,20 @@ export interface EntityTypeDefinition {
    * Only use `public` visibility when the internal model definition itself needs open access for standardization or documentation purposes.
    */
   visibility: "public" | "internal" | "private";
+  /**
+   * Marks a definition entry as a *complementary* variant intended for a specific purpose, aspect, or concern
+   * (for example, an AI-enriched variant or an agent-security-permissions view).
+   * All entries in the definitions list, with or without `purpose`, MUST describe the same
+   * underlying resource; see the list property for the full modelling rules.
+   *
+   * Together with effective `type` (`customType` when `type` is `"custom"`), `mediaType`, and effective `visibility`,
+   * `purpose` forms the uniqueness and selection key for entries in the definitions list.
+   *
+   * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
+   * values standardized by the ORD specification itself; custom values MUST use a vendor- or
+   * product-specific namespace prefix (e.g. `foo.bar:my-purpose`).
+   */
+  purpose?: (string | "ord:ai-enrichment" | "ord:agent-security-permissions") & string;
 }
 /**
  * Capabilities can be used to describe use case specific capabilities, most notably supported features or additional information (like configuration) that needs to be understood from outside.
@@ -2525,17 +2584,24 @@ export interface Capability {
    * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
    * Every entry MUST describe the *same* underlying resource.
-   * Allowed variations are alternative representations and complementary artifacts.
-   * Each entry's role MUST be identified by its `type` and, if the type alone is not sufficient, by its `purpose` (e.g. overlays, AI-enriched variants, agent-security-permissions views).
+   * Different definition `type` values MAY describe different aspects or concerns of the resource,
+   * and `purpose` MAY distinguish complementary variants
+   * (such as AI-enriched variants or agent-security-permissions views).
+   * Entries that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
    * This list MUST NOT be used to bundle multiple distinct resources under a single ORD resource.
    * Model those as separate ORD resources instead.
    *
-   * The entry without a `purpose` value is the primary/default definition for its `(type, mediaType, visibility)`;
-   * consumers that don't filter by `purpose` MUST fall back to it. There SHOULD be exactly one such
-   * default per `(type, mediaType, visibility)` combination.
+   * The entry without a `purpose` value is the primary/default definition for its `(effective type, effective visibility)`;
+   * it MAY be provided in multiple equivalent `mediaType` serializations.
+   * There SHOULD be a default definition without `purpose` for each `(effective type, effective visibility)` combination
+   * (at most one per `mediaType`).
+   * Consumers that don't filter by `purpose` MUST fall back to a default entry with the highest `visibility`
+   * they are entitled to see, if one is present.
    *
-   * The combination of `type` (or `customType` for `type: "custom"`), `mediaType`, `purpose`, and
-   * `visibility` MUST be unique within the list.
+   * To uniquely identify and select a concrete definition entry, the combination of effective `type`
+   * (`customType` when `type` is `"custom"`), `mediaType`, effective `visibility` (including inheritance from the resource),
+   * and `purpose` (where omitted `purpose` is treated as the absence of a purpose) MUST be unique within the list.
    *
    * It is RECOMMENDED to provide the definitions as they enable machine-readable use cases.
    * If the definitions are added or changed, the `version` MUST be incremented.
@@ -2758,13 +2824,13 @@ export interface CapabilityDefinition {
    */
   visibility?: "public" | "internal" | "private";
   /**
-   * Marks a resource definition as a *complementary* variant of the resource's default definition,
-   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+   * Marks a definition entry as a *complementary* variant intended for a specific purpose, aspect, or concern
+   * (for example, an AI-enriched variant or an agent-security-permissions view).
    * All entries in the definitions list, with or without `purpose`, MUST describe the same
    * underlying resource; see the list property for the full modelling rules.
    *
-   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
-   * uniqueness key for entries in the definitions list.
+   * Together with effective `type` (`customType` when `type` is `"custom"`), `mediaType`, and effective `visibility`,
+   * `purpose` forms the uniqueness and selection key for entries in the definitions list.
    *
    * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
    * values standardized by the ORD specification itself; custom values MUST use a vendor- or
@@ -3561,12 +3627,25 @@ export interface Agent {
   integrationDependencies?: string[];
   /**
    * Optional list of machine-readable definitions that describe the Agent itself, independently of its exposed API protocols.
-   * All entries MUST describe the same Agent; different types MAY provide complementary information.
+   * See also [Resource Definitions](../index.md#resource-definitions) for more context.
    *
-   * The entry without a `purpose` value is the primary/default definition for its `type`, `mediaType`, and effective `visibility`;
-   * consumers that don't filter by `purpose` MUST fall back to it.
-   * There SHOULD be exactly one such default per `type`, `mediaType`, and effective `visibility` combination.
-   * The combination of `type`, `mediaType`, `purpose`, and effective `visibility` MUST be unique within the list.
+   * Every entry MUST describe the *same* underlying Agent.
+   * Different definition `type` values MAY describe different aspects or concerns of the Agent,
+   * and `purpose` MAY distinguish complementary variants.
+   * Entries that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
+   * This list MUST NOT be used to bundle multiple distinct Agents under a single ORD resource.
+   *
+   * The entry without a `purpose` value is the primary/default definition for its `(type, effective visibility)`;
+   * it MAY be provided in multiple equivalent `mediaType` serializations.
+   * There SHOULD be a default definition without `purpose` for each `(type, effective visibility)` combination
+   * (at most one per `mediaType`).
+   * Consumers that don't filter by `purpose` MUST fall back to a default entry with the highest `visibility`
+   * they are entitled to see, if one is present.
+   *
+   * To uniquely identify and select a concrete definition entry, the combination of `type`, `mediaType`,
+   * effective `visibility` (including inheritance from the Agent), and `purpose` (where omitted `purpose` is treated
+   * as the absence of a purpose) MUST be unique within the list.
    *
    * A2A Agent Cards MUST be provided through the exposed API Resource's `resourceDefinitions`.
    *
@@ -3612,11 +3691,13 @@ export interface AgentDefinition {
   /**
    * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
    * A consuming application can use this information to know which file format parser it needs to use.
-   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   *
+   * Entries in a definitions list that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
+   * For example, an OpenAPI 3 definition MAY be provided in both `application/json` and `text/yaml` with equivalent content.
    *
    * If no Media Type is registered for the referenced file,
    * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
-   *
    */
   mediaType: string;
   /**
@@ -3651,13 +3732,13 @@ export interface AgentDefinition {
    */
   visibility?: "public" | "internal" | "private";
   /**
-   * Marks a resource definition as a *complementary* variant of the resource's default definition,
-   * for example an overlay, an AI-enriched variant, or an agent-security-permissions view.
+   * Marks a definition entry as a *complementary* variant intended for a specific purpose, aspect, or concern
+   * (for example, an AI-enriched variant or an agent-security-permissions view).
    * All entries in the definitions list, with or without `purpose`, MUST describe the same
    * underlying resource; see the list property for the full modelling rules.
    *
-   * Together with `type` (or `customType`), `mediaType`, and `visibility`, `purpose` forms the
-   * uniqueness key for entries in the definitions list.
+   * Together with effective `type` (`customType` when `type` is `"custom"`), `mediaType`, and effective `visibility`,
+   * `purpose` forms the uniqueness and selection key for entries in the definitions list.
    *
    * MUST be a valid [Concept ID](../concepts/identifiers.md#concept-id). The `ord:` namespace is reserved for
    * values standardized by the ORD specification itself; custom values MUST use a vendor- or
@@ -3778,7 +3859,13 @@ export interface Overlay {
   relatedEventResources?: RelatedEventResource[];
   /**
    * List of overlay definition files referenced by this ORD Overlay Resource.
-   * Each entry points to an overlay document that contains the actual patches.
+   * Each entry points to an overlay document that contains the actual patches for this Overlay Resource's declared `targets` entry and `purpose`.
+   *
+   * Entries that differ only in `mediaType` MUST convey semantically equivalent patches;
+   * only the serialization format differs.
+   * To uniquely identify and select a concrete overlay definition entry, the combination of `type`, `mediaType`,
+   * and effective `visibility` (from `Overlay.visibility`, or a legacy `OverlayDefinition.visibility` override)
+   * MUST be unique within the list.
    */
   definitions?: OverlayDefinition[];
   /**
@@ -3837,11 +3924,13 @@ export interface OverlayTargetResourceDefinition {
   /**
    * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
    * A consuming application can use this information to know which file format parser it needs to use.
-   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   *
+   * Entries in a definitions list that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
+   * For example, an OpenAPI 3 definition MAY be provided in both `application/json` and `text/yaml` with equivalent content.
    *
    * If no Media Type is registered for the referenced file,
    * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
-   *
    */
   mediaType: string;
   /**
@@ -3865,11 +3954,13 @@ export interface OverlayDefinition {
   /**
    * The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.
    * A consuming application can use this information to know which file format parser it needs to use.
-   * For example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.
+   *
+   * Entries in a definitions list that differ only in `mediaType` MUST convey semantically equivalent content;
+   * only the serialization format differs.
+   * For example, an OpenAPI 3 definition MAY be provided in both `application/json` and `text/yaml` with equivalent content.
    *
    * If no Media Type is registered for the referenced file,
    * `text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.
-   *
    */
   mediaType: string;
   /**

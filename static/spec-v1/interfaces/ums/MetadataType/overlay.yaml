@@ -59,7 +59,7 @@ spec:
       type: 'custom'
       customTypeName: 'OverlayDefinition'
       array: true
-      description: "List of overlay definition files referenced by this ORD Overlay Resource.\nEach entry points to an overlay document that contains the actual patches."
+      description: "List of overlay definition files referenced by this ORD Overlay Resource.\nEach entry points to an overlay document that contains the actual patches for this Overlay Resource's declared `targets` entry and `purpose`.\n\nEntries that differ only in `mediaType` MUST convey semantically equivalent patches;\nonly the serialization format differs.\nTo uniquely identify and select a concrete overlay definition entry, the combination of `type`, `mediaType`,\nand effective `visibility` (from `Overlay.visibility`, or a legacy `OverlayDefinition.visibility` override)\nMUST be unique within the list."
     - name: 'tags'
       type: 'string'
       array: true
@@ -77,7 +77,7 @@ spec:
           mandatory: true
         - name: 'mediaType'
           type: 'string'
-          description: "The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.\nA consuming application can use this information to know which file format parser it needs to use.\nFor example, for OpenAPI 3, it's valid to express the same definition in both YAML and JSON.\n\nIf no Media Type is registered for the referenced file,\n`text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data.\n"
+          description: "The [Media Type](https://www.iana.org/assignments/media-types/media-types.xhtml) of the definition serialization format.\nA consuming application can use this information to know which file format parser it needs to use.\n\nEntries in a definitions list that differ only in `mediaType` MUST convey semantically equivalent content;\nonly the serialization format differs.\nFor example, an OpenAPI 3 definition MAY be provided in both `application/json` and `text/yaml` with equivalent content.\n\nIf no Media Type is registered for the referenced file,\n`text/plain` MAY be used for arbitrary plain-text and `application/octet-stream` for arbitrary binary data."
           mandatory: true
           constraints:
             pattern: '^(application|text)\/[a-zA-Z0-9][a-zA-Z0-9.+\-]*$'
