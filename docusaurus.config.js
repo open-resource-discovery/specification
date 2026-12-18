@@ -8,6 +8,14 @@ const editUrlBase =
   "https://github.com/open-resource-discovery/specification/tree/main/";
 /** @type {Record<string, string>} */
 const generatedDocSources = {
+  "spec-extensions/policy-levels/sap-base-v1.md":
+    "spec-extension/policy-levels/sap-base-v1.overlay.yaml",
+  "spec-extensions/policy-levels/sap-core-v1.md":
+    "spec-extension/policy-levels/sap-core-v1.overlay.yaml",
+  "spec-extensions/policy-levels/sap-documentation-v1.md":
+    "spec-extension/policy-levels/sap-documentation-v1.overlay.yaml",
+  "spec-extensions/policy-levels/sap-dp-v1.md":
+    "spec-extension/policy-levels/sap-dp-v1.overlay.yaml",
   "spec-v1/interfaces/Configuration.md": "spec/v1/Configuration.schema.yaml",
   "spec-v1/interfaces/Document.md": "spec/v1/Document.schema.yaml",
   "spec-v1/interfaces/OrdOverlay.md": "spec/v1/OrdOverlay.schema.yaml",
@@ -102,6 +110,7 @@ const config = {
   scripts: [`${baseUrl}js/custom.js`],
 
   plugins: [
+    require.resolve("./src/plugins/policyLevelsWatch.js"),
     [
       "@docusaurus/plugin-client-redirects",
       {

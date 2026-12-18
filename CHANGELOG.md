@@ -12,6 +12,7 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ### Added
 
+- Added a policy-level switcher to the ORD Document reference, with shareable selections and inherited SAP policy requirements displayed alongside the base specification.
 - Added the Capability type `ontology` for publishing machine-readable ontologies.
   Capability definitions can use `rdf-v1.1`, `rdfs-v1.1`, `owl-v2`, `shacl-v1.0`, `linkml`, `ossie-ontology`, or `sap-csn-interop-effective-v1`.
   An OWL ontology and its SHACL shapes can be published as separate definitions of the same Capability.
