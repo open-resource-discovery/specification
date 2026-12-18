@@ -592,7 +592,7 @@ html[data-theme="dark"] .ord-agent-example .dependency-label { fill: var(--ord-c
 /* SAP architecture */
 .ord-sap-architecture { display: flex; flex-direction: column; gap: 1rem; }
 .ord-sap-architecture__scroll { overflow-x: auto; padding-bottom: 0.25rem; }
-.ord-sap-architecture__canvas { position: relative; min-width: 1000px; aspect-ratio: 1136 / 416; }
+.ord-sap-architecture__canvas { position: relative; min-width: 960px; aspect-ratio: 1136 / 416; }
 .ord-sap-label { position: absolute; display: flex; align-items: center; justify-content: center; color: var(--ord-provider); font-size: 0.65rem; font-weight: 750; letter-spacing: 0.045em; text-align: center; text-transform: uppercase; }
 .ord-sap-label--aggregator { color: var(--ord-aggregator); }
 .ord-sap-label--knowledge { color: var(--ord-brand); }

@@ -794,7 +794,7 @@ export function LandscapeDiagram() {
         />
         <path
           className="relation"
-          d="M328 246L440 340"
+          d="M176 276V359H440"
           markerEnd={`url(#${relationMarker})`}
         />
         <path
@@ -1966,7 +1966,7 @@ export function PullSequenceDiagram() {
           <path d="M560 106H955" markerEnd="url(#ord-pull-arrow)" />
         </g>
         <g className="message">
-          <text x="560" y="139">
+          <text x="362" y="139">
             1 · Discover system instances
           </text>
           <path d="M165 149H955" markerEnd="url(#ord-pull-arrow)" />
