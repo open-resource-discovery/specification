@@ -1,4 +1,4 @@
-<svg host="65bd71144e" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="401px" height="251px" viewBox="-0.5 -0.5 401 251" content="&lt;mxfile pages=&quot;2&quot;&gt;&lt;diagram id=&quot;vA7pg9ZgM81zxYF3QZmA&quot; name=&quot;Entity Type Relations&quot;&gt;7Vtbc+I2FP41zLQPMLZ85TFcdttOMmU2O2nztKNYwnhrLI+QE9hfXxlLYFmGZBfjcMkT1pGsy/nO5fPR0LGG8+VnCtPZHUE47gADLTvWqAOAaRgG/8klq0Jim6AQhDRChcjYCu6jH1i+KaRZhPBCyAoRIyRmUaoKA5IkOGCKDFJKXtRhUxIjRZDCEGuC+wDGuvSfCLFZIfWBt5X/gaNwJlc23X7RM4dysDjJYgYReSmJrHHHGlJCWPE0Xw5xnCuvopcO+LRjwGZvFCfsje88zjz2bfr9y/LBQMj4mv31SCddAckzjDNx7HHCIrbisq+rFIv9s5VUCiVZgnA+o9mxBi+ziOH7FAZ57ws3Ay6bsXksuqdRHA9JTOj6XSuY4j62uHzBKPkPl3pst+/7KH+DJKwkN6Ax5VZjDfTjCg08Y8rwsiQSZ/+MyRwzmp9D9IK+0JAwR180X7bYmlKJsxKutpBBYU7hZmZF3fxBaPwntO9o+sWI26BoEspmJCQJjMdb6WCLgMFb2zG3hKRC798xYyvhUDBjpILKDh1rqDjQhZ61T/sLktEA7zmgLfwW0hCz180wP/1eLCmOIYueVQ89BjKu5hd47Re5Uyx4x29REsQZj0+/10J4C594NFTUDuMoTPhzwCfCXMOD3HQjHm5uRMc8QqhAGC+iH/BpPV+OcUqihK3P6Aw6zuin3GSf2Wm+s4mlYnElXNX5VNfo2cAUIL8ZGzHdJD9WyT8dxT27ZsXvyHS64DZUg+1mX78Ot6fBbfR6yZVD69u2exi0KzWjtwKl/wFlBUqj59o+qHhXI8D2W8TV1nAdQQa5ZEIJygLWKFVBU/wUoLqk6IM+dvBxqYr5OlOxWmYqpnfpVEUq/VWuYrqnRlbM/qXEPGlmjQQ94B+YvsRUtuKNrSazTez4QLbMTDxbpp4TZSaWBtv28+EOpmmUhItrBxH4zoEgyh24FW7TpofKxUpQ30z+FCsBY/yM11v9gkUCapKlYAfBqVmXD/uu5z5ZrbIU0z0FmmJqCm6BpuBlxP7NX+85ovVY6hktxczrxko0TrEKIxFtjtnscFirYjpexSSKE4m3FKu4oRSuSiNFiNu5lLdjpbKZFXM2GxX0uirJWJqxCTevs4z8u8LDu9aMupZaNHLbDPx6jj9XatYktocXjeQOfAVap01o9VqDee3QHqGIJAu/aoiWdwHtIK3X+a/l/quWr7V9ASa/rS+3rATAG8mX/GY8nbKSjLkl51ivjdG4fBd2dkFRGl0zXMZTKUgzMdFSk1+3zUI70GPimRKbRoH2Hd9SQAGHIS3tpc10By7mnrM5aDmxMV3vCD4suddKbbYDtP79eam8plKG2tDJ9yxD1dR/L1X9VVpZq/8j0sqJN8Th3ejvxPkGHh7QbRbeE/lhchGssvaAgnOUSWXtuPe8qqzdkB6Xzu1iZJ/BNUI0LNtTiUZD6agdSlmrnnMslR0X57O7nq5Vh14nu3Zcz+Fyel9G+bjGbJc+7svaV8ge67TfHHnkze2fLgrH2f51xRr/Dw==&lt;/diagram&gt;&lt;/mxfile&gt;" style="background: #ffffff; color-scheme: light;">
+<svg host="65bd71144e" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="401px" height="251px" viewBox="-0.5 -0.5 401 251" content="&lt;mxfile pages=&quot;2&quot;&gt;&lt;diagram id=&quot;vA7pg9ZgM81zxYF3QZmA&quot; name=&quot;Entity Type Relations&quot;&gt;7Vtbc5s4FP41ntl9sAdJ3PwYX9rdnXTW03TSzVNHQQLTxYiRRWz3168wwkYGO+kWE9+egj6BhM53ztHHUdxBw9nyI8fJ9BMjNOpAgyw7aNSBEBiGIf9kyCpHTABzIOAhySFjCzyEP2jxpELTkNC5wnJIMBaJMNFBj8Ux9YSGYc7ZQr/NZxHRgAQHtAI8eDiqol9DIqY56kJni/9Bw2BazAzsft4zw8XNaiXzKSZsUYLQuIOGnDGRX82WQxplxtuxSwd+2HPD5t04jcUbn3maOuKb//3z8tEgxPiS/vXEJ11FyQuOUrXscSxCsZLYl1VC1fuLVWEUztKY0GxE0EGDxTQU9CHBXta7kG4gsamYRarbD6NoyCLG188iz6d9iiQ+F5z9S0s9pt13XZI9wWJRwg1s+NJr0KC6XGWBF8oFXZYgtfaPlM2o4Nk6VC/sKwspd3RVc7HlFhRGnJZ4NRWGlTsFm5E1c8sLZfGfsL5VsS8l0gdVk3ExZQGLcTTeooMtA4Zsbe+5ZyxRdv9OhVipgMKpYDus7LFxhRUL29hBh6w/Zyn36IEFmipuMQ+oeN0Ns9Uf5JLTCIvwRY/QYzBjV+KCruMiC4q57PgtjL0olfnp91oK7/GzzIaa2XEUBrG89uRAVFp4kLluKNPNneqYhYTkDNN5+AM/r8fLOE5YGIv1Gq1Bxxr9VJgccrtK7GxyqZpcS1d1MdU1eiYEiuQ3c6OGm2TLKsWnpYVnF+zEHfP9ufShGm437/X/6XYqdBu9Xnzl1Lqmaf8atSt9R2+FSvdG5Q6VRs82XbgTXY0Q22+RV7PC6wgLLJEJZyT1RKNShfj02SN1m6IL+9Six5Uq4HWlglpWKsC5dKlSGP1VrQLsUxMroH8pOa9ws0aSHnTtRpSJqUVjq5vZJnfcmC0rE8cstp4TVSao+vmwTNicknH5K+K6SYSu1W8kPouE/C5fDsVkJarvJn+qmaAxfqHrV/1M1QbUpEqhFsE+qNsP+7ZjP6NWVQqwT0GmgPeQKXQZin+yx3uWaj2VekZLNfK6sVKNU6zCFIw2p2z2BCzacR1nxyXyFamnNK+44xyvSneqFLd3KmfPTGU3y8dsNitU66osFUkqJtK9zjLzg1OsGXWRXjSy20z86GKkGTipolHxBq5GrdUmtdVaA7h2ao9QRCoKv3qKLs4C2mHavtrzr1q91vYBWPFtfbllJQjfegSGTq2sVOTcUnCs5z73r9jC6ZrRMo4uQZrJiUjf/LptFtqhfSnCplGiXctFGimwmQpUm9sddG7U1ggbYDtHiOFCe630ZjtEX8//9eyUoTZy8j3LUDX132uRlbX2P6KsnDhDGnwa/R1b3+DjI7lPgwfWBRekKmsXaFVFZe1973lUWftC8OwPRg45XCNCA5kOOsZ21I6krDXPOZbKjsvz2R1P15rDvPF6hofTh3aU2zFmu/Lx0K59jUXJo4pH2dz+6CIPnO1PV9D4Pw==&lt;/diagram&gt;&lt;/mxfile&gt;" style="background: #ffffff; color-scheme: light;">
     <defs/>
     <g>
         <rect x="280" y="70" width="120" height="40" rx="6" ry="6" fill="#cfe9e3" stroke="#46988d" pointer-events="all"/>
@@ -125,13 +125,13 @@
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 161px; margin-left: 201px;">
                         <div data-drawio-colors="color: #0a0f12; background-color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
                             <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: #0a0f12; line-height: 1.2; pointer-events: all; background-color: #ffffff; white-space: nowrap;">
-                                entityTypeMappings
+                                exposedEntityTypes
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="201" y="164" fill="#0a0f12" font-family="Helvetica" font-size="11px" text-anchor="middle">
-                    entityTypeMappings
+                    exposedEntityTypes
                 </text>
             </switch>
         </g>
@@ -311,13 +311,13 @@
                     <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 11px; margin-left: 198px;">
                         <div data-drawio-colors="color: #0a0f12; background-color: #ffffff; " style="box-sizing: border-box; font-size: 0px; text-align: center;">
                             <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: #0a0f12; line-height: 1.2; pointer-events: all; background-color: #ffffff; white-space: nowrap;">
-                                entityTypeMappings
+                                exposedEntityTypes
                             </div>
                         </div>
                     </div>
                 </foreignObject>
                 <text x="198" y="14" fill="#0a0f12" font-family="Helvetica" font-size="11px" text-anchor="middle">
-                    entityTypeMappings
+                    exposedEntityTypes
                 </text>
             </switch>
         </g>

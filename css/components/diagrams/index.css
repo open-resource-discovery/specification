@@ -396,7 +396,7 @@ html[data-theme="dark"] .ord-diagram {
 .ord-ai-enrichment header strong { font-size: 1rem; }
 .ord-ai-enrichment header small { color: var(--ord-muted); font-size: 0.75rem; }
 .ord-ai-enrichment pre { display: flex; flex: 1; align-items: center; margin: 0; background: #141a21; padding: 1rem; }
-.ord-ai-enrichment pre code { color: #d4d4d4; font-size: 0.72rem; white-space: pre-wrap; }
+.ord-ai-enrichment pre code { border: 0; background: none; color: #d4d4d4; font-size: 0.72rem; padding: 0; white-space: pre-wrap; }
 .ord-enrichment-stack { display: grid; flex: 1; align-content: center; gap: 0.45rem; text-align: center; }
 .ord-enrichment-stack code { border: 1px solid var(--ord-border); border-radius: 6px; background: var(--ord-panel); color: var(--ord-text); padding: 0.7rem; }
 .ord-enrichment-stack > b { color: var(--ord-brand); }
@@ -416,7 +416,9 @@ html[data-theme="dark"] .ord-diagram {
 .ord-overlay__flow > section small { color: var(--ord-brand); font-weight: 750; }
 .ord-overlay__flow > section strong { font-size: 0.9rem; }
 .ord-overlay__flow pre { flex: 1; margin: 0; background: #141a21; padding: 0.8rem; }
-.ord-overlay__flow pre code { color: #d4d4d4; font-size: 0.68rem; white-space: pre-wrap; }
+.ord-overlay__flow pre code { display: block; border: 0; background: none; color: #d4d4d4; font-size: 0.68rem; padding: 0; white-space: pre-wrap; }
+html[data-theme="dark"] .ord-ai-enrichment pre, html[data-theme="dark"] .ord-overlay__flow pre { border: 1px solid var(--ord-sep); background: #0b0f14; }
+html[data-theme="dark"] #__docusaurus .theme-doc-markdown.markdown :is(.ord-ai-enrichment, .ord-overlay__flow) pre code { border: 0; background: none; color: #d4d4d4; }
 .ord-overlay__flow > section span { color: var(--ord-muted); font-size: 0.72rem; }
 .ord-overlay__flow > i { align-self: center; color: var(--ord-brand); font-size: 1.4rem; font-style: normal; text-align: center; }
 .ord-overlay figcaption { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; border: 1px solid var(--ord-sep); border-radius: 8px; background: var(--ord-panel-soft); color: var(--ord-muted); padding: 0.75rem 1rem; }
@@ -516,6 +518,7 @@ html[data-theme="dark"] .ord-agent-example .dependency-label { fill: var(--ord-c
 .ord-unified-metadata > section { min-width: 0; border: 1px solid var(--ord-sep); border-radius: 8px; background: var(--ord-card); padding: 1rem; }
 .ord-unified-metadata header span { color: var(--ord-muted); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; }
 .ord-unified-metadata header h3 { margin-top: 0.25rem; font-size: 1rem; }
+.ord-unified-metadata__sources > header, .ord-unified-metadata__discovery > header { padding-bottom: 0.5rem; }
 .ord-unified-metadata__sources > div, .ord-unified-metadata__discovery > div { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.8rem; }
 .ord-unified-metadata__sources b, .ord-unified-metadata__discovery b { display: flex; flex-direction: column; border: 1px solid var(--ord-sep); border-left: 4px solid var(--ord-sky); border-radius: 5px; background: var(--ord-panel); font-size: 0.72rem; padding: 0.45rem; }
 .ord-unified-metadata__sources b:nth-child(1) { border-left-color: var(--ord-lime); }
@@ -589,7 +592,7 @@ html[data-theme="dark"] .ord-agent-example .dependency-label { fill: var(--ord-c
 /* SAP architecture */
 .ord-sap-architecture { display: flex; flex-direction: column; gap: 1rem; }
 .ord-sap-architecture__scroll { overflow-x: auto; padding-bottom: 0.25rem; }
-.ord-sap-architecture__canvas { position: relative; min-width: 800px; aspect-ratio: 1136 / 416; }
+.ord-sap-architecture__canvas { position: relative; min-width: 960px; aspect-ratio: 1136 / 416; }
 .ord-sap-label { position: absolute; display: flex; align-items: center; justify-content: center; color: var(--ord-provider); font-size: 0.65rem; font-weight: 750; letter-spacing: 0.045em; text-align: center; text-transform: uppercase; }
 .ord-sap-label--aggregator { color: var(--ord-aggregator); }
 .ord-sap-label--knowledge { color: var(--ord-brand); }
