@@ -20,9 +20,9 @@
   </defs>
   <rect width="1128" height="516" rx="12" fill="#fff"/>
 
-  <path class="edge semantic" d="M204 150C204 113 460 113 460 90"/>
+  <path class="edge semantic" d="M204 150V120H460V90"/>
   <path class="edge semantic" d="M564 150V90"/>
-  <path class="edge semantic" d="M924 150C924 113 668 113 668 90"/>
+  <path class="edge semantic" d="M924 150V120H668V90"/>
   <path class="edge dependency" d="M832 282V320H744V425H724"/>
   <path class="edge dependency" d="M464 382V340H204V282"/>
   <path class="edge dependency" d="M564 382V282"/>
