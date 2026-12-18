@@ -110,7 +110,17 @@ export function PolicySwitcher() {
   const switcherRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   const [override, setOverride] = useState<boolean | null>(null);
+  const [helpVisible, setHelpVisible] = useState(false);
   const expanded = override ?? !stuck;
+
+  useEffect(() => {
+    if (!helpVisible) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setHelpVisible(false);
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => document.removeEventListener("keydown", dismiss);
+  }, [helpVisible]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -222,6 +232,35 @@ export function PolicySwitcher() {
               </option>
             ))}
           </select>
+          <span
+            className="policy-switcher__help"
+            onMouseEnter={() => setHelpVisible(true)}
+            onMouseLeave={(event) => {
+              if (!event.currentTarget.contains(document.activeElement))
+                setHelpVisible(false);
+            }}
+          >
+            <button
+              type="button"
+              className="policy-switcher__help-button"
+              aria-label="About policy levels"
+              aria-describedby="policy-level-help"
+              onFocus={() => setHelpVisible(true)}
+              onBlur={() => setHelpVisible(false)}
+              onClick={() => setHelpVisible(true)}
+            >
+              <span aria-hidden="true">ⓘ</span>
+            </button>
+            <span
+              id="policy-level-help"
+              role="tooltip"
+              className="policy-switcher__tooltip"
+              hidden={!helpVisible}
+            >
+              Choose a policy level to annotate the spec below with its
+              requirements.
+            </span>
+          </span>
           {selected?.status === "draft" ? (
             <span className="policy-pill">DRAFT</span>
           ) : null}
@@ -237,16 +276,7 @@ export function PolicySwitcher() {
           ) : null}
         </div>
 
-        {selected ? (
-          expanded ? (
-            <PolicyDetail level={selected} />
-          ) : null
-        ) : (
-          <p className="policy-switcher__hint">
-            Choose a policy level to annotate the spec below with its
-            requirements.
-          </p>
-        )}
+        {selected && expanded ? <PolicyDetail level={selected} /> : null}
       </div>
     </>
   );
