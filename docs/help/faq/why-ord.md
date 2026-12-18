@@ -3,139 +3,127 @@ sidebar_position: 1
 description: What problems is ORD solving and why create a new standard for this.
 ---
 
+import { AlignmentDiagram } from "@site/src/components/OrdDiagrams";
+
 # Why ORD?
+
+ORD gives applications and services one way to describe their resources and capabilities, and gives consumers one way to discover them.
+This page explains why that needs a standard of its own and what each role gains from it.
+For a visual walkthrough, see the [ORD presentation](https://open-resource-discovery.github.io/presentation/) or the [ORD Introduction](../../introduction.mdx).
 
 ## Why create a new Standard?
 
-There are quite a few open standards for describing software system resources.
-API resources can be described, for example, using [OpenAPI](https://www.openapis.org/) or [OData CSDL](http://docs.oasis-open.org/odata/odata/v4.0/odata-v4.0-part3-csdl.html).
-For Events, [AsyncAPI](https://www.asyncapi.com/) is an option.
+Open standards already describe individual resources well.
+[OpenAPI](https://www.openapis.org/) and [OData CSDL](http://docs.oasis-open.org/odata/odata/v4.0/odata-v4.0-part3-csdl.html) describe APIs, [AsyncAPI](https://www.asyncapi.com/) describes Events, and A2A Agent Cards describe agents.
+None of them describes a whole application, service, or system landscape.
 
-**So why introduce a new standard like ORD?**
+Consider an API catalog that lists the resources of many systems.
+Each system exposes APIs and Events over different protocols, such as REST, OData, SOAP, or CloudEvents, and describes them in different definition formats.
+The catalog has to answer questions that no single definition format answers:
 
-Imagine the use case of an API catalog that describes resources exposed by multiple systems.
-Each system exposes various resources like APIs and Events that can be implemented using different protocols (plain REST, OData, SOAP, CloudEvents, etc.) and which in turn are described using a variety of different resource definition formats.
+- Which resources does a given system actually offer?
+- Which definition formats describe them, and where can they be retrieved?
+- How do the resources relate to each other, to products, and to business concepts?
 
-Because of this heterogeneity,
+Definition formats also differ in how much high-level information they carry, such as taxonomy, documentation links, or relationships between resources.
+Without a common model, every consumer needs a custom adapter for every source, and static documentation can drift from what a running system exposes.
 
-- how would the API catalog know which complete set of resources is actually available in a given system?
-- Which resource definition formats have been chosen to describe them?
-- How and where can this information be accessed?
+An API catalog is only one example.
+A developer may want to understand a single system in its current state from one entry point.
+An application may want to inspect a concrete system landscape and react to it, for example by finding available resources, generating clients, or establishing connectivity between systems.
 
-From an API catalog perspective, the resource definition formats themselves may even miss some high-level information, for instance:
-A global taxonomy (e.g. tags), logos, additional documentation links, relations between the resources, etc.
+> **ORD adds the missing high-level information and standardizes discovery.
+> It complements existing open standards and does not replace them.**
 
-Even though some resource definition formats may have means to provide some of this high-level information, not all do.
-Currently, there is no standardized and machine-readable way to describe this high-level information across the different resource definition formats.
+## What ORD adds
 
-We also want to use the same discovery mechanism(s) (how and where to access this information) - independent on what resource type or what definition format was used.
+ORD is a **decentralized** standard with no single system of record.
+Each system describes itself, references its detailed definitions in their native formats, and makes this self-description crawlable from a single entry point.
+The description can reflect what a system type offers in general, and also what a running system instance exposes, including its configuration and extensions.
+See [Perspectives](../../spec-v1/concepts/perspectives.md) for how ORD separates these views.
 
-An API Catalog is just one of many possible use cases.
-There are all kinds of use cases that rely on having an aligned metadata view on a specific system or system landscape.
+ORD also specifies how [ORD Aggregators](../../spec-v1/index.md#ord-aggregator) bring the distributed descriptions together into a connected view of a system landscape.
+Consumers can then understand individual systems and how the systems in a landscape relate to each other.
+This enables automation, central platform services, and other metadata-driven use cases, and lets responsibilities be shared instead of being solved by every system again.
 
-- An individual developer may be interested in understanding a single system in its current state.
-  Having a single entry point for finding such information simplifies this.
-- Applications may be interested in finding out the current state of a concrete system landscape and dynamically react on the information available.
-  For example, find out what external resources are available, generate API clients, establish connectivity/trust between systems and their APIs, etc.
+## One standard instead of many integrations
 
-> 👉 **ORD is about adding missing/common high-level information and standardizing the discovery aspects.
-> It is _not_ meant to replace existing open standards, but to complement them.**
+Without an aligned standard, every consumer that needs metadata integrates separately with every provider it is interested in.
+Each new consumer adds work for every provider, and each new provider adds work for every consumer.
 
-ORD is a **decentralized** standard. There is no single system of record.
-Instead, systems describe themselves using multiple common resource definition formats, and ORD adds the means for putting the system's resources into relation and makes them crawl-able with a single entry-point.
-The information may reflect system-generic capabilities, but may also reflect its current state at runtime, including customizations.
+With ORD, a provider implements one interoperability standard, and consumers read the combined metadata from an ORD Aggregator.
+The integration effort per provider no longer grows with the number of consumers, and the effort per consumer no longer grows with the number of providers.
 
-ORD also specifies how the distributed metadata is brought together (by ORD aggregators), which will result in a combined bigger picture (system landscape metadata view).
-Based on this, we can not only understand the possibilities of individual systems, but we can also gain a metadata view on what constitutes a specific system landscape and how the systems within it relate to each other.
-This enables new automation possibilities, central platform services and metadata driven use-cases.
-Solutions to certain problems can be standardized and responsibilities be split.
-
-As a long-term goal, we see ORD as a single building block to create an ecosystem where the individual systems can benefit from platform effects and efficiencies.
+<AlignmentDiagram />
 
 ## The ORD Ecosystem
 
-The overall benefit of adopting ORD grows with the ecosystem that uses it.
-Therefore, the commitment of all LoBs and areas is required to exploit the full potential.
+The value of ORD grows with the ecosystem that adopts it.
+The more providers publish ORD and the more consumers build on it, the more each party gains.
+What an adopter gains depends on its role:
 
-Depending on the role of the adopter the value proposition is different:
+- An application or service that publishes its metadata through ORD is an [ORD Provider](#benefits-to-ord-providers).
+- An application or service that uses ORD metadata is an [ORD Consumer](#benefits-to-ord-consumers).
 
-- If you are an application or service, that needs to provide ORD information, you are in the [ORD Provider](#benefits-to-ord-providers) role.
-  - The provider benefits from having one protocol for providing the information and not multiple.
-  - The provider only needs to publish to two ORD aggregators and avoids having many more point-to-point integrations to the various consumers.
-  - The use cases that ORD consumers provide may very well serve the same customer and solve commonly shared problems.
-  - See [Benefits to ORD Providers](#benefits-to-ord-providers) for more elaboration.
+A system can take both roles.
 
-- If you make use of ORD information, you are in the role of an [ORD Consumer](#benefits-to-ord-consumers).
-  - Consumers benefit from having a shared, aligned standard and central aggregators to get the information from.
-  - If an application / service already adopted ORD and information is missing, the Consumer could extend the ORD protocol to add missing information.
-    Since the protocol and integrations are already there, the implementation effort is greatly reduced for all parties.
-  - See [Benefits to ORD Consumers](#benefits-to-ord-consumers).
+## Benefits to ORD Providers
 
-### Benefits to ORD Providers
+<a id="reduce-total-cost-of-ownership-for-metadata-integration"></a>
 
-**ORD Provider** is the term we use for applications and services that provide their metadata to other interested parties via ORD.
+### Publish once for many use cases
 
-#### Reduce Total Cost of Ownership for Metadata Integration
+At SAP, many applications and services rely on machine-readable metadata about a system's capabilities and resources.
+Without ORD, describing and exchanging this metadata would require a separate integration and service provider interface (SPI) for each interested consumer.
+With ORD, a provider implements **one aligned standard** that serves many use cases, which reduces the number of APIs and integrations to build and maintain.
 
-At SAP we have many applications and services that rely on machine-readable metadata that describe a system's capabilities and resources (like APIs and Events).
-Without ORD, describing and exchanging this metadata implies multiple integrations, leading to higher costs and complexities for all involved parties.
-The goal of ORD is to avoid those duplicated efforts.
+The same description supports two perspectives:
 
-With ORD, we provide **one aligned standard** that serves many use cases and metadata consumers.
-Instead of implementing integrations and service provider interfaces (SPI) for each interested application, the adopter only needs to implement one interoperability standard.
-This reduces the number of APIs and integrations that need to be developed and maintained and therefore reduces our overall TCO for metadata publishing and integration.
+- The **static catalog** view describes what a system type or version offers, for example for the [SAP Business Accelerator Hub](https://api.sap.com/).
+- The **runtime** view describes what a specific system instance exposes, including customer-specific configuration and extensions.
 
-ORD can be used to describe two different application perspectives:
+<a id="profit-from-having-less-integrations"></a>
 
-- The **static catalog** ("yellow-pages") view for publishing to [SAP Business Accelerator Hub](https://api.sap.com/).
-- The **as-is** view that describe the actual, customer specific runtime view (reflecting customizations and extensions).
+### Fewer integrations to maintain
 
-<div className="img-box" style={{aspectRatio: "1229/515"}}>
+Providers publish to a small number of ORD Aggregators instead of integrating with each consumer.
+At SAP, these are the SAP Business Accelerator Hub for the static catalog and the Unified Metadata Service (UMS) for the combined static and dynamic view.
+Consumers retrieve the information from the aggregators, so providers avoid point-to-point integrations.
+See [SAP: shared metadata, connected views](../../introduction.mdx#sap-shared-metadata-connected-views) for the architecture.
 
-![Reduce ORD Provider TCO](/img/ord-motivation-reduce-provider-tco.svg)
+<a id="profit-from-ord-consumer-use-cases"></a>
 
-</div>
+### Benefit from consumer use cases
 
-Without a single, aligned standard many of those use cases would need a special, proprietary integration.
-Through ORD, we can reduce the integration complexity to O(1) instead of O(n) for each affected application / use case.
+Providers automatically benefit from the use cases that [ORD Consumers](#benefits-to-ord-consumers) build for shared customers.
+ORD Consumers often solve problems that many applications share, and provide a more consistent and integrated experience to customers.
+Some of this work would otherwise fall to each provider.
 
-#### Profit from having less integrations
+## Benefits to ORD Consumers
 
-With ORD, we only have a limited set of ORD Aggregators (UCL and SAP Business Accelerator Hub) where the information needs to be published to.
+<a id="reduce-total-cost-of-ownership-for-metadata-integration-1"></a>
 
-All applications and services shall get the information from the ORD Aggregators.
-
-This means less point-to-point integrations directly to the ORD consumers.
-
-#### Profit from ORD Consumer Use Cases
-
-ORD Providers can automatically benefit of the use cases that the various [ORD Consumers](#benefits-to-ord-consumers) bring to our customers.
-
-ORD Consumers usually solve "shared problems" that many SAP applications have and provide a more consistent and integrated experience for the end customers.
-To phrase it differently, some ORD Consumers solve problems and save efforts that the ORD Provider otherwise would need to implement on their own.
-
-### Benefits to ORD Consumers
-
-**ORD Consumer** is the term we use for applications and services that make use of the metadata that [ORD Providers](#benefits-to-ord-providers) make available.
-
-#### Reduce Total Cost of Ownership for Metadata Integration
+### One shared standard to support
 
 ORD is an **aligned interoperability standard** that serves as a common denominator of shared understanding.
-While each LoB may handle their internal metadata differently, with ORD we standardized how to express this for all external consumers. Therefore, a metadata consumer does not need to support the various different application specific standards, but can rely on one shared standard.
+Providers may manage their metadata differently internally, but they express it the same way for external consumers.
+A consumer supports one shared standard instead of many application-specific ones.
 
-ORD also comes with the concept of an ORD Aggregator, which is a central service that aggregates and exposes the ORD information.
-This saves metadata consumers from point-to-point integrations with each metadata provider they are interested in.
+ORD Aggregators collect and expose the ORD information centrally.
+This saves consumers from point-to-point integrations with each provider they are interested in.
 
-<div className="img-box" style={{aspectRatio: "1181/499"}}>
+<a id="benefit-from-already-established-standard-and-integrations"></a>
 
-![Reduce ORD Consumer TCO](/img/ord-motivation-reduce-consumer-tco.svg)
+### Extend an established standard
 
-</div>
+If a consumer needs information that ORD does not cover yet, it can propose aligning it through the ORD standard.
+This avoids inventing a new SPI and convincing every provider to build another integration.
+Because providers and aggregators already implement ORD, adding information is much cheaper for all parties.
 
-Similar to the complexity on the provider's side, we can again reduce the integration complexity to O(1) instead of O(n) for each ORD provider from which information needs to be retrieved.
+[Capabilities](../../spec-v1/interfaces/Document.md#capability) further reduce the effort to introduce new capability and metadata discovery scenarios.
 
-#### Benefit from already established standard and integrations
+## Where to go next
 
-If a consumer needs information that we don't have today, they can consider aligning it through the ORD standard. With this, they don't need to invent their own Service Provider Interface and convince all of their information providers to create new integrations to them.
-
-ORD even offers the concept of [generic capabilities](../../spec-v1/interfaces/Document.md#capability) to further reduce the effort to introduce new capability and metadata discovery scenarios for all parties involved.
+- [ORD Introduction](../../introduction.mdx) for how ORD works end to end.
+- [Specification overview](../../spec-v1/index.md) for roles, transport, and the ORD document.
+- [ORD presentation](https://open-resource-discovery.github.io/presentation/) for a guided visual walkthrough.

@@ -137,9 +137,19 @@ html[data-theme="dark"] .ord-diagram {
 .ord-alignment__connections { position: absolute; top: 0; left: 92px; width: calc(100% - 184px); height: 100%; overflow: visible; }
 .ord-alignment__connections path { fill: none; stroke: var(--ord-faint); stroke-opacity: 0.55; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .ord-alignment__rail { position: absolute; top: 104px; right: 1.25rem; left: 1.25rem; border: 1px solid var(--ord-teal); border-radius: 999px; background: var(--ord-teal-soft); color: var(--ord-brand); font-size: 0.75rem; font-weight: 700; padding: 0.55rem; text-align: center; }
-.ord-alignment__flow { position: absolute; inset: 150px 1.25rem 1.25rem; display: grid; grid-template-columns: 82px 1fr minmax(125px, 1.3fr) 1fr 82px; gap: 0.35rem; align-items: center; }
-.ord-alignment__stack { display: flex; height: 100%; flex-direction: column; justify-content: space-around; }
-.ord-alignment__stack span { min-width: 0; font-size: 0.7rem; padding: 0.4rem; }
+.ord-alignment__flow { --ord-align-gap: 8px; --ord-align-tail: 16px; position: absolute; inset: 150px 1.25rem 1.25rem; display: grid; grid-template-columns: 82px minmax(28px, 1fr) minmax(125px, 1.3fr) minmax(40px, 1fr) 82px; gap: var(--ord-align-gap); align-items: center; }
+.ord-alignment__stack { position: relative; display: flex; height: 100%; flex-direction: column; justify-content: space-between; padding: 12px 0; }
+.ord-alignment__stack span { position: relative; height: 32px; min-width: 0; font-size: 0.7rem; padding: 0 0.4rem; }
+/* Bus connectors: every provider feeds the aggregator, and the aggregator serves every consumer. */
+.ord-alignment__stack::after { position: absolute; top: 28px; bottom: 28px; border-left: 2px solid var(--ord-brand-2); content: ""; }
+.ord-alignment__stack--providers::after { right: calc(-1 * var(--ord-align-gap) - 1px); }
+.ord-alignment__stack--consumers::after { left: calc(-1 * (var(--ord-align-gap) + var(--ord-align-tail)) - 1px); }
+.ord-alignment__stack span::before { position: absolute; top: 50%; height: 2px; background: var(--ord-brand-2); content: ""; transform: translateY(-50%); }
+.ord-alignment__stack--providers span::before { left: calc(100% + 2px); width: var(--ord-align-gap); }
+.ord-alignment__stack--consumers span::before { right: calc(100% + 2px); width: calc(var(--ord-align-gap) + var(--ord-align-tail)); }
+.ord-alignment__stack--consumers span::after { position: absolute; top: 50%; right: calc(100% + 1px); border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid var(--ord-brand-2); content: ""; transform: translateY(-50%); }
+.ord-alignment__flow > .ord-flow-arrow:last-of-type { margin-right: var(--ord-align-tail); }
+.ord-alignment__flow > .ord-flow-arrow:last-of-type::after { display: none; }
 .ord-alignment__aggregator { display: flex; min-height: 130px; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; border: 2px solid var(--ord-aggregator); border-radius: 8px; background: var(--ord-aggregator-soft); padding: 0.75rem; text-align: center; }
 .ord-alignment__aggregator b { width: 30px; height: 30px; border: 3px solid var(--ord-aggregator); border-radius: 50%; }
 .ord-alignment__aggregator strong { font-size: 0.95rem; }
@@ -637,6 +647,7 @@ html[data-theme="dark"] .ord-agent-example .dependency-label { fill: var(--ord-c
   .ord-alignment, .ord-spec-map, .ord-namespace, .ord-data-model, .ord-taxonomy-scope__grid, .ord-perspectives__grid, .ord-id-fragments, .ord-identifier-grid, .ord-change-grid, .ord-resolution-summary .branches, .ord-ai-enrichment { grid-template-columns: 1fr; }
   .ord-spec-map__section { min-height: 0; }
   .ord-alignment__mode { min-height: 330px; }
+  .ord-alignment__flow { --ord-align-gap: 6px; --ord-align-tail: 8px; grid-template-columns: 70px minmax(18px, 1fr) minmax(92px, 1.2fr) minmax(24px, 1fr) 70px; }
   .ord-data-model figcaption, .ord-namespace figcaption { grid-column: 1; }
   .ord-data-model figcaption { align-items: flex-start; flex-direction: column; }
   .ord-data-model figcaption span { text-align: left; }
