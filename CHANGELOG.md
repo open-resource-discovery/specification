@@ -10,6 +10,10 @@ For a roadmap including expected timeline, please refer to [ROADMAP.md](./ROADMA
 
 ## [unreleased]
 
+### Fixed
+
+- Enforced the exactly-one-identity requirement in the generated TypeScript `Tombstone` union type.
+
 ## [[1.18.0](https://github.com/open-resource-discovery/specification/releases/tag/v1.18.0)] - 2026-12-18
 
 ### Added
