@@ -51,11 +51,13 @@
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "clsx": "2.1.1",
+    "domutils": "file:./scripts/domutils-compat",
     "lefthook": "2.2.3",
     "prism-react-renderer": "2.4.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "yaml": "2.9.1"
   },
   "packageManager": "npm@11.20.0",
   "devEngines": {
@@ -90,6 +92,7 @@
       "serialize-javascript": "^7.1.4"
     },
     "css-what": "8.1.0",
+    "domutils@<4": "$domutils",
     "exceljs": {
       "unzipper": "0.12.5",
       "uuid": "^11.1.1"
